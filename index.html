@@ -120,6 +120,7 @@ nav[hidden]{display:none}
 .bt td{text-align:right;padding:6px 5px;border-top:1px solid var(--line)}
 .bt th:first-child,.bt td:first-child{text-align:left}
 .bt tr.gl td{background:light-dark(#fff4cc,#3a3209);font-weight:700;padding:10px 5px}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:6px 8px;align-items:center;margin-top:10px}.gr .fld{padding:0 8px;text-align:center}.gr span{font-size:14px}
 .bt .lnk{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;min-height:36px}
 </style>
 <dialog id="dlg"></dialog>
@@ -403,7 +404,7 @@ function vBody(){
   const ch=(id,title,arr,k)=>{const pts=P(arr,k),g=G[k],ref=g==null?null:gRef(g,pts.length?pts[pts.length-1].v:null);return `<div class="card"><h3>${esc(title)}</h3><div class="tip" data-tipfor="${id}"></div><svg class="chart" data-line="${id}" ${ref!=null?`data-low="${esc(ref)}" data-reflabel="${esc('цель '+gTxt(g))}"`:''} role="img" aria-label="${esc(title)} по датам, все значения есть в таблице ниже" data-pts='${esc(JSON.stringify(pts))}'></svg></div>`};
   const sc=all.filter(b=>b.source!=='InBody');
   const c=(v,f=nf)=>v==null?'—':esc(f(v)),legs=b=>b.legR==null&&b.legL==null?'—':r0(b.legR)+' / '+r0(b.legL);
-  return `<div class="card"><h3>${esc(S.goal?.title||'Сейчас')}</h3>${tl.length?`<div class="btl">${tl.join('')}</div>`:'<p class="mute">Замеров пока нет.</p>'}</div>
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(S.goal?.title||'Сейчас')}</h3><button class="btn ghost" data-goaledit="1">Изменить цель</button></div>${tl.length?`<div class="btl">${tl.join('')}</div>`:'<p class="mute">Замеров пока нет.</p>'}</div>
   <div class="two" style="margin:0 0 12px"><button class="btn acc" data-inbodyadd="1">+ InBody</button><button class="btn ghost" data-bodyadd="1">+ вес и талия</button></div>
   ${ch('weight','Вес, кг',all,'weight')}${ch('fat','Жир, %',ib,'fatPct')}${ch('muscle','Мышцы, кг',ib,'muscle')}
   <div class="card"><h3>Замеры InBody</h3><div class="tw"><table class="bt"><thead><tr><th>Дата</th><th>Вес</th><th>Мышцы</th><th>Жир %</th><th>Жир кг</th><th>Висц.</th><th>Ноги П/Л</th><th>Баллы</th></tr></thead><tbody>
@@ -411,6 +412,21 @@ function vBody(){
    ${Object.keys(G).length?`<tr class="gl"><td>Цель</td><td>${esc(gTxt(G.weight))}</td><td>${esc(gTxt(G.muscle))}</td><td>${esc(gTxt(G.fatPct))}</td><td>${esc(gTxt(G.fatKg))}</td><td>${esc(gTxt(G.visceral))}</td><td>${esc(gTxt(G.legR))} / ${esc(gTxt(G.legL))}</td><td>${esc(gTxt(G.score))}</td></tr>`:''}
   </tbody></table></div><p class="mute" style="margin:8px 0 0">Нажмите на дату, чтобы посмотреть или исправить замер.</p></div>
   <div class="card"><h3>Вес и талия с весов</h3>${sc.map(b=>`<div class="ses"><div class="row" style="justify-content:space-between"><b>${[b.weight!=null&&nf(b.weight)+' кг',b.waist!=null&&'талия '+nf(b.waist)+' см'].filter(Boolean).map(esc).join(' · ')}</b><span class="mute">${esc(dm(b.date))}${b.note?' · '+esc(b.note):''}</span></div></div>`).join('')||'<p class="mute">Пока нет.</p>'}</div>`;
+}
+const GF=[['weight','Вес, кг'],['waist','Талия, см'],['fatPct','Жир, %'],['fatKg','Жир, кг'],['muscle','Мышцы, кг'],['visceral','Висцеральный жир'],['score','Баллы InBody'],['legR','Правая нога, %'],['legL','Левая нога, %'],['armR','Правая рука, %'],['armL','Левая рука, %']];
+function goalDlg(){
+  const G=S.goal?.goal||{},g=$('#dlg'),lo=k=>Array.isArray(G[k])?G[k][0]:G[k],hi=k=>Array.isArray(G[k])?G[k][1]:G[k];
+  g.innerHTML=`<form class="dl" method="dialog"><h3>Цель</h3><div style="margin-top:10px">${inp('gt','Название',S.goal?.title||'Цель')}</div>
+   <div class="gr"><span class="lbl">Показатель</span><span class="lbl" style="text-align:center">от</span><span class="lbl" style="text-align:center">до</span>
+   ${GF.map(([k,l])=>`<span>${esc(l)}</span><input class="fld" id="go-${k}" inputmode="decimal" value="${esc(nf(lo(k)))}" aria-label="${esc(l)}, от"><input class="fld" id="gd-${k}" inputmode="decimal" value="${esc(nf(hi(k)))}" aria-label="${esc(l)}, до">`).join('')}</div>
+   <p class="mute" style="margin:10px 0 0">Только «до» — не больше. Только «от» — не меньше. Одно число в обоих — «примерно». Пусто — без цели.</p>
+   <p id="ge" class="low"></p><div class="row"><button class="btn" type="button" id="gx">Отмена</button><button class="btn acc" id="go" style="flex:1">Сохранить</button></div></form>`;g.showModal();
+  $('#gx').onclick=()=>g.close();
+  $('#go').onclick=ev=>{ev.preventDefault();const out={};
+    for(const [k,l] of GF){const a=val('go-'+k),b=val('gd-'+k);
+      if((a!=null&&!(a>=0&&a<1000))||(b!=null&&!(b>=0&&b<1000))||(a!=null&&b!=null&&a>b)){$('#ge').textContent='Проверьте: '+l+'.';return}
+      if(a==null&&b==null)continue;out[k]=a!=null&&a===b?a:[a,b]}
+    const n={...(S.goal||{}),title:$('#gt').value.trim()||'Цель',goal:out};delete n.id;S.goal=n;g.close();render();save('settings/body',{...n})};
 }
 const IBF=[['weight','Вес, кг',30,250],['muscle','Мышцы, кг',10,80],['fatPct','Жир, %',3,60],['fatKg','Жир, кг',1,100],['visceral','Висцеральный жир',1,30],['score','Баллы InBody',20,100],['legR','Правая нога, %',40,160],['legL','Левая нога, %',40,160],['armR','Правая рука, %',40,160],['armL','Левая рука, %',40,160]];
 function inbodyDlg(date){
@@ -432,6 +448,7 @@ function inbodyDlg(date){
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||!S.db)return;const d=b.dataset;
   if(d.inbodyadd){inbodyDlg();return}
+  if(d.goaledit){goalDlg();return}
   if(d.inbody){inbodyDlg(d.inbody);return}
   if(d.day){S.day=shift(curDay(),+d.day);if(S.day>=today())S.day=null;render();return}
   if(d.type){mutDay(curDay(),x=>{x.type=d.type;delete x.kcalTarget});return}
