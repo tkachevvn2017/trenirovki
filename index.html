@@ -529,7 +529,8 @@ function startDemo(){if(cur())return;const ids=Object.values(S.ex).filter(e=>e.k
   S.demo={id:'demo',date:today(),title:'Пример тренировки',trainer:false,status:'open',startedAt:Date.now(),items:ids.map(ex=>({ex,sets:[]}))};S.view='today';location.hash='today';render();window.scrollTo(0,0)}
 /* ---------- «Что съесть?»: варианты из того, что вы уже ели, под остаток дня ---------- */
 const MW={'Завтрак':.3,'Обед':.35,'Перекус':.1,'Ужин':.3};
-const noHome=()=>LS0('nohome')||[],setNoHome=a=>{try{localStorage.setItem('tren.nohome',JSON.stringify(a))}catch(e){}};
+/* «Нет дома» — только на сегодня: завтра продукт снова предлагается. */
+const noHome=()=>{const o=LS0('nohome');return o&&o.d===today()&&Array.isArray(o.l)?o.l:[]},setNoHome=a=>{try{localStorage.setItem('tren.nohome',JSON.stringify({d:today(),l:a}))}catch(e){}};
 const fkey=n=>String(n||'').toLowerCase().trim();
 function mealCombos(meal){
   const seen=new Map();
@@ -558,7 +559,7 @@ function suggestDlg(meal0){
      ${o?`<div class="card" style="margin:0"><div class="row" style="justify-content:space-between"><b>Вариант ${at+1} из ${opts.length}</b><span class="mute">как ${esc(dmS(o.d))}</span></div>
        ${o.items.map((f,i)=>`<div class="sgi"><span>${esc(f.name)} <span class="mute">${esc(nf(f.qty))} ${esc(f.unit||'')} · ${n0(f.kcal)} ккал</span>${f.swapFor?`<br><span class="mute" style="font-size:13px">вместо «${esc(f.swapFor)}»</span>`:''}</span><button class="nh" data-nh="${i}">нет дома</button></div>`).join('')}
        <div class="mute" style="margin-top:6px"><b style="color:var(--ink)">${n0(o.q.kcal)} ккал</b> · Б ${n0(o.q.p)} · Ж ${n0(o.q.f)} · У ${n0(o.q.c)}</div></div>`:`<p>${mealCombos(meal).length?'Без продуктов из списка «нет дома» подходящих вариантов нет.':'Пока нет записанных приёмов «'+esc(meal)+'».'}</p>`}
-     ${nh.length?`<div class="chips"><span class="mute" style="align-self:center">Нет дома:</span>${nh.map(n=>`<button class="chip" data-unh="${esc(n)}">${esc(n)} ×</button>`).join('')}</div>`:''}
+     ${nh.length?`<div class="chips"><span class="mute" style="align-self:center">Сегодня нет дома (завтра список очистится):</span>${nh.map(n=>`<button class="chip" data-unh="${esc(n)}">${esc(n)} ×</button>`).join('')}</div>`:''}
      <div class="row" style="margin-top:12px"><button class="btn" id="sgx">Закрыть</button>${opts.length>1?'<button class="btn ghost" id="sgn">Другой вариант</button>':''}${o?`<button class="btn acc" id="sgo" style="flex:1">Записать</button>`:''}</div></div>`;
     g.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{meal=b.dataset.sm;at=0;draw()});
     g.querySelectorAll('[data-nh]').forEach(b=>b.onclick=()=>{const f=o.items[+b.dataset.nh];keep=o.d;const a=noHome();a.push(fkey(f.name));setNoHome([...new Set(a)]);draw()});
