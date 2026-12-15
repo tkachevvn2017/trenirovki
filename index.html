@@ -120,6 +120,7 @@ nav[hidden]{display:none}
 .bt td{text-align:right;padding:6px 5px;border-top:1px solid var(--line)}
 .bt th:first-child,.bt td:first-child{text-align:left}
 .bt tr.gl td{background:light-dark(#fff4cc,#3a3209);font-weight:700;padding:10px 5px}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}a.btn.acc{color:var(--acc-ink)}.btn.del{color:var(--bad)}
 .gr{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:6px 8px;align-items:center;margin-top:10px}.gr .fld{padding:0 8px;text-align:center}.gr span{font-size:14px}
 .bt .lnk{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;min-height:36px}
 </style>
@@ -160,7 +161,7 @@ function vToday(){
   ${done?`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(done.title||'Тренировка')}</h3><span class="tag">сделано</span></div>
    <div class="row" style="margin:4px 0 6px">${done.trainer?'<span class="tag tr">с тренером</span>':''}${sugTags(done)}${who(done)}</div>
    ${(done.items||[]).map(i=>{const e=S.ex[i.ex]||{id:i.ex,name:i.ex};return `<div class="ses ex">${photo(e)}<div><b>${esc(e.name)}</b><div>${esc(fmtSets(i))}</div>${goalTxt(e)?`<div class="mute">Цель на следующий раз: ${esc(goalTxt(e))}</div>`:''}</div></div>`}).join('')||'<div class="mute">Детали не записаны</div>'}
-   ${done.note?`<p class="mute">${esc(done.note)}</p>`:''}</div>`:''}
+   ${done.note?`<p class="mute">${esc(done.note)}</p>`:''}<div class="row" style="margin-top:10px"><button class="btn ghost" data-share="${esc(done.id)}" style="flex:1">Поделиться</button><button class="btn ghost del" data-wdel="${esc(done.id)}">Удалить</button></div></div>`:''}
   ${done&&!plans.length?'':plans.length?plans.map(p=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(p.title)}</h3><span class="mute">${esc(dm(p.date))}</span></div>${who(p)}
     <ul class="pl">${(p.items||[]).map(i=>`<li>${esc(exName(i.ex))} <span class="mute">${esc(goalLine(i))}</span></li>`).join('')}</ul>
     <button class="btn acc wide" data-start="${esc(p.id)}">Начать эту тренировку</button></div>`).join(''):`<div class="card"><h3>Плана на сегодня нет</h3><p class="mute">Начните свободную тренировку или тренировку с тренером — упражнения добавите по ходу.</p></div>`}
@@ -177,7 +178,8 @@ function vWorkout(w){
   <div class="card"><label><span class="lbl">Добавить упражнение</span><select class="fld" id="addEx"><option value="">— выберите —</option><option value="__new">+ Новое упражнение…</option>${Object.values(S.ex).sort((a,b)=>(a.order??99)-(b.order??99)).map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}</select></label></div>
   <div class="card"><label><span class="lbl">Заметка к тренировке</span><textarea class="fld" data-note="w">${esc(w.note||'')}</textarea></label></div>
   <button class="btn acc wide" data-finish="1">Завершить тренировку</button>
-  <p class="mute" style="text-align:center">Всё сохраняется сразу. Если закроете приложение, тренировка останется открытой.</p>`;
+  <p class="mute" style="text-align:center">Всё сохраняется сразу. Если закроете приложение, тренировка останется открытой.</p>
+  <button class="btn ghost wide del" data-wdel="${esc(w.id)}">Удалить тренировку</button>`;
 }
 const sugarWarn=w=>{const b=+w.sugarBefore;if(w.sugarBefore&&b<5.5)return `<div class="warn" style="margin:10px 0 0">Сахар ниже 5,5: съешьте 15–20 г быстрых углеводов и перемерьте через 15 минут.</div>`;if(w.sugarBefore&&b>13)return `<div class="warn" style="margin:10px 0 0">Сахар выше 13: при плохом самочувствии не тренируйтесь.</div>`;return ''};
 function vItem(w,it,ix){
@@ -207,7 +209,7 @@ function vHistory(){
   if(S.hist==='date')return `<h2>История</h2>${tabs}${done.map(w=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(w.title||'Тренировка')}</h3><span class="mute">${esc(dm(w.date))}</span></div>
    <div class="row" style="margin:4px 0 6px">${w.trainer?'<span class="tag tr">с тренером</span>':''}${sugTags(w)}${who(w)}</div>
    ${(w.items||[]).map(i=>`<div class="ses"><b>${esc(exName(i.ex))}</b><div class="mute">${esc(fmtSets(i))}</div></div>`).join('')||`<div class="mute">Детали не записаны</div>`}
-   ${w.note?`<p class="mute">${esc(w.note)}</p>`:''}</div>`).join('')||'<p class="mute">Тренировок пока нет.</p>'}`;
+   ${w.note?`<p class="mute">${esc(w.note)}</p>`:''}<div class="row" style="margin-top:10px"><button class="btn ghost" data-share="${esc(w.id)}" style="flex:1">Поделиться</button><button class="btn ghost del" data-wdel="${esc(w.id)}">Удалить</button></div></div>`).join('')||'<p class="mute">Тренировок пока нет.</p>'}`;
   if(S.histEx)return vExHist(S.histEx,tabs);
   const used=new Map();for(const w of done)for(const i of w.items||[])if(!used.has(i.ex))used.set(i.ex,w.date);
   const rows=[...used.entries()].map(([id,d])=>({id,d,e:S.ex[id]})).sort((a,b)=>(a.e?.order??99)-(b.e?.order??99));
@@ -413,6 +415,43 @@ function vBody(){
   </tbody></table></div><p class="mute" style="margin:8px 0 0">Нажмите на дату, чтобы посмотреть или исправить замер.</p></div>
   <div class="card"><h3>Вес и талия с весов</h3>${sc.map(b=>`<div class="ses"><div class="row" style="justify-content:space-between"><b>${[b.weight!=null&&nf(b.weight)+' кг',b.waist!=null&&'талия '+nf(b.waist)+' см'].filter(Boolean).map(esc).join(' · ')}</b><span class="mute">${esc(dm(b.date))}${b.note?' · '+esc(b.note):''}</span></div></div>`).join('')||'<p class="mute">Пока нет.</p>'}</div>`;
 }
+/* ---------- тренировка: удалить и поделиться картинкой ---------- */
+function delWo(id){
+  const w=S.wos.find(x=>x.id===id);if(!w)return;const g=$('#dlg'),n=(w.items||[]).length;
+  g.innerHTML=`<form class="dl" method="dialog"><h3>Удалить тренировку?</h3><p>«${esc(w.title||'Тренировка')}», ${esc(dm(w.date))}${n?', упражнений: '+n:', без упражнений'}. Вернуть её из приложения будет нельзя.</p><div class="row"><button class="btn" type="button" id="dx" style="flex:1">Отмена</button><button class="btn" id="dy" style="flex:1;background:var(--bad);color:#fff">Удалить</button></div></form>`;g.showModal();
+  $('#dx').onclick=()=>g.close();
+  $('#dy').onclick=ev=>{ev.preventDefault();g.close();S.wos=S.wos.filter(x=>x.id!==id);const p=S.plans.find(x=>x.workoutId===id);render();
+    q[id]=(q[id]||Promise.resolve()).then(()=>S.db.doc('workouts/'+id).delete()).catch(e=>alertBox('Не удалось удалить: '+(e?.code||'приложение на Маке выключено')+'.'));
+    if(p){p.done=false;p.workoutId=null;S.db.doc('plans/'+p.id).update({done:false,workoutId:null}).catch(()=>{})}};
+}
+/* Картинка без сахара и заметок: только упражнения и подходы. */
+function woImage(w){
+  const W=1080,P=64,c=document.createElement('canvas'),x=c.getContext('2d'),F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',NF='700 40px '+F,SF='400 34px '+F,max=W-2*P-32;
+  const wrap=(t,font)=>{x.font=font;const out=[];let l='';for(const wd of String(t).split(' ')){const tt=l?l+' '+wd:wd;if(l&&x.measureText(tt).width>max){out.push(l);l=wd}else l=tt}if(l)out.push(l);return out};
+  const bl=(w.items||[]).map(i=>({n:wrap(exName(i.ex),NF),s:fmtSets(i)?wrap(fmtSets(i),SF):[]}));
+  const head=230,y0=head+80;let yE=y0;for(const b of bl)yE+=b.n.length*50+b.s.length*44+34;if(!bl.length)yE+=60;
+  const h=yE+110;c.width=W;c.height=h;
+  x.fillStyle='#f4f4f1';x.fillRect(0,0,W,h);x.fillStyle='#141518';x.fillRect(0,0,W,head);
+  const k=2.2,lx=P,ly=60;x.fillStyle='#f5c400';x.beginPath();x.roundRect(lx,ly,40*k,40*k,10*k);x.fill();x.fillStyle='#141518';
+  for(const [a,b,cw,ch] of [[7,13,5,14],[28,13,5,14],[12,16,3,8],[25,16,3,8],[15,18.5,10,3]])x.fillRect(lx+a*k,ly+b*k,cw*k,ch*k);
+  x.fillStyle='#f4f4f1';x.font='800 52px '+F;x.fillText(w.title||'Тренировка',P+120,108);
+  x.fillStyle='#b9bbbe';x.font='400 34px '+F;x.fillText([dm(w.date),w.trainer&&'с тренером',bl.length&&'упражнений: '+bl.length].filter(Boolean).join(' · '),P+120,160);
+  x.fillStyle='#ffffff';x.beginPath();x.roundRect(P-24,head+28,W-2*P+48,yE-head-28,28);x.fill();
+  let y=y0;
+  bl.forEach((b,ix)=>{x.fillStyle='#141518';x.font=NF;for(const l of b.n){x.fillText(l,P+16,y);y+=50}x.fillStyle='#55585d';x.font=SF;for(const l of b.s){x.fillText(l,P+16,y-4);y+=44}y+=34;
+    if(ix<bl.length-1){x.fillStyle='#e3e3de';x.fillRect(P+16,y-62,W-2*P-32,2)}});
+  if(!bl.length){x.fillStyle='#6b6e73';x.font=SF;x.fillText('Упражнения не записаны',P+16,y)}
+  x.fillStyle='#6b6e73';x.font='400 28px '+F;x.fillText('Тренировки',P,h-40);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function shareWo(id){
+  const w=S.wos.find(x=>x.id===id);if(!w)return;
+  const blob=await woImage(w),name='trenirovka-'+w.date+'.png',file=new File([blob],name,{type:'image/png'}),url=URL.createObjectURL(blob),can=!!navigator.canShare?.({files:[file]}),g=$('#dlg');
+  g.innerHTML=`<div class="dl"><h3>Картинка тренировки</h3><p class="mute" style="margin:4px 0 10px">Без сахара и заметок: только упражнения и подходы.</p><img src="${url}" alt="Тренировка ${esc(dm(w.date))}" style="border-radius:12px;border:1px solid var(--line)"><div class="row" style="margin-top:12px">${can?'<button class="btn acc" id="shs" style="flex:1">Отправить</button>':''}<a class="btn${can?'':' acc'}" href="${url}" download="${name}" style="flex:1">Сохранить</a><button class="btn" id="shx">Закрыть</button></div></div>`;
+  g.showModal();const end=()=>{g.close();URL.revokeObjectURL(url)};
+  $('#shx').onclick=end;g.onclose=()=>URL.revokeObjectURL(url);
+  if(can)$('#shs').onclick=()=>navigator.share({files:[file],title:w.title||'Тренировка'}).catch(()=>{});
+}
 const GF=[['weight','Вес, кг'],['waist','Талия, см'],['fatPct','Жир, %'],['fatKg','Жир, кг'],['muscle','Мышцы, кг'],['visceral','Висцеральный жир'],['score','Баллы InBody'],['legR','Правая нога, %'],['legL','Левая нога, %'],['armR','Правая рука, %'],['armL','Левая рука, %']];
 function goalDlg(){
   const G=S.goal?.goal||{},g=$('#dlg'),lo=k=>Array.isArray(G[k])?G[k][0]:G[k],hi=k=>Array.isArray(G[k])?G[k][1]:G[k];
@@ -449,6 +488,8 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||!S.db)return;const d=b.dataset;
   if(d.inbodyadd){inbodyDlg();return}
   if(d.goaledit){goalDlg();return}
+  if(d.wdel){delWo(d.wdel);return}
+  if(d.share){shareWo(d.share);return}
   if(d.inbody){inbodyDlg(d.inbody);return}
   if(d.day){S.day=shift(curDay(),+d.day);if(S.day>=today())S.day=null;render();return}
   if(d.type){mutDay(curDay(),x=>{x.type=d.type;delete x.kcalTarget});return}
@@ -561,7 +602,13 @@ const put=async(path,data,again)=>{
   }catch(e){last='';throw e&&e.code&&typeof e.code==='string'?e:{}}
   finally{pending--;epoch++}
 };
-const localDb={doc:path=>({set:d=>put(path,d),update:d=>{const [c,id]=path.split('/');const o={...(c==='plans'?S.plans.find(p=>p.id===id):S.ex[id]),...d};delete o.id;return put(path,o)}})};
+const delLocal=async path=>{
+  pending++;
+  try{const r=await fetch('/api/'+path,{method:'DELETE',headers:{'Content-Type':'application/json','X-Tren':'1'},body:JSON.stringify({rev:revs[path]??null})});const j=await r.json();if(!r.ok)throw {code:j.code};delete revs[path];delete snap[path]}
+  catch(e){last='';throw e&&e.code&&typeof e.code==='string'?e:{}}
+  finally{pending--;epoch++}
+};
+const localDb={doc:path=>({delete:()=>delLocal(path),set:d=>put(path,d),update:d=>{const [c,id]=path.split('/');const o={...(c==='plans'?S.plans.find(p=>p.id===id):S.ex[id]),...d};delete o.id;return put(path,o)}})};
 async function pull(){
   if(pending)return;const ep=epoch;
   try{
@@ -585,7 +632,7 @@ async function pull(){
 const LOCAL=['127.0.0.1','localhost'].includes(location.hostname);
 const API='https://api.github.com/repos/tkachevvn2017/trenirovki-data/';
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem('tren.'+k))}catch(e){return null}},set:(k,v)=>localStorage.setItem('tren.'+k,JSON.stringify(v))};
-let key=LS.get('key'),files=LS.get('files')||{},queue=LS.get('queue')||{},own={},pics={},treePics={},flushing=false,pulling=false,netErr='',notice='',badFiles=[],seq=Date.now();
+let key=LS.get('key'),files=LS.get('files')||{},queue=LS.get('queue')||{},own={},gone={},pics={},treePics={},flushing=false,pulling=false,netErr='',notice='',badFiles=[],seq=Date.now();
 const api=async(path,o={})=>{
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
   try{
@@ -609,7 +656,7 @@ function bar(){
 }
 /* На экране: данные из хранилища плюс то, что ещё не отправлено. */
 function apply(){
-  const all={};for(const p in files)all[p]=files[p].data;for(const p in queue)all[p]=queue[p].data;
+  const all={};for(const p in files)all[p]=files[p].data;for(const p in queue){if(queue[p].data===null)delete all[p];else all[p]=queue[p].data}
   const col=c=>Object.keys(all).filter(p=>p.startsWith(c+'/')).map(p=>({...all[p],id:p.slice(c.length+1)}));
   S.ex=Object.fromEntries(col('exercises').map(e=>[e.id,{...e,photo:pics[String(e.photo||'').split('/').pop()]}]));
   S.wos=col('workouts').sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.startedAt||0)-(a.startedAt||0));
@@ -617,6 +664,18 @@ function apply(){
 }
 const ghPut=(path,data,sha,msg)=>api('contents/'+path,{method:'PUT',body:JSON.stringify({message:msg,content:b64(JSON.stringify(data,null,1)+'\n'),branch:'main',...(sha?{sha}:{})})});
 async function send(path){
+  if(queue[path].data===null){
+    for(let i=0;i<5;i++){
+      const e=queue[path];let sha=e.base;
+      if(!sha){try{sha=(await api('contents/data/'+path+'.json?ref=main')).sha}catch(y){if(y?.status!==404)throw y;sha=null}}
+      if(sha){try{await api('contents/data/'+path+'.json',{method:'DELETE',body:JSON.stringify({message:'Удаление с телефона',sha,branch:'main'})})}
+        catch(x){if(x?.status===409||x?.status===422){e.base=null;await new Promise(r=>setTimeout(r,400*(i+1)));continue}if(x?.status!==404)throw x}}
+      if(sha)gone[path]=sha;delete files[path];LS.set('files',files);
+      if(queue[path].n===e.n)delete queue[path];else queue[path].base=null;
+      LS.set('queue',queue);return;
+    }
+    throw {status:409};
+  }
   for(let i=0;i<5;i++){
     const e=queue[path];let sha;
     try{sha=(await ghPut('data/'+path+'.json',e.data,e.base,'Запись с телефона')).content.sha}
@@ -656,7 +715,12 @@ const ghSave=(path,data)=>{
   try{LS.set('queue',queue)}catch(e){return Promise.reject({code:'в телефоне нет места'})}
   apply();flush();return Promise.resolve();
 };
-const ghDb={doc:path=>({set:d=>ghSave(path,d),update:d=>ghSave(path,{...(queue[path]?.data||files[path]?.data),...d})})};
+const ghDel=path=>{
+  queue[path]={data:null,base:queue[path]?queue[path].base:files[path]?.sha||null,from:null,n:++seq};
+  try{LS.set('queue',queue)}catch(e){return Promise.reject({code:'в телефоне нет места'})}
+  apply();flush();return Promise.resolve();
+};
+const ghDb={doc:path=>({delete:()=>ghDel(path),set:d=>ghSave(path,d),update:d=>ghSave(path,{...(queue[path]?.data||files[path]?.data),...d})})};
 async function ghPull(){
   if(pulling||!key)return;pulling=true;
   try{
@@ -670,6 +734,7 @@ async function ghPull(){
       try{const d=JSON.parse(unb64(b.content));if(!{exercises:()=>d.name,workouts:()=>Array.isArray(d.items),plans:()=>Array.isArray(d.items),days:()=>Array.isArray(d.food)&&Array.isArray(d.sugar),body:()=>d.date,settings:()=>d.targets||d.goal}[m[2]]())throw 0;next[p]={sha:f.sha,data:d}}catch(e){bad.push(f.path)}
     }));
     /* GitHub иногда секунду отдаёт прежний список: только что отправленное не откатываем. */
+    for(const p in gone){if(next[p]&&next[p].sha===gone[p])delete next[p];else delete gone[p]}
     for(const p in own){if(next[p]?.sha===own[p]||(!next[p]&&!own[p]))next[p]=files[p];else delete own[p]}
     files=next;badFiles=bad;treePics=ph;if(!Object.keys(queue).length)netErr='';LS.set('files',files);apply();
     loadPics();
