@@ -37,7 +37,7 @@ nav i{width:28px;height:4px;border-radius:2px;background:transparent}
 <header><div class="in">
 <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#f5c400"/><g fill="#141518"><rect x="7" y="13" width="5" height="14" rx="1.5"/><rect x="28" y="13" width="5" height="14" rx="1.5"/><rect x="12" y="16" width="3" height="8" rx="1"/><rect x="25" y="16" width="3" height="8" rx="1"/><rect x="15" y="18.5" width="10" height="3"/></g></svg>
 <div><h1 id="h1">Тренировки</h1><p id="sub">Загружаю данные…</p></div>
-</div><div class="sec" role="navigation" aria-label="Раздел"><a href="#today" data-s="t">Тренировки</a><a href="#food" data-s="f">Питание</a></div></header>
+</div><div class="sec" role="navigation" aria-label="Раздел"><a href="#today" data-s="t">Тренировки</a><a href="#food" data-s="f">Питание</a><a href="#body" data-s="b">Тело</a></div></header>
 <div id="errs" role="status"></div>
 <main id="app"><p id="boot">Загружаю данные…</p></main>
 <nav>
@@ -111,6 +111,16 @@ dialog .dl{padding:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.four .fld{padding:0 8px}
 dialog{max-height:92dvh;overflow:auto}
 .tip{min-height:22px;font-size:14px}.tip b{font-size:16px}
+nav[hidden]{display:none}
+.btl{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:10px}
+.bt1{background:var(--bg);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:1px}.bt1 b{font-size:20px;line-height:1.2}.bt1 small{font-size:12px;color:var(--mute)}
+.tw{overflow-x:auto;margin:8px -4px 0}
+.bt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bt th{font-weight:600;color:var(--mute);font-size:12px;text-align:right;padding:4px 5px}
+.bt td{text-align:right;padding:6px 5px;border-top:1px solid var(--line)}
+.bt th:first-child,.bt td:first-child{text-align:left}
+.bt tr.gl td{background:light-dark(#fff4cc,#3a3209);font-weight:700;padding:10px 5px}
+.bt .lnk{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;min-height:36px}
 </style>
 <dialog id="dlg"></dialog>
 <script>
@@ -121,7 +131,7 @@ const nf=n=>n==null||n===''?'':String(+(+n).toFixed(2)).replace('.',',');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dm=s=>{const [y,m,d]=String(s).split('-');return d?d+'.'+m+'.'+y:''};
 const dmS=s=>{const [y,m,d]=String(s).split('-');return d?d+'.'+m:''};
-const S={days:{},body:[],cfg:null,day:null,db:null,ex:{},wos:[],plans:[],view:'today',hist:'ex',histEx:null,open:null,drafts:{},pend:false,dirty:false,loaded:{ex:false,wo:false,pl:false}};
+const S={days:{},body:[],cfg:null,goal:null,day:null,db:null,ex:{},wos:[],plans:[],view:'today',hist:'ex',histEx:null,open:null,drafts:{},pend:false,dirty:false,loaded:{ex:false,wo:false,pl:false}};
 const unitOf=e=>e?.unit||'кг';
 const exName=id=>S.ex[id]?.name||id;
 const fmtSets=it=>{
@@ -294,11 +304,8 @@ function vTotals(){
   const full=[];for(let i=1;i<=7;i++){const s=sum(S.days[shift(today(),-i)]?.food);if(s.kcal)full.push(s)}
   const av=k=>full.length?n0(full.reduce((a,s)=>a+s[k],0)/full.length):'—';
   const wk=[0,1,2,3,4,5,6].map(i=>shift(today(),-i-1)).map(dayType),cnt=t=>wk.filter(x=>x===t).length;
-  const body=[...S.body].sort((a,b)=>b.date.localeCompare(a.date)),pts=[...body].reverse().filter(b=>b.weight).map(b=>({x:new Date(b.date).getTime(),v:b.weight,d:dmS(b.date)+'.'+b.date.slice(2,4),tip:dm(b.date)+(b.source?' · '+b.source:'')}));
   return `<h2>Итоги</h2><div class="card"><h3>За 7 прошедших дней</h3><div class="macs"><div><span class="mute">Ккал</span><b>${av('kcal')}</b></div><div><span class="mute">Белки</span><b>${av('p')}</b></div><div><span class="mute">Жиры</span><b>${av('f')}</b></div><div><span class="mute">Углеводы</span><b>${av('c')}</b></div></div>
    <p class="mute" style="margin:10px 0 0">Среднее за день, записано дней: ${full.length}. Силовых ${cnt('Силовая')}, кардио ${cnt('Кардио')}, отдых ${cnt('Отдых')}.</p></div>
-  <div class="card"><div class="row" style="justify-content:space-between"><h3>Вес, кг</h3><button class="btn ghost" data-bodyadd="1">+ вес</button></div><div class="tip" data-tipfor="weight"></div><svg class="chart" data-line="weight" role="img" aria-label="Вес по датам, все значения есть в списке ниже" data-pts='${esc(JSON.stringify(pts))}'></svg>
-   ${body.map(b=>`<div class="ses"><div class="row" style="justify-content:space-between"><b>${b.weight?esc(nf(b.weight))+' кг':''}</b><span class="mute">${esc(dm(b.date))}${b.source?' · '+esc(b.source):''}</span></div><div class="mute">${[b.waist&&'талия '+nf(b.waist)+' см',b.fatPct&&'жир '+nf(b.fatPct)+'%',b.muscle&&'мышцы '+nf(b.muscle)+' кг',b.visceral&&'висцеральный '+nf(b.visceral)].filter(Boolean).map(esc).join(' · ')}</div></div>`).join('')}</div>
   <div class="card list"><h3>Дни</h3>${Object.keys(S.days).sort().reverse().map(d=>{const s=sum(S.days[d].food),t=target(d);return `<button class="item" data-goday="${esc(d)}" style="display:block"><span class="row" style="justify-content:space-between"><b>${esc(dm(d))}</b><span class="mute">${esc(dayType(d))}</span></span>${s.kcal?`<span class="row" style="justify-content:space-between"><span>${n0(s.kcal)} из ${n0(t.kcal)} ккал</span><span class="mute">Б ${n0(s.p)} · Ж ${n0(s.f)} · У ${n0(s.c)}</span></span>${bar1(s.kcal,t.kcal)}`:'<span class="mute">еда не записана</span>'}</button>`}).join('')}</div>`;
 }
 /* Линия с подсказкой: ведите пальцем, значение показывается над графиком. */
@@ -308,7 +315,7 @@ function drawLines(){for(const svg of document.querySelectorAll('svg[data-line]'
   const vs=p.map(q=>q.v).concat(low||[]);let lo=Math.floor(Math.min(...vs)-(low?1.5:.5)),hi=Math.ceil(Math.max(...vs)+.5);
   const x0=p[0].x,x1=p[p.length-1].x,X=v=>x1===x0?(L+W-R)/2:L+(v-x0)*(W-L-R)/(x1-x0),Y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
   let s='';for(const f of [0,.5,1]){const v=lo+(hi-lo)*f;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${esc(nf(v))}</text>`}
-  if(low)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(low)}" y2="${Y(low)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W-R}" y="${Y(low)+14}" text-anchor="end">низкий ${esc(nf(low))}</text>`;
+  if(low)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(low)}" y2="${Y(low)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W-R}" y="${Y(low)+14}" text-anchor="end">${esc(svg.dataset.reflabel||'низкий '+nf(low))}</text>`;
   const c='light-dark(#9a7400,#f5c400)';
   s+=`<polyline fill="none" stroke-width="2" stroke-linejoin="round" style="stroke:${c}" points="${p.map(q=>X(q.x)+','+Y(q.v)).join(' ')}"/>`+p.map(q=>`<circle cx="${X(q.x)}" cy="${Y(q.v)}" r="4" stroke="var(--card)" stroke-width="2" style="fill:${c}"/>`).join('');
   s+=`<text x="${L}" y="${H-6}">${esc(p[0].d)}</text>${p.length>1?`<text x="${W-R}" y="${H-6}" text-anchor="end">${esc(p[p.length-1].d)}</text>`:''}<line class="ch" y1="${T}" y2="${H-B}" stroke="var(--mute)" visibility="hidden"/>`;
@@ -377,8 +384,55 @@ function bodyDlg(){
   $('#bo').onclick=ev=>{ev.preventDefault();const w=val('bw'),t=val('bt'),d=$('#bd').value;if(!d||(w==null&&t==null)||(w!=null&&!(w>30&&w<250))||(t!=null&&!(t>40&&t<200))){$('#be').textContent='Проверьте числа.';return}
     const o=S.body.find(b=>b.date===d),b={source:'Весы',...(o||{}),id:d,date:d,...(w!=null?{weight:w}:{}),...(t!=null?{waist:t}:{})};S.body=[...S.body.filter(x=>x.date!==d),b];g.close();render();save('body/'+d,b)};
 }
+/* ---------- тело: вес, талия, InBody и цель (data/settings/body.json) ---------- */
+const SEC=v=>['food','sugar','totals'].includes(v)?'f':v==='body'?'b':'t';
+const gTxt=g=>g==null?'':Array.isArray(g)?(g[0]!=null&&g[1]!=null?nf(g[0])+'–'+nf(g[1]):g[1]!=null?'≤ '+nf(g[1]):g[0]!=null?'≥ '+nf(g[0]):''):'≈ '+nf(g);
+const gOk=(g,v)=>Array.isArray(g)&&v!=null&&(g[0]==null||v>=g[0])&&(g[1]==null||v<=g[1]);
+const gRef=(g,v)=>!Array.isArray(g)?g:g[0]==null?g[1]:g[1]==null||v==null?g[0]:Math.abs(v-g[0])<Math.abs(v-g[1])?g[0]:g[1];
+const r0=v=>v==null?'—':nf(v);
+function vBody(){
+  const all=[...S.body].sort((a,b)=>b.date.localeCompare(a.date)),ib=all.filter(b=>b.source==='InBody'),G=S.goal?.goal||{},li=ib[0]||{},last=k=>all.find(b=>b[k]!=null);
+  const tile=(lbl,v,dt,gs,ok)=>`<div class="bt1"><small>${esc(lbl)}</small><b>${esc(v)}</b>${dt?`<small>${esc(dt)}</small>`:''}${gs?`<small${ok?' style="color:var(--ok);font-weight:700"':''}>цель ${esc(gs)}${ok?' ✓':''}</small>`:''}</div>`;
+  const w=last('weight'),t=last('waist'),ds=b=>dmS(b.date)+'.'+b.date.slice(2,4),tl=[];
+  if(w)tl.push(tile('Вес, кг',nf(w.weight),ds(w),gTxt(G.weight),gOk(G.weight,w.weight)));
+  if(t)tl.push(tile('Талия, см',nf(t.waist),ds(t),gTxt(G.waist),gOk(G.waist,t.waist)));
+  for(const [k,l] of [['fatPct','Жир, %'],['fatKg','Жир, кг'],['muscle','Мышцы, кг'],['visceral','Висцеральный жир'],['score','Баллы InBody']])if(li[k]!=null)tl.push(tile(l,nf(li[k]),ds(li),gTxt(G[k]),gOk(G[k],li[k])));
+  if(li.legR!=null||li.legL!=null)tl.push(tile('Ноги П / Л, %',r0(li.legR)+' / '+r0(li.legL),ds(li),G.legR||G.legL?gTxt(G.legR)+' / '+gTxt(G.legL):'',gOk(G.legR,li.legR)&&gOk(G.legL,li.legL)));
+  if(li.armR!=null||li.armL!=null)tl.push(tile('Руки П / Л, %',r0(li.armR)+' / '+r0(li.armL),ds(li),G.armR||G.armL?gTxt(G.armR)+' / '+gTxt(G.armL):'',gOk(G.armR,li.armR)&&gOk(G.armL,li.armL)));
+  const P=(arr,k)=>[...arr].reverse().filter(b=>b[k]!=null).map(b=>({x:new Date(b.date).getTime(),v:b[k],d:ds(b),tip:dm(b.date)+(b.source?' · '+b.source:'')}));
+  const ch=(id,title,arr,k)=>{const pts=P(arr,k),g=G[k],ref=g==null?null:gRef(g,pts.length?pts[pts.length-1].v:null);return `<div class="card"><h3>${esc(title)}</h3><div class="tip" data-tipfor="${id}"></div><svg class="chart" data-line="${id}" ${ref!=null?`data-low="${esc(ref)}" data-reflabel="${esc('цель '+gTxt(g))}"`:''} role="img" aria-label="${esc(title)} по датам, все значения есть в таблице ниже" data-pts='${esc(JSON.stringify(pts))}'></svg></div>`};
+  const sc=all.filter(b=>b.source!=='InBody');
+  const c=(v,f=nf)=>v==null?'—':esc(f(v)),legs=b=>b.legR==null&&b.legL==null?'—':r0(b.legR)+' / '+r0(b.legL);
+  return `<div class="card"><h3>${esc(S.goal?.title||'Сейчас')}</h3>${tl.length?`<div class="btl">${tl.join('')}</div>`:'<p class="mute">Замеров пока нет.</p>'}</div>
+  <div class="two" style="margin:0 0 12px"><button class="btn acc" data-inbodyadd="1">+ InBody</button><button class="btn ghost" data-bodyadd="1">+ вес и талия</button></div>
+  ${ch('weight','Вес, кг',all,'weight')}${ch('fat','Жир, %',ib,'fatPct')}${ch('muscle','Мышцы, кг',ib,'muscle')}
+  <div class="card"><h3>Замеры InBody</h3><div class="tw"><table class="bt"><thead><tr><th>Дата</th><th>Вес</th><th>Мышцы</th><th>Жир %</th><th>Жир кг</th><th>Висц.</th><th>Ноги П/Л</th><th>Баллы</th></tr></thead><tbody>
+   ${ib.map(b=>`<tr><td><button class="lnk" data-inbody="${esc(b.date)}" aria-label="Исправить замер ${esc(dm(b.date))}">${esc(ds(b))}</button></td><td>${c(b.weight)}</td><td>${c(b.muscle)}</td><td>${c(b.fatPct)}</td><td>${c(b.fatKg)}</td><td>${c(b.visceral)}</td><td>${legs(b)}</td><td>${c(b.score)}</td></tr>`).join('')}
+   ${Object.keys(G).length?`<tr class="gl"><td>Цель</td><td>${esc(gTxt(G.weight))}</td><td>${esc(gTxt(G.muscle))}</td><td>${esc(gTxt(G.fatPct))}</td><td>${esc(gTxt(G.fatKg))}</td><td>${esc(gTxt(G.visceral))}</td><td>${esc(gTxt(G.legR))} / ${esc(gTxt(G.legL))}</td><td>${esc(gTxt(G.score))}</td></tr>`:''}
+  </tbody></table></div><p class="mute" style="margin:8px 0 0">Нажмите на дату, чтобы посмотреть или исправить замер.</p></div>
+  <div class="card"><h3>Вес и талия с весов</h3>${sc.map(b=>`<div class="ses"><div class="row" style="justify-content:space-between"><b>${[b.weight!=null&&nf(b.weight)+' кг',b.waist!=null&&'талия '+nf(b.waist)+' см'].filter(Boolean).map(esc).join(' · ')}</b><span class="mute">${esc(dm(b.date))}${b.note?' · '+esc(b.note):''}</span></div></div>`).join('')||'<p class="mute">Пока нет.</p>'}</div>`;
+}
+const IBF=[['weight','Вес, кг',30,250],['muscle','Мышцы, кг',10,80],['fatPct','Жир, %',3,60],['fatKg','Жир, кг',1,100],['visceral','Висцеральный жир',1,30],['score','Баллы InBody',20,100],['legR','Правая нога, %',40,160],['legL','Левая нога, %',40,160],['armR','Правая рука, %',40,160],['armL','Левая рука, %',40,160]];
+function inbodyDlg(date){
+  const o=date?S.body.find(b=>b.date===date):null,g=$('#dlg');
+  g.innerHTML=`<form class="dl" method="dialog"><h3>${o?'Замер InBody '+esc(dm(date)):'Новый замер InBody'}</h3><div style="margin-top:10px">${inp('ibd','Дата',date||today(),'type="date" max="'+today()+'"')}</div>
+   <div class="two">${IBF.map(([k,l])=>inp('ib-'+k,l,nf(o?.[k]),'inputmode="decimal"')).join('')}</div>
+   <label style="display:block;margin-top:10px"><span class="lbl">Заметка</span><textarea class="fld" id="ibn">${esc(o?.note||'')}</textarea></label>
+   <p id="ibe" class="low"></p><div class="row"><button class="btn" type="button" id="ibx">Отмена</button><button class="btn acc" id="ibo" style="flex:1">Сохранить</button></div></form>`;g.showModal();
+  $('#ibx').onclick=()=>g.close();
+  $('#ibo').onclick=ev=>{ev.preventDefault();const d=$('#ibd').value,v={};
+    for(const [k,l,lo,hi] of IBF){v[k]=val('ib-'+k);if(v[k]!=null&&!(v[k]>=lo&&v[k]<=hi)){$('#ibe').textContent='Проверьте: '+l+'.';return}}
+    if(!d||d>today()){$('#ibe').textContent='Укажите дату.';return}
+    if(v.weight==null){$('#ibe').textContent='Укажите вес.';return}
+    const old=S.body.find(b=>b.date===d),b={...(old||{}),id:d,date:d,source:'InBody'},n=$('#ibn').value.trim();
+    for(const k in v){if(v[k]==null)delete b[k];else b[k]=v[k]}
+    if(n)b.note=n;else delete b.note;
+    S.body=[...S.body.filter(x=>x.date!==d),b];g.close();render();save('body/'+d,b)};
+}
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||!S.db)return;const d=b.dataset;
+  if(d.inbodyadd){inbodyDlg();return}
+  if(d.inbody){inbodyDlg(d.inbody);return}
   if(d.day){S.day=shift(curDay(),+d.day);if(S.day>=today())S.day=null;render();return}
   if(d.type){mutDay(curDay(),x=>{x.type=d.type;delete x.kcalTarget});return}
   if('food' in d){foodDlg(d.food);return}
@@ -406,12 +460,14 @@ function render(){
   if(!S.db)return;
   const a=document.activeElement;if(a&&a.matches('#app input, #app textarea, #app select')){S.dirty=true;return}
   S.dirty=false;
-  const fd=['food','sugar','totals'].includes(S.view);$('#h1').textContent=document.title=fd?'Питание':'Тренировки';for(const a of document.querySelectorAll('.sec a'))a.setAttribute('aria-current',(a.dataset.s==='f')===fd);
-  for(const n of document.querySelectorAll('nav a')){n.hidden=['food','sugar','totals'].includes(n.dataset.v)!==fd;if(n.dataset.v===S.view)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')}
+  const sc=SEC(S.view),fd=sc==='f';$('#h1').textContent=document.title={f:'Питание',b:'Тело',t:'Тренировки'}[sc];for(const a of document.querySelectorAll('.sec a'))a.setAttribute('aria-current',a.dataset.s===sc);
+  $('nav').hidden=sc==='b';
+  for(const n of document.querySelectorAll('nav a')){n.hidden=SEC(n.dataset.v)!==sc;if(n.dataset.v===S.view)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')}
   const open=S.wos.find(w=>w.status==='open');
   $('#sub').textContent=open?'Идёт тренировка · '+(open.title||''):S.wos.length?'Тренировок записано: '+S.wos.filter(w=>w.status!=='open').length:'Дневник тренировок';
   if(fd){const t=today(),s=sum(S.days[t]?.food);$('#sub').textContent='Сегодня '+n0(s.kcal)+' из '+n0(target(t).kcal)+' ккал'}
-  $('#app').innerHTML={history:vHistory,plan:vPlan,food:vFood,sugar:vSugar,totals:vTotals,today:vToday}[S.view]();
+  if(sc==='b'){const li=[...S.body].filter(b=>b.source==='InBody').sort((a,b)=>b.date.localeCompare(a.date))[0];$('#sub').textContent=li?'Последний InBody '+dm(li.date):'Вес, талия и InBody'}
+  $('#app').innerHTML={history:vHistory,plan:vPlan,food:vFood,sugar:vSugar,totals:vTotals,body:vBody,today:vToday}[S.view]();
   drawChart();drawLines();
 }
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty)render()},0));
@@ -467,7 +523,7 @@ document.addEventListener('change',ev=>{
 document.addEventListener('input',ev=>{const t=ev.target;const w=cur();if(!w)return;const d=t.dataset;
   if(d.dw){S.drafts[w.id+'/'+d.dw].w=t.value===''?'':+t.value.replace(',','.')}
   if(d.dr){S.drafts[w.id+'/'+d.dr].r=+t.value||0}});
-function route(){const h=location.hash.slice(1),ok=['today','history','plan','food','sugar','totals'];let m=null;try{m=localStorage.getItem('tren.sec')}catch(e){}S.view=ok.includes(h)?h:m==='f'&&!h?'food':'today';try{localStorage.setItem('tren.sec',ok.indexOf(S.view)>2?'f':'t')}catch(e){}render()}
+function route(){const h=location.hash.slice(1),ok=['today','history','plan','food','sugar','totals','body'];let m=null;try{m=localStorage.getItem('tren.sec')}catch(e){}S.view=ok.includes(h)?h:!h&&m==='f'?'food':!h&&m==='b'?'body':'today';try{localStorage.setItem('tren.sec',SEC(S.view))}catch(e){}render()}
 addEventListener('hashchange',route);
 new ResizeObserver(()=>{drawChart();drawLines()}).observe(document.body);
 
@@ -501,7 +557,7 @@ async function pull(){
     const un=d=>({...d.data,id:d.id});
     S.ex=Object.fromEntries(j.exercises.map(d=>[d.id,un(d)]));
     S.wos=j.workouts.map(un).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.startedAt||0)-(a.startedAt||0));
-    S.plans=j.plans.map(un);S.days=Object.fromEntries(j.days.map(d=>[d.id,un(d)]));S.body=j.body.map(un);S.cfg=j.settings.find(d=>d.id==='nutrition')?.data||null;
+    S.plans=j.plans.map(un);S.days=Object.fromEntries(j.days.map(d=>[d.id,un(d)]));S.body=j.body.map(un);S.cfg=j.settings.find(d=>d.id==='nutrition')?.data||null;S.goal=j.settings.find(d=>d.id==='body')?.data||null;
     $('#errs').innerHTML=j.errors.map(e=>`<div class="warn"><b>Запись не показана:</b> ${esc(e.file)}. ${esc(e.why)}</div>`).join('');
     if(j.sync)$('#errs').innerHTML+=`<div class="warn">${esc(j.sync)}</div>`;
     if(!S.db){S.db=localDb;route()}else render();
@@ -540,7 +596,7 @@ function apply(){
   const col=c=>Object.keys(all).filter(p=>p.startsWith(c+'/')).map(p=>({...all[p],id:p.slice(c.length+1)}));
   S.ex=Object.fromEntries(col('exercises').map(e=>[e.id,{...e,photo:pics[String(e.photo||'').split('/').pop()]}]));
   S.wos=col('workouts').sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.startedAt||0)-(a.startedAt||0));
-  S.plans=col('plans');S.days=Object.fromEntries(col('days').map(d=>[d.id,d]));S.body=col('body');S.cfg=all['settings/nutrition']||null;bar();render();
+  S.plans=col('plans');S.days=Object.fromEntries(col('days').map(d=>[d.id,d]));S.body=col('body');S.cfg=all['settings/nutrition']||null;S.goal=all['settings/body']||null;bar();render();
 }
 const ghPut=(path,data,sha,msg)=>api('contents/'+path,{method:'PUT',body:JSON.stringify({message:msg,content:b64(JSON.stringify(data,null,1)+'\n'),branch:'main',...(sha?{sha}:{})})});
 async function send(path){
@@ -594,7 +650,7 @@ async function ghPull(){
       const p=m[1],old=files[p];
       if(old&&(old.sha===f.sha)){next[p]=old;return}
       const b=await api('git/blobs/'+f.sha);
-      try{const d=JSON.parse(unb64(b.content));if(!{exercises:()=>d.name,workouts:()=>Array.isArray(d.items),plans:()=>Array.isArray(d.items),days:()=>Array.isArray(d.food)&&Array.isArray(d.sugar),body:()=>d.date,settings:()=>d.targets}[m[2]]())throw 0;next[p]={sha:f.sha,data:d}}catch(e){bad.push(f.path)}
+      try{const d=JSON.parse(unb64(b.content));if(!{exercises:()=>d.name,workouts:()=>Array.isArray(d.items),plans:()=>Array.isArray(d.items),days:()=>Array.isArray(d.food)&&Array.isArray(d.sugar),body:()=>d.date,settings:()=>d.targets||d.goal}[m[2]]())throw 0;next[p]={sha:f.sha,data:d}}catch(e){bad.push(f.path)}
     }));
     /* GitHub иногда секунду отдаёт прежний список: только что отправленное не откатываем. */
     for(const p in own){if(next[p]?.sha===own[p]||(!next[p]&&!own[p]))next[p]=files[p];else delete own[p]}
