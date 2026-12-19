@@ -422,7 +422,8 @@ function energyInfo(d){
 function energyCard(d){
   const {e,w}=energyInfo(d);
   const prevSteps=S.days[shift(d,-1)]?.activity?.steps;
-  const sv=e.steps!=null?String(e.steps):'';
+  const inc=S.incomingSteps&&S.incomingSteps.date===d?S.incomingSteps:null;
+  const sv=inc?String(inc.steps):(e.steps!=null?String(e.steps):'');
   const infoBtn=`<button class="btn ghost" data-energyinfo="${esc(d)}" aria-label="Как считается" title="Как считается" style="width:32px;height:32px;min-height:0;padding:0;border-radius:50%;font-size:18px;font-weight:700;line-height:1">ⓘ</button>`;
   const head=`<div style="display:flex;justify-content:space-between;align-items:center"><h3>Расход и баланс</h3>${infoBtn}</div>`;
   if(!S.profile||e.bmr==null)
@@ -436,7 +437,8 @@ function energyCard(d){
     <div><span class="mute">Съедено</span><b>${n0(e.intake)}</b><span class="mute" style="font-size:12px">ккал</span></div>
     <div><span class="mute">${balLabel}</span><b>${balVal}</b><span class="mute" style="font-size:12px">ккал</span></div></div>`;
   let msg='';
-  if(!hasExp)msg=`<p class="mute" style="margin:6px 0 0">Впишите шаги за день — посчитаю расход и дефицит.</p>`;
+  if(inc)msg=`<p class="mute" style="margin:6px 0 0;color:var(--acc)">Из Samsung Health: ${n0(inc.steps)} шагов. Проверьте и нажмите «Сохранить».</p>`;
+  else if(!hasExp)msg=`<p class="mute" style="margin:6px 0 0">Впишите шаги за день — посчитаю расход и дефицит.</p>`;
   else if(!hasBal)msg=`<p class="mute" style="margin:6px 0 0">Пища за день не записана — баланс не считаю.</p>`;
   return `<div class="card">${head}${wk}${inp}${msg}<p class="mute" style="margin:7px 0 0;font-size:12px">Как получился расчёт — за значком ⓘ</p></div>`;
 }
@@ -834,7 +836,7 @@ document.addEventListener('click',ev=>{
   if(d.inbodyadd){inbodyDlg();return}
   if(d.goaledit){goalDlg();return}
   if(d.energyinfo){energyInfoDlg(d.energyinfo);return}
-  if('stepssave' in d){const dd=d.stepssave,inp=$('#stepsDay'),raw=inp?inp.value.replace(/\s/g,'').replace(',','.').trim():'';if(raw===''){if(S.days[dd]?.activity)mutDay(dd,x=>{delete x.activity});return}const v=+raw;if(!Number.isFinite(v)||v<0){alertBox('Шаги — число не меньше нуля.');return}mutDay(dd,x=>{x.activity={...(x.activity||{}),steps:Math.round(v)}});return}
+  if('stepssave' in d){const dd=d.stepssave,inp=$('#stepsDay'),raw=inp?inp.value.replace(/\s/g,'').replace(',','.').trim():'';if(raw===''){S.incomingSteps=null;if(S.days[dd]?.activity)mutDay(dd,x=>{delete x.activity});return}const v=+raw;if(!Number.isFinite(v)||v<0){alertBox('Шаги — число не меньше нуля.');return}S.incomingSteps=null;mutDay(dd,x=>{x.activity={...(x.activity||{}),steps:Math.round(v)}});return}
   if(d.wdel){delWo(d.wdel);return}
   if(d.bp){S.bp=d.bp;render();return}
   if(d.hf){S.hf=d.hf;render();return}
@@ -981,7 +983,9 @@ document.addEventListener('input',ev=>{const t=ev.target;const w=cur();if(!w)ret
   if(d.dr){S.drafts[w.id+'/'+d.dr].r=+t.value||0}
   if(d.sdw||d.sdr){const f=d.sdw||d.sdr;const [ix,pid]=f.split(':');const dr=splitDraft(w,w.items[+ix],+ix);if(d.sdw)dr.parts[pid].w=t.value===''?'':+t.value.replace(',','.');else dr.parts[pid].r=+t.value||0}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='stepsDay'){const b=document.querySelector('[data-stepssave]');if(b){ev.preventDefault();b.click()}}});
-function route(){const h=location.hash.slice(1),ok=['today','history','plan','food','sugar','totals','body'];let m=null;try{m=localStorage.getItem('tren.sec')}catch(e){}S.view=ok.includes(h)?h:!h&&m==='f'?'food':!h&&m==='b'?'body':'today';try{localStorage.setItem('tren.sec',SEC(S.view))}catch(e){}render()}
+let INCOMING_STEPS=(()=>{try{const q=new URLSearchParams(location.search),n=q.get('steps'),d=q.get('date');if(n==null||d==null)return null;const v=Number(n);if(!Number.isFinite(v)||v<0||v>500000||!/^\d{4}-\d\d-\d\d$/.test(d))return null;return {date:d,steps:Math.round(v)}}catch(e){return null}})();
+function takeIncoming(){if(!INCOMING_STEPS||!S.db)return;const inc=INCOMING_STEPS;INCOMING_STEPS=null;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}S.day=inc.date===today()?null:inc.date;S.view='food';S.incomingSteps=inc;try{localStorage.setItem('tren.sec','f')}catch(e){}}
+function route(){const h=location.hash.slice(1),ok=['today','history','plan','food','sugar','totals','body'];let m=null;try{m=localStorage.getItem('tren.sec')}catch(e){}S.view=ok.includes(h)?h:!h&&m==='f'?'food':!h&&m==='b'?'body':'today';try{localStorage.setItem('tren.sec',SEC(S.view))}catch(e){}takeIncoming();render()}
 addEventListener('hashchange',route);
 new ResizeObserver(()=>{drawChart();drawLines()}).observe(document.body);
 
