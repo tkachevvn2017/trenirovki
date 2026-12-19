@@ -414,20 +414,43 @@ function energyCard(d){
   const {e,w}=energyInfo(d);
   const prevSteps=S.days[shift(d,-1)]?.activity?.steps;
   const sv=e.steps!=null?String(e.steps):'';
-  const inp=`<div style="display:flex;gap:8px;align-items:flex-end;margin-top:10px"><label style="flex:1;min-width:0"><span class="lbl">Шаги за день</span><input class="fld" id="stepsDay" inputmode="numeric" placeholder="Например, 8000" value="${esc(sv)}"></label><button class="btn acc" style="flex:none" data-stepssave="${esc(d)}">Сохранить</button></div>${prevSteps!=null?`<div class="mute" style="font-size:12px;margin-top:4px">Вчера: ${n0(prevSteps)} шагов</div>`:''}`;
-  const tip=`<p class="mute" style="margin:6px 0 0;font-size:12px">Шаги — все за день, включая ходьбу на кардио. Кардио без шагов (эллипс) в оценку не входит. Это оценка, а не замер. Пустое поле — убрать шаги.</p>`;
+  const infoBtn=`<button class="btn ghost" data-energyinfo="${esc(d)}" aria-label="Как считается" title="Как считается" style="width:32px;height:32px;min-height:0;padding:0;border-radius:50%;font-size:18px;font-weight:700;line-height:1">ⓘ</button>`;
+  const head=`<div style="display:flex;justify-content:space-between;align-items:center"><h3>Расход и баланс</h3>${infoBtn}</div>`;
   if(!S.profile||e.bmr==null)
-    return `<div class="card"><h3>Расход и баланс</h3><p class="mute" style="margin:4px 0 0">Чтобы считать, заполните пол, возраст и рост в ⚙ Настройки → «Профиль для расчёта».</p></div>`;
-  const bmrLine=`Основной обмен ≈ <b>${n0(e.bmr)} ккал</b> по формуле Миффлина — Сан Жеора${w?` (вес ${esc(nf(w.weight))} кг, замер ${esc(dmS(w.date))})`:''}.`;
-  let body='';
-  if(e.expenditure==null)body=`<p class="mute" style="margin:4px 0 0">Впишите шаги за день — посчитаю расход и дефицит.</p>`;
-  else{
-    const detail=`${n0(e.bmr)} основной обмен + ${n0(e.active)} за ${n0(e.steps)} шагов (очень грубая оценка) + ${n0(e.tef)} на еду = <b>${n0(e.expenditure)} ккал</b>.`;
-    const bal=e.deficit>0?`Дефицит ≈ ${n0(e.deficit)} ккал`:e.deficit<0?`Профицит ≈ ${n0(-e.deficit)} ккал`:'Баланс ≈ 0 ккал';
-    body=`<p style="margin:8px 0 0">${detail}</p>
-    ${e.intake>0?`<p style="margin:6px 0 0;font-size:20px"><b>${bal}</b></p><p class="mute" style="margin:2px 0 0">Съедено ${n0(e.intake)} ккал. ${e.deficit>0?'Расход больше съеденного.':e.deficit<0?'Съедено больше расхода.':'Расход и съеденное совпали.'}</p>`:`<p class="mute" style="margin:6px 0 0">Пища за день не записана — баланс не считаю.</p>`}`;
+    return `<div class="card">${head}<p class="mute" style="margin:4px 0 0">Чтобы считать, заполните пол, возраст и рост в ⚙ Настройки → «Профиль для расчёта».</p></div>`;
+  const inp=`<div style="display:flex;gap:8px;align-items:flex-end;margin-top:12px"><label style="flex:1;min-width:0"><span class="lbl">Шаги за день</span><input class="fld" id="stepsDay" inputmode="numeric" placeholder="Например, 8000" value="${esc(sv)}"></label><button class="btn acc" style="flex:none" data-stepssave="${esc(d)}">Сохранить</button></div>${prevSteps!=null?`<div class="mute" style="font-size:12px;margin-top:4px">Вчера: ${n0(prevSteps)} шагов</div>`:''}`;
+  const hasExp=e.expenditure!=null,hasBal=hasExp&&e.intake>0;
+  const balLabel=!hasBal?'Дефицит':e.deficit>0?'Дефицит':e.deficit<0?'Профицит':'Баланс';
+  const balVal=hasBal?n0(Math.abs(e.deficit)):'—';
+  const wk=`<div class="wk" style="margin-top:8px">
+    <div><span class="mute">Расход</span><b>${hasExp?n0(e.expenditure):'—'}</b><span class="mute" style="font-size:12px">ккал</span></div>
+    <div><span class="mute">Съедено</span><b>${n0(e.intake)}</b><span class="mute" style="font-size:12px">ккал</span></div>
+    <div><span class="mute">${balLabel}</span><b>${balVal}</b><span class="mute" style="font-size:12px">ккал</span></div></div>`;
+  let msg='';
+  if(!hasExp)msg=`<p class="mute" style="margin:6px 0 0">Впишите шаги за день — посчитаю расход и дефицит.</p>`;
+  else if(!hasBal)msg=`<p class="mute" style="margin:6px 0 0">Пища за день не записана — баланс не считаю.</p>`;
+  return `<div class="card">${head}${wk}${inp}${msg}<p class="mute" style="margin:7px 0 0;font-size:12px">Как получился расчёт — за значком ⓘ</p></div>`;
+}
+function energyInfoDlg(d){
+  const {e,w}=energyInfo(d),g=$('#dlg'),p=S.profile||{};
+  let h=`<h3>Как считается</h3>`;
+  if(!S.profile||e.bmr==null){
+    h+=`<p class="mute">Сначала заполните пол, возраст и рост в ⚙ Настройки → «Профиль для расчёта».</p>`;
+  }else{
+    h+=`<div class="ses"><b>Основной обмен — ${n0(e.bmr)} ккал</b><div class="mute" style="font-size:13px">Формула Миффлина — Сан Жеора: вес ${w?esc(nf(w.weight))+' кг':'—'}, возраст ${esc(p.age)} лет, рост ${esc(p.heightCm)} см${w?`, вес от ${esc(dmS(w.date))}`:''}.</div></div>`;
+    if(e.steps!=null)h+=`<div class="ses"><b>Шаги — ${n0(e.steps)} → ${n0(e.active)} ккал</b><div class="mute" style="font-size:13px">0,0005 × вес × шаги. Очень грубая оценка.</div></div>`;
+    else h+=`<div class="ses"><b>Шаги не вписаны</b><div class="mute" style="font-size:13px">Впишите их в карточке — посчитаю расход.</div></div>`;
+    h+=`<div class="ses"><b>На переваривание еды — ${n0(e.tef||0)} ккал</b><div class="mute" style="font-size:13px">10% от съеденного: ${n0(e.intake)} ккал.</div></div>`;
+    if(e.expenditure!=null){
+      h+=`<div class="ses"><b>Расход — ${n0(e.expenditure)} ккал</b><div>${n0(e.bmr)} + ${n0(e.active)} + ${n0(e.tef)} = ${n0(e.expenditure)}</div>`;
+      if(e.intake>0)h+=`<div style="margin-top:4px"><b>${e.deficit>0?'Дефицит':e.deficit<0?'Профицит':'Баланс'} ${n0(Math.abs(e.deficit))} ккал</b> = ${e.deficit>=0?`${n0(e.expenditure)} − ${n0(e.intake)}`:`${n0(e.intake)} − ${n0(e.expenditure)}`}</div>`;
+      else h+=`<div class="mute">Пища за день ещё не записана.</div>`;
+      h+=`</div>`;
+    }
+    h+=`<p class="mute" style="font-size:12px;margin:8px 0 0">Шаги — за весь день; ходьба на кардио уже внутри. Кардио без шагов (эллипс) в оценку не входит. Это оценка, а не замер.</p>`;
   }
-  return `<div class="card"><h3>Расход и баланс</h3><p class="mute" style="margin:4px 0 0">${bmrLine}</p>${inp}${body}${tip}</div>`;
+  h+=`<button class="btn acc wide" id="einfook" style="margin-top:12px">Понятно</button>`;
+  g.innerHTML=`<div class="dl">${h}</div>`;g.showModal();$('#einfook').onclick=()=>g.close();
 }
 const sugRow=x=>{const t=`<b class="${x.v<LOW?'low':''}">${esc(nf(x.v))}</b>${x.v<LOW?' <span class="low">низкий</span>':''} <span class="mute">${esc([x.time,x.when].filter(Boolean).join(' · '))}${x.hypo?' · были симптомы':''}${x.wo?' · из тренировки':''}</span>`;
   return x.wo?`<div style="padding:10px 2px;border-bottom:1px solid var(--line)">${t}</div>`:`<button data-sug="${esc(x.id)}" data-sd="${esc(x.date)}">${t}</button>`};
@@ -799,6 +822,7 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||!S.db)return;const d=b.dataset;
   if(d.inbodyadd){inbodyDlg();return}
   if(d.goaledit){goalDlg();return}
+  if(d.energyinfo){energyInfoDlg(d.energyinfo);return}
   if('stepssave' in d){const dd=d.stepssave,inp=$('#stepsDay'),raw=inp?inp.value.replace(/\s/g,'').replace(',','.').trim():'';if(raw===''){if(S.days[dd]?.activity)mutDay(dd,x=>{delete x.activity});return}const v=+raw;if(!Number.isFinite(v)||v<0){alertBox('Шаги — число не меньше нуля.');return}mutDay(dd,x=>{x.activity={...(x.activity||{}),steps:Math.round(v)}});return}
   if(d.wdel){delWo(d.wdel);return}
   if(d.bp){S.bp=d.bp;render();return}
