@@ -411,54 +411,23 @@ function energyInfo(d){
   return {e,w,a};
 }
 function energyCard(d){
-  const {e,w,a}=energyInfo(d);
-  const hasSteps=e.steps!==null&&e.steps!==undefined;
-  const edit=`<button class="btn ghost" data-energyedit="${esc(d)}" style="min-height:34px;padding:5px 10px;font-size:14px">${hasSteps?'Изменить':'Вписать шаги'}</button>`;
-  const cap=`<div class="row" style="justify-content:space-between;align-items:flex-start"><h3>Расход и баланс</h3>${edit}</div>`;
+  const {e,w}=energyInfo(d);
+  const prevSteps=S.days[shift(d,-1)]?.activity?.steps;
+  const sv=e.steps!=null?String(e.steps):'';
+  const inp=`<div style="display:flex;gap:8px;align-items:flex-end;margin-top:10px"><label style="flex:1;min-width:0"><span class="lbl">Шаги за день</span><input class="fld" id="stepsDay" inputmode="numeric" placeholder="Например, 8000" value="${esc(sv)}"></label><button class="btn acc" style="flex:none" data-stepssave="${esc(d)}">Сохранить</button></div>${prevSteps!=null?`<div class="mute" style="font-size:12px;margin-top:4px">Вчера: ${n0(prevSteps)} шагов</div>`:''}`;
+  const tip=`<p class="mute" style="margin:6px 0 0;font-size:12px">Шаги — все за день, включая ходьбу на кардио. Кардио без шагов (эллипс) в оценку не входит. Это оценка, а не замер. Пустое поле — убрать шаги.</p>`;
   if(!S.profile||e.bmr==null)
-    return `<div class="card">${cap}<p class="mute" style="margin:6px 0 0">Нужны пол, возраст и рост. Нажмите «Вписать шаги» — там их можно указать.</p></div>`;
+    return `<div class="card"><h3>Расход и баланс</h3><p class="mute" style="margin:4px 0 0">Чтобы считать, заполните пол, возраст и рост в ⚙ Настройки → «Профиль для расчёта».</p></div>`;
   const bmrLine=`Основной обмен ≈ <b>${n0(e.bmr)} ккал</b> по формуле Миффлина — Сан Жеора${w?` (вес ${esc(nf(w.weight))} кг, замер ${esc(dmS(w.date))})`:''}.`;
-  if(e.expenditure==null)
-    return `<div class="card">${cap}<p class="mute" style="margin:6px 0 0">${bmrLine}</p>
-      <p class="mute" style="margin:4px 0 0">Пока не вписаны шаги за день, расход и дефицит не считаю.</p></div>`;
-  const detail=`${n0(e.bmr)} основной обмен + ${n0(e.active)} за ${n0(e.steps)} шагов (очень грубая оценка) + ${n0(e.tef)} на еду = <b>${n0(e.expenditure)} ккал</b>.`;
-  const bal=e.deficit>0?`Дефицит ≈ ${n0(e.deficit)} ккал`:e.deficit<0?`Профицит ≈ ${n0(-e.deficit)} ккал`:'Баланс ≈ 0 ккал';
-  return `<div class="card">${cap}<p class="mute" style="margin:6px 0 0">${bmrLine}</p>
-    <p style="margin:8px 0 0">${detail}</p>
-    ${e.intake>0?`<p style="margin:6px 0 0;font-size:20px"><b>${bal}</b></p><p class="mute" style="margin:2px 0 0">Съедено ${n0(e.intake)} ккал. ${e.deficit>0?'Расход больше съеденного.':e.deficit<0?'Съедено больше расхода.':'Расход и съеденное совпали.'}</p>`:`<p class="mute" style="margin:6px 0 0">Пища за день не записана — баланс не считаю.</p>`}
-    <p class="mute" style="margin:6px 0 0;font-size:12px">Шаги — все за день, включая ходьбу на кардио. Кардио без шагов (эллипс) в оценку не входит. Это оценка, а не замер.</p></div>`;
-}
-function energyDlg(d){
-  const g=$('#dlg'),p=S.profile||{},a=S.days[d]?.activity||{},w=latestWeightEntry();
-  g.innerHTML=`<form class="dl" method="dialog"><h3>Расход и баланс</h3>
-   <p class="mute" style="margin:4px 0 8px">Профиль для расчёта основного обмена и шаги за ${esc(dm(d))}.</p>
-   <div class="two">
-    <label><span class="lbl">Пол</span><select class="fld" id="epSex"><option value="m" ${p.sex==='m'?'selected':''}>мужчина</option><option value="f" ${p.sex==='f'?'selected':''}>женщина</option></select></label>
-    <label><span class="lbl">Возраст</span><input class="fld" id="epAge" inputmode="numeric" value="${esc(p.age??'')}"></label>
-   </div>
-   <div class="two">
-    <label><span class="lbl">Рост, см</span><input class="fld" id="epHeight" inputmode="decimal" value="${esc(p.heightCm??'')}"></label>
-    <div><span class="lbl">Вес для расчёта</span><div class="fld" style="display:flex;align-items:center">${w?esc(nf(w.weight))+' кг · '+esc(dmS(w.date)):'нет замера'}</div></div>
-   </div>
-   <p class="mute" style="margin:4px 0 0;font-size:12px">Вес берётся из последнего замера. Основной обмен — по формуле Миффлина — Сан Жеора.</p>
-   <label style="display:block;margin-top:14px"><span class="lbl">Шаги за день</span><input class="fld" id="eaSteps" inputmode="numeric" placeholder="Например, 8000" value="${esc(a.steps??'')}">
-    <div class="mute" style="font-size:12px">Все шаги за день — из Samsung Health или другого приложения. Ходьба на кардио уже входит в это число; отдельно её не прибавляю.</div></label>
-   <p id="ene" class="low"></p>
-   <div class="row"><button class="btn" type="button" id="exx">Отмена</button><button class="btn acc" id="eok" style="flex:1">Сохранить</button></div>
-   ${a.steps!=null?`<button class="btn ghost wide" type="button" id="eclr" style="margin-top:8px">Убрать шаги за день</button>`:''}
-  </form>`;g.showModal();
-  $('#exx').onclick=()=>g.close();
-  if($('#eclr'))$('#eclr').onclick=()=>{mutDay(d,x=>{delete x.activity});g.close()};
-  $('#eok').onclick=ev=>{
-    ev.preventDefault();
-    const sex=$('#epSex').value,age=val('epAge'),h=val('epHeight'),steps=val('eaSteps');
-    if(age==null||h==null||!(age>=10&&age<120)||!(h>=100&&h<250)){$('#ene').textContent='Проверьте возраст и рост.';return}
-    if(!w){$('#ene').textContent='Нет замера веса — сначала внесите вес во вкладке «Тело».';return}
-    if(steps==null||steps<0){$('#ene').textContent='Впишите шаги за день — число не меньше нуля.';return}
-    const np={...(S.profile||{}),sex,age,heightCm:h};
-    const oldp=S.profile||{},profileChanged=oldp.sex!==sex||Number(oldp.age)!==age||Number(oldp.heightCm)!==h;
-    S.profile=np;g.close();mutDay(d,x=>{x.activity={steps}});if(profileChanged)save('settings/profile',{...np});
-  };
+  let body='';
+  if(e.expenditure==null)body=`<p class="mute" style="margin:4px 0 0">Впишите шаги за день — посчитаю расход и дефицит.</p>`;
+  else{
+    const detail=`${n0(e.bmr)} основной обмен + ${n0(e.active)} за ${n0(e.steps)} шагов (очень грубая оценка) + ${n0(e.tef)} на еду = <b>${n0(e.expenditure)} ккал</b>.`;
+    const bal=e.deficit>0?`Дефицит ≈ ${n0(e.deficit)} ккал`:e.deficit<0?`Профицит ≈ ${n0(-e.deficit)} ккал`:'Баланс ≈ 0 ккал';
+    body=`<p style="margin:8px 0 0">${detail}</p>
+    ${e.intake>0?`<p style="margin:6px 0 0;font-size:20px"><b>${bal}</b></p><p class="mute" style="margin:2px 0 0">Съедено ${n0(e.intake)} ккал. ${e.deficit>0?'Расход больше съеденного.':e.deficit<0?'Съедено больше расхода.':'Расход и съеденное совпали.'}</p>`:`<p class="mute" style="margin:6px 0 0">Пища за день не записана — баланс не считаю.</p>`}`;
+  }
+  return `<div class="card"><h3>Расход и баланс</h3><p class="mute" style="margin:4px 0 0">${bmrLine}</p>${inp}${body}${tip}</div>`;
 }
 const sugRow=x=>{const t=`<b class="${x.v<LOW?'low':''}">${esc(nf(x.v))}</b>${x.v<LOW?' <span class="low">низкий</span>':''} <span class="mute">${esc([x.time,x.when].filter(Boolean).join(' · '))}${x.hypo?' · были симптомы':''}${x.wo?' · из тренировки':''}</span>`;
   return x.wo?`<div style="padding:10px 2px;border-bottom:1px solid var(--line)">${t}</div>`:`<button data-sug="${esc(x.id)}" data-sd="${esc(x.date)}">${t}</button>`};
@@ -593,17 +562,34 @@ function LS0(k){try{return JSON.parse(localStorage.getItem('tren.'+k))}catch(e){
 const notify=async(title,body)=>{try{if(!('Notification' in window)||Notification.permission!=='granted')return false;const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(title,{body,tag:title,icon:'icon-180.png',vibrate:[300,150,300]});return true}new Notification(title,{body});return true}catch(e){return false}};
 const askNotify=async()=>{try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}};
 function setDlg(){
-  const s=SET.get(),g=$('#dlg'),sel=(id,v,l)=>`<select class="fld" id="${id}">${l.map(([x,t])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
-  g.innerHTML=`<form class="dl" method="dialog"><h3>Настройки</h3><p class="mute" style="margin:4px 0 8px">Действуют только на этом устройстве.</p>
+  const s=SET.get(),g=$('#dlg'),sel=(id,v,l)=>`<select class="fld" id="${id}">${l.map(([x,t])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`,p=S.profile||{},w=latestWeightEntry();
+  g.innerHTML=`<form class="dl" method="dialog"><h3>Настройки</h3><p class="mute" style="margin:4px 0 8px">Таймер и напоминания действуют только на этом устройстве.</p>
    <label class="setl"><span><b>Таймер отдыха</b><br><span class="mute">Отсчёт после каждого подхода, в конце вибрация</span></span><input type="checkbox" id="sRest" ${s.rest?'checked':''}></label>
    <label style="display:block;margin:4px 0 10px"><span class="lbl">Время отдыха</span>${sel('sRestSec',s.restSec,[[60,'1 минута'],[90,'1,5 минуты'],[120,'2 минуты'],[180,'3 минуты']])}</label>
    <label class="setl"><span><b>Сахар перед сном</b><br><span class="mute">В дни тренировок, если замера «Перед сном» ещё нет</span></span><input type="checkbox" id="sRem" ${s.remind?'checked':''}></label>
    <label style="display:block;margin:4px 0 10px"><span class="lbl">Напомнить в</span><input class="fld" type="time" id="sRemAt" value="${esc(s.remindAt)}"></label>
    <label class="setl"><span><b>Талия раз в неделю</b><br><span class="mute">Напомнить, если талию не мерили 7 дней</span></span><input type="checkbox" id="sWst" ${s.waist?'checked':''}></label>
    <p class="mute" style="margin:0 0 10px">Уведомление приходит, пока приложение открыто или свёрнуто. Если его закрыть совсем, напоминание появится плашкой при следующем открытии.</p>
+   <h3 style="margin-top:16px">Профиль для расчёта</h3>
+   <p class="mute" style="margin:4px 0 8px">Общий для Мака и телефона. Нужен для расчёта основного обмена.</p>
+   <div class="two">
+    <label><span class="lbl">Пол</span><select class="fld" id="sSex"><option value="m" ${p.sex==='m'?'selected':''}>мужчина</option><option value="f" ${p.sex==='f'?'selected':''}>женщина</option></select></label>
+    <label><span class="lbl">Возраст</span><input class="fld" id="sAge" inputmode="numeric" value="${esc(p.age??'')}"></label>
+   </div>
+   <div class="two">
+    <label><span class="lbl">Рост, см</span><input class="fld" id="sHeight" inputmode="decimal" value="${esc(p.heightCm??'')}"></label>
+    <div><span class="lbl">Вес для расчёта</span><div class="fld" style="display:flex;align-items:center">${w?esc(nf(w.weight))+' кг · '+esc(dmS(w.date)):'нет замера'}</div></div>
+   </div>
+   <p class="mute" style="margin:4px 0 0;font-size:12px">Вес берётся из последнего замера во вкладке «Тело». Основной обмен — по формуле Миффлина — Сан Жеора.</p>
+   <p id="serr" class="low"></p>
    <div class="row"><button class="btn" type="button" id="sx">Отмена</button><button class="btn acc" id="so" style="flex:1">Сохранить</button></div></form>`;g.showModal();
   $('#sx').onclick=()=>g.close();
-  $('#so').onclick=async ev=>{ev.preventDefault();const n={rest:$('#sRest').checked,restSec:+$('#sRestSec').value,remind:$('#sRem').checked,remindAt:$('#sRemAt').value||'22:30',waist:$('#sWst').checked};SET.put(n);g.close();if(n.rest||n.remind)await askNotify();remindPlan();render()};
+  $('#so').onclick=async ev=>{ev.preventDefault();
+    const age=val('sAge'),h=val('sHeight');
+    if(age==null||h==null||!(age>=10&&age<120)||!(h>=100&&h<250)){$('#serr').textContent='Проверьте возраст и рост.';return}
+    const sex=$('#sSex').value,oldp=S.profile||{};
+    if(oldp.sex!==sex||Number(oldp.age)!==age||Number(oldp.heightCm)!==h){const np={...oldp,sex,age,heightCm:h};S.profile=np;save('settings/profile',{...np})}
+    const n={rest:$('#sRest').checked,restSec:+$('#sRestSec').value,remind:$('#sRem').checked,remindAt:$('#sRemAt').value||'22:30',waist:$('#sWst').checked};SET.put(n);g.close();if(n.rest||n.remind)await askNotify();remindPlan();render()};
 }
 /* Таймер отдыха: полоска над нижним меню. */
 let restT=null,restEnd=0;
@@ -813,7 +799,7 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||!S.db)return;const d=b.dataset;
   if(d.inbodyadd){inbodyDlg();return}
   if(d.goaledit){goalDlg();return}
-  if('energyedit' in d){energyDlg(d.energyedit||curDay());return}
+  if('stepssave' in d){const dd=d.stepssave,inp=$('#stepsDay'),raw=inp?inp.value.replace(/\s/g,'').replace(',','.').trim():'';if(raw===''){if(S.days[dd]?.activity)mutDay(dd,x=>{delete x.activity});return}const v=+raw;if(!Number.isFinite(v)||v<0){alertBox('Шаги — число не меньше нуля.');return}mutDay(dd,x=>{x.activity={...(x.activity||{}),steps:Math.round(v)}});return}
   if(d.wdel){delWo(d.wdel);return}
   if(d.bp){S.bp=d.bp;render();return}
   if(d.hf){S.hf=d.hf;render();return}
@@ -957,6 +943,7 @@ document.addEventListener('input',ev=>{const t=ev.target;const w=cur();if(!w)ret
   if(d.dw){S.drafts[w.id+'/'+d.dw].w=t.value===''?'':+t.value.replace(',','.')}
   if(d.dr){S.drafts[w.id+'/'+d.dr].r=+t.value||0}
   if(d.sdw||d.sdr){const f=d.sdw||d.sdr;const [ix,pid]=f.split(':');const dr=splitDraft(w,w.items[+ix],+ix);if(d.sdw)dr.parts[pid].w=t.value===''?'':+t.value.replace(',','.');else dr.parts[pid].r=+t.value||0}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='stepsDay'){const b=document.querySelector('[data-stepssave]');if(b){ev.preventDefault();b.click()}}});
 function route(){const h=location.hash.slice(1),ok=['today','history','plan','food','sugar','totals','body'];let m=null;try{m=localStorage.getItem('tren.sec')}catch(e){}S.view=ok.includes(h)?h:!h&&m==='f'?'food':!h&&m==='b'?'body':'today';try{localStorage.setItem('tren.sec',SEC(S.view))}catch(e){}render()}
 addEventListener('hashchange',route);
 new ResizeObserver(()=>{drawChart();drawLines()}).observe(document.body);
