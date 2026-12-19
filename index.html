@@ -108,6 +108,10 @@ dialog .dl{padding:14px}
 .foodrow{display:flex;width:100%;justify-content:space-between;gap:12px;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;min-height:44px}
 .foodrow span:last-child{white-space:nowrap;font-weight:700}
 .low{color:var(--bad);font-weight:800}
+.mhead{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:0;min-height:44px}
+.mhead h3{flex:none}
+.mhead .mcnt{margin-left:auto;color:var(--mute);font-size:13px;white-space:nowrap}
+.mchev{color:var(--mute);font-size:16px;flex:none;width:14px;text-align:center}
 .sug button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;min-height:44px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.four .fld{padding:0 8px}
 dialog{max-height:92dvh;overflow:auto}
@@ -166,7 +170,7 @@ const nf=n=>n==null||n===''?'':String(+(+n).toFixed(2)).replace('.',',');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dm=s=>{const [y,m,d]=String(s).split('-');return d?d+'.'+m+'.'+y:''};
 const dmS=s=>{const [y,m,d]=String(s).split('-');return d?d+'.'+m:''};
-const S={days:{},body:[],cfg:null,goal:null,profile:null,bp:'1y',hf:'all',hfx:'',demo:null,day:null,db:null,ex:{},wos:[],plans:[],view:'today',hist:'ex',histEx:null,open:null,drafts:{},pend:false,dirty:false,loaded:{ex:false,wo:false,pl:false}};
+const S={days:{},body:[],cfg:null,goal:null,profile:null,bp:'1y',hf:'all',hfx:'',demo:null,day:null,db:null,ex:{},wos:[],plans:[],view:'today',hist:'ex',histEx:null,open:null,drafts:{},mealsOpen:{},pend:false,dirty:false,loaded:{ex:false,wo:false,pl:false}};
 const unitOf=e=>e?.unit||'кг';
 const exName=id=>S.ex[id]?.name||id;
 /* Сплит — составное упражнение: parts — коды обычных упражнений по порядку,
@@ -392,6 +396,8 @@ function vFood(){
 function vFood0(){
   const d=curDay(),day=S.days[d],t=target(d),s=sum(day?.food),type=dayType(d),left=t.kcal-s.kcal,sg=sugars(d),ws=wosOn(d);
   const meals=[...new Set((day?.food||[]).map(f=>f.meal))].sort((a,b)=>(MEALS.indexOf(a)+99)%99-(MEALS.indexOf(b)+99)%99);
+  const mopen=m=>!!(S.mealsOpen&&S.mealsOpen[d+'|'+m]);
+  const anyMealOpen=meals.some(m=>mopen(m));
   return `<div class="day"><button data-day="-1" aria-label="Предыдущий день">‹</button><h2>${d===today()?'Сегодня, ':''}${esc(dm(d))}</h2><button data-day="1" aria-label="Следующий день" ${d>=today()?'disabled style="opacity:.3"':''}>›</button></div>
   <div class="seg" role="group" aria-label="Тип дня">${['Силовая','Кардио','Отдых'].map(x=>`<button data-type="${x}" aria-pressed="${x===type}">${x}</button>`).join('')}</div>
   <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="big">${n0(s.kcal)}</div><div class="mute">из ${n0(t.kcal)} ккал</div></div><div style="text-align:right"><b>${n0(Math.abs(left))}</b><div class="mute">${left>=0?'осталось':'сверх цели'}</div></div></div>${bar1(s.kcal,t.kcal)}
@@ -401,7 +407,10 @@ function vFood0(){
   <div class="card"><div class="row" style="justify-content:space-between"><h3>Сахар</h3><button class="btn ghost" data-sugadd="1">+ замер</button></div>
    <div class="sug">${sg.map(sugRow).join('')||'<p class="mute">Замеров пока нет</p>'}</div></div>
   ${ws.map(w=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(w.title||'Тренировка')}</h3><span class="tag">${w.status==='open'?'идёт':'тренировка'}</span></div>${(w.items||[]).map(i=>`<div class="mute">${esc(exName(i.ex))}: ${esc(fmtSets(i))}</div>`).join('')}</div>`).join('')}
-  ${meals.map(m=>{const l=day.food.filter(f=>f.meal===m),q=sum(l);return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(m)}</h3><b>${n0(q.kcal)} ккал</b></div><div class="mute" style="margin-bottom:6px">Б ${n0(q.p)} · Ж ${n0(q.f)} · У ${n0(q.c)}</div>${l.map(f=>`<button class="foodrow" data-food="${esc(f.id)}"><span>${esc(f.name)} <span class="mute">${esc(qtyTxt(f))}</span></span><span>${n0(f.kcal)}</span></button>`).join('')}</div>`}).join('')}
+  ${anyMealOpen?`<div class="row" style="justify-content:flex-end"><button class="btn ghost" data-mealsclose="1" style="min-height:34px;padding:5px 10px;font-size:14px">Свернуть всё</button></div>`:''}
+  ${meals.map(m=>{const l=day.food.filter(f=>f.meal===m),q=sum(l),op=mopen(m),word=l.length===1?'продукт':l.length<5?'продукта':'продуктов';return `<div class="card mealcard">
+    <button class="mhead" data-mealtoggle="${esc(m)}" aria-expanded="${op}"><h3>${esc(m)}</h3><span class="mcnt">${l.length} ${word} · ${n0(q.kcal)} ккал</span><span class="mchev">${op?'▴':'▾'}</span></button>${op?`<div class="mute" style="margin:4px 0 6px">Б ${n0(q.p)} · Ж ${n0(q.f)} · У ${n0(q.c)}</div>${l.map(f=>`<button class="foodrow" data-food="${esc(f.id)}"><span>${esc(f.name)} <span class="mute">${esc(qtyTxt(f))}</span></span><span>${n0(f.kcal)}</span></button>`).join('')}`:''}
+  </div>`}).join('')}
   ${day?.note?`<p class="mute">${esc(day.note)}</p>`:''}${day?who(day):''}`;
 }
 const latestWeightEntry=()=>{let b=null;for(const x of S.body||[])if(x.weight!=null&&(!b||String(x.date)>String(b.date)))b=x;return b};
@@ -527,6 +536,7 @@ function foodDlg(id){
     const f={...(old||{}),id:old?.id||uid('f'),meal:$('#fm').value,name,qty:q,unit:q==null?null:$('#fu').value,kcal:v.kcal,p:v.p||0,f:v.f||0,c:v.c||0,fiber:v.fiber,alc:v.alc,by:'app'};
     if(!old&&meta){f.src=meta.src;f.note=meta.note}for(const k in f)if(f[k]==null)delete f[k];
     if(!old)S.lastMeal={m:f.meal,t:Date.now()};
+    S.mealsOpen=S.mealsOpen||{};S.mealsOpen[date+'|'+f.meal]=true;
     g.close();mutDay(date,d=>{const i=d.food.findIndex(x=>x.id===f.id);if(i<0)d.food.push(f);else d.food[i]=f})};
 }
 function sugDlg(id,date){
@@ -745,6 +755,7 @@ function suggestDlg(meal0){
     $('#sgx').onclick=()=>g.close();if($('#sgn'))$('#sgn').onclick=()=>{at=(at+1)%opts.length;draw()};if($('#sgp'))$('#sgp').onclick=()=>{at=(at-1+opts.length)%opts.length;draw()};
     const cd=g.querySelector('.card');if(cd&&opts.length>1){let x0=null;cd.ontouchstart=e=>{x0=e.touches[0].clientX};cd.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60){at=(at+(dx<0?1:opts.length-1))%opts.length;draw()}}}
     if($('#sgo'))$('#sgo').onclick=()=>{const stamp0=Date.now().toString(36);g.close();S.lastMeal={m:meal,t:Date.now()};
+      S.mealsOpen=S.mealsOpen||{};S.mealsOpen[d+'|'+meal]=true;
       mutDay(d,x=>{x.food=[...(x.food||[]),...o.items.map((f,i)=>{const r={...f,id:'f-app-'+stamp0+'-'+i,meal};delete r.swapFor;if(f.swapFor)r.note='Вместо «'+f.swapFor+'», пересчитано по весу';return r})]})};
   };
   draw();g.showModal();
@@ -941,6 +952,8 @@ document.addEventListener('click',ev=>{
   if(d.free){startW(null,d.free==='trainer');return}
   if(d.hm){S.hist=d.hm;S.histEx=null;render();return}
   if('hx' in d){S.histEx=d.hx||null;render();window.scrollTo(0,0);return}
+  if(d.mealtoggle){const k=curDay()+'|'+d.mealtoggle;S.mealsOpen=S.mealsOpen||{};if(S.mealsOpen[k])delete S.mealsOpen[k];else S.mealsOpen[k]=true;render();return}
+  if('mealsclose' in d){S.mealsOpen={};render();return}
   const w=cur();
   if(d.st&&w){const [ix,k,s]=d.st.split(':');const key=w.id+'/'+ix;const dr=S.drafts[key];const e=S.ex[w.items[ix].ex];const stp=k==='w'?(+e?.step||2.5):1;dr[k]=Math.max(0,Math.round(((+dr[k]||0)+(s==='+'?stp:-stp))*100)/100);render();return}
   if(d.add&&w){const ix=+d.add;const dr=S.drafts[w.id+'/'+ix];if(dr.w===''||!dr.r)return;mut(c=>{c.items[ix].sets=[...(c.items[ix].sets||[]),{w:+dr.w,r:+dr.r,...(dr.warm?{warm:true}:{})}]});dr.warm=false;restStart();return}
