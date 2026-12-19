@@ -456,7 +456,8 @@ function energyDlg(d){
     if(!w){$('#ene').textContent='Нет замера веса — сначала внесите вес во вкладке «Тело».';return}
     if(steps==null||steps<0){$('#ene').textContent='Впишите шаги за день — число не меньше нуля.';return}
     const np={...(S.profile||{}),sex,age,heightCm:h};
-    S.profile=np;g.close();mutDay(d,x=>{x.activity={steps}});save('settings/profile',{...np});
+    const oldp=S.profile||{},profileChanged=oldp.sex!==sex||Number(oldp.age)!==age||Number(oldp.heightCm)!==h;
+    S.profile=np;g.close();mutDay(d,x=>{x.activity={steps}});if(profileChanged)save('settings/profile',{...np});
   };
 }
 const sugRow=x=>{const t=`<b class="${x.v<LOW?'low':''}">${esc(nf(x.v))}</b>${x.v<LOW?' <span class="low">низкий</span>':''} <span class="mute">${esc([x.time,x.when].filter(Boolean).join(' · '))}${x.hypo?' · были симптомы':''}${x.wo?' · из тренировки':''}</span>`;
