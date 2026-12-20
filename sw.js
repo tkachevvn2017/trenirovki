@@ -1,6 +1,6 @@
 // Оболочка приложения открывается и без связи. Данные сюда не попадают.
 const C = 'tren-shell';
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'energy.js', 'manifest.webmanifest', 'icon-180.png']))); });
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'energy.js', 'manifest.webmanifest', 'icon-180.png', 'zxing-browser.min.js']))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
