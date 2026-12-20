@@ -25,22 +25,32 @@
   /* Возвращает:
      bmr — основной обмен, ккал;
      steps — шаги за день (число или null);
-     active — оценка активных калорий по шагам;
+     activeKcal — активные калории Health Connect за день (число или null);
+     activeSrc — откуда взята добавка: "active" (Health Connect) или "steps" (оценка по шагам);
+     active — активные калории сверх основного обмена;
      tef — примерная доля на переваривание еды (10% съеденного);
-     expenditure — суточный расход, ккал (null, если шагов нет);
+     expenditure — суточный расход, ккал (null, если нет ни шагов, ни активных калорий);
      intake — съедено;
      deficit — расход минус съеденное: плюс = дефицит, минус = профицит. */
   function calc({ profile, weightKg, activity, intakeKcal } = {}) {
     const intake = hasNum(intakeKcal) ? Math.max(0, Number(intakeKcal)) : 0;
     const bmr = bmrMifflin(profile, weightKg);
     const steps = activity && hasNum(activity.steps) ? Number(activity.steps) : null;
-    let expenditure = null, active = null, tef = null;
-    if (bmr !== null && steps !== null) {
+    const activeKcal = activity && hasNum(activity.activeKcal) ? Math.max(0, Number(activity.activeKcal)) : null;
+    let expenditure = null, active = null, tef = null, activeSrc = null;
+    if (bmr !== null && activeKcal !== null) {
+      // Активные калории Health Connect уже включают шаги, тренировки и другую активность.
+      active = Math.round(activeKcal);
+      activeSrc = 'active';
+      tef = Math.round(intake * 0.10);
+      expenditure = bmr + active + tef;
+    } else if (bmr !== null && steps !== null) {
       active = fromSteps(steps, weightKg) || 0;
+      activeSrc = 'steps';
       tef = Math.round(intake * 0.10);
       expenditure = bmr + active + tef;
     }
-    return { bmr, steps, expenditure, active, tef, intake, deficit: expenditure === null ? null : Math.round(expenditure - intake) };
+    return { bmr, steps, activeKcal, activeSrc, expenditure, active, tef, intake, deficit: expenditure === null ? null : Math.round(expenditure - intake) };
   }
 
   return { bmrMifflin, fromSteps, calc, hasNum };
