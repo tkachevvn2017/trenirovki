@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com https://world.openfoodfacts.org; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Тренировки"><meta name="theme-color" content="#141518">
 <title>Тренировки</title>
@@ -133,6 +133,19 @@ body.mealview nav{display:none}
 .mvsearch .mic{color:var(--mute);font-size:22px;line-height:1}
 .mvsearch input{flex:1;min-width:0;border:0;background:none;height:44px;padding:0;font-size:16px;outline:none}
 .mvplus{flex:none;width:32px;height:32px;border:0;border-radius:9px;background:var(--acc);color:var(--acc-ink);font-size:23px;line-height:1;font-weight:800;padding:0}
+.mvscanrow{display:flex;margin-top:8px}
+.bwrap{position:relative;aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden;margin-top:10px}
+.bwrap video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.bstate{position:absolute;left:8px;right:8px;bottom:8px;background:#000b;border-radius:8px;padding:6px 8px;text-align:center;font-size:13px;color:#fff}
+.bcvals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.bcvals>div{background:var(--bg);border-radius:10px;padding:8px 4px;text-align:center}
+.bcvals small{display:block;color:var(--mute);font-size:11px}
+.bcvals b{display:block;font-size:19px;line-height:1.2}
+.bcvals span{display:block;color:var(--mute);font-size:10px}
+.bctotal{margin-top:8px;font-weight:700}
+.bcaddbtn{flex:1}
+.bcaddbtn:disabled{opacity:.45}
+
 .mres:not(:empty){margin-top:8px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
 .mresbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:10px 12px;text-align:left}
 .mresbtn:first-child{border-top:0}
@@ -625,6 +638,7 @@ function vMeal(m){
    <div class="mvsum"><div><small>${l.length} ${mWord(l.length)}</small><div class="mvbig">${n0(q.kcal)} <span>ккал</span></div></div><div class="mvmac"><div><b>Б</b> ${n1(q.p)}</div><div><b>Ж</b> ${n1(q.f)}</div><div><b>У</b> ${n1(q.c)}</div></div></div>
    <div class="mvsearch"><span class="mic">⌕</span><input id="msearch" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Найти продукт и добавить…" value="${esc(qt)}" aria-label="Найти продукт"><button class="mvplus" type="button" data-mealnew="${esc(qt.trim())}" aria-label="Новый продукт" title="Новый продукт">＋</button></div>
    <div id="mres" class="mres">${qt.trim()?mealResHtml(qt):''}</div>
+   <div class="mvscanrow"><button class="btn ghost" type="button" data-barcodescan="1" style="min-height:38px;padding:6px 12px;font-size:14px">📷 Сканировать штрихкод</button></div>
    <div class="mvlabel"><b>В приёме</b><span>граммы можно менять сразу</span></div>
    <div class="mflist">${l.length?l.map(f=>{const meta=[qtyTxt(f),'Б '+n1(f.p),'Ж '+n1(f.f),'У '+n1(f.c)].filter(Boolean).join(' · ');return `<div class="mfrow"><button class="mfname" data-food="${esc(f.id)}">${esc(f.name)}</button><div class="mfmeta">${esc(meta)}</div>${f.qty!=null?`<div class="mqty"><button type="button" data-mdec="${esc(f.id)}" aria-label="Уменьшить количество">−</button><input data-mq="${esc(f.id)}" inputmode="decimal" value="${esc(nf(f.qty))}" aria-label="Количество: ${esc(f.name)}"><button type="button" data-minc="${esc(f.id)}" aria-label="Увеличить количество">＋</button></div>`:'<div class="mqnone">без количества</div>'}<div class="mfk">${n0(f.kcal)}</div></div>`}).join(''):'<p class="mute mvempty">Пока пусто. Найдите продукт выше или нажмите «＋», чтобы добавить новый.</p>'}</div>
    ${rec.length?`<div class="mprec"><span class="lbl">Недавние</span><div class="chips">${rec.map(x=>`<button class="chip" data-madd="${esc(x.f.name)}"><b>${esc(x.f.name)}</b> <span class="mute">· ${esc(qtyTxt(x.f))}</span></button>`).join('')}</div></div>`:''}
@@ -632,15 +646,142 @@ function vMeal(m){
    <div class="mealbar"><button class="btn acc wide" data-mealdone="1">Готово</button></div>
   </div>`;
 }
-function foodDlg(id,meal0,name0){
-  const date=curDay(),old=id?(S.days[date]?.food||[]).find(f=>f.id===id):null,g=$('#dlg'),lib=library();let base=old&&old.qty?old:null,meta=old;
+let bcSession=0,bcControls=null,bcAbort=null;
+function bcDigits(raw){const s=String(raw||'').replace(/\D/g,'');return /^\d{8,14}$/.test(s)?s:''}
+function barcodeStop(){
+  try{bcControls&&bcControls.stop()}catch(e){}
+  bcControls=null;
+  try{bcAbort&&bcAbort.abort()}catch(e){}
+  bcAbort=null;
+  const v=document.getElementById('bvideo');
+  if(v){try{const st=v.srcObject;if(st)st.getTracks().forEach(t=>t.stop());v.srcObject=null}catch(e){}}
+}
+function loadZXing(){
+  if(window.ZXingBrowser)return Promise.resolve();
+  if(window.__zxingLoading)return window.__zxingLoading;
+  window.__zxingLoading=new Promise((res,rej)=>{
+    const sc=document.createElement('script');sc.src='zxing-browser.min.js';
+    sc.onload=()=>{window.__zxingLoading=null;res()};
+    sc.onerror=()=>{window.__zxingLoading=null;rej(new Error('Не удалось загрузить сканер штрихкодов. Проверьте интернет.'))};
+    document.head.appendChild(sc);
+  });
+  return window.__zxingLoading;
+}
+function barcodeDlg(){
+  const g=$('#dlg');barcodeStop();const session=++bcSession;
+  g.innerHTML=`<div class="dl"><h3>Сканировать штрихкод</h3>
+   <div class="bwrap"><video id="bvideo" playsinline muted></video><div id="bstate" class="bstate">Запускаю камеру…</div></div>
+   <p id="bcerr" class="low" style="margin:6px 0 0"></p>
+   <label style="display:block;margin-top:10px"><span class="lbl">Или введите цифры с упаковки</span><input class="fld" id="bcCode" inputmode="numeric" autocomplete="off" placeholder="Например, 460…"></label>
+   <div class="row" style="margin-top:10px"><button class="btn" type="button" id="bcx">Закрыть</button><button class="btn acc" id="bcgo" style="flex:1">Найти по ШК</button></div>
+  </div>`;
+  if(!g.open)g.showModal();
+  $('#bcx').onclick=()=>g.close();
+  $('#bcgo').onclick=()=>{const c=bcDigits($('#bcCode').value);if(!c){$('#bcerr').textContent='Введите цифры штрихкода — 8–14 цифр.';return}barcodeStop();lookupBarcode(c,session)};
+  $('#bcCode').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();$('#bcgo').click()}});
+  barcodeStart(session);
+}
+async function barcodeStart(session){
+  const alive=()=>session===bcSession&&$('#dlg').open;
+  const state=t=>{if(alive()){const e=$('#bstate');if(e)e.textContent=t}};
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Камера недоступна. Введите ШК вручную.');
+    state('Загружаю сканер…');
+    await loadZXing();if(!alive())return;
+    const R=window.ZXingBrowser&&window.ZXingBrowser.BrowserMultiFormatReader;
+    if(!R)throw new Error('Сканер не загрузился. Введите ШК вручную.');
+    const v=$('#bvideo');if(!v)return;
+    const reader=new R();
+    state('Наведите камеру на штрихкод');
+    bcControls=await reader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}}},v,(res,err,controls)=>{
+      if(!alive())return;
+      if(res){const c=bcDigits(res.getText());if(c){barcodeStop();lookupBarcode(c,session)}}
+    });
+  }catch(e){
+    if(!alive())return;
+    let m='Не удалось включить камеру. Введите ШК вручную.';
+    if(e&&e.name==='NotAllowedError')m='Доступ к камере запрещён. Разрешите камеру в настройках браузера или введите ШК вручную.';
+    else if(e&&e.name==='NotFoundError')m='Камера не найдена. Введите ШК вручную.';
+    else if(e&&e.name==='NotReadableError')m='Камера занята другим приложением. Закройте его или введите ШК вручную.';
+    else if(e&&e.message)m=e.message;
+    const er=$('#bcerr');if(er)er.textContent=m;state('Камера не используется');
+  }
+}
+function bcNumber(n,k){if(n[k]==null||n[k]==='')return null;const v=Number(n[k]);return Number.isFinite(v)?v:null}
+function barcodeProduct(code,p){
+  const n=p.nutriments||{};
+  let kcal=bcNumber(n,'energy-kcal_100g');
+  if(kcal==null){const kj=bcNumber(n,'energy-kj_100g');if(kj!=null)kcal=kj/4.184;else{const e=bcNumber(n,'energy_100g');if(e!=null)kcal=e/4.184}}
+  const name=String(p.product_name_ru||p.product_name||p.generic_name_ru||p.generic_name||'').trim();
+  const brand=String(p.brands||'').trim();
+  const qtxt=String(p.quantity||'')+' '+String(p.serving_size||'');
+  const unit=/(^|[^a-zа-яё])(мл|ml|л|l)([^a-zа-яё]|$)/i.test(qtxt)?'мл':'г';
+  let serving=Number(String(p.serving_quantity||'').replace(',','.'));
+  if(!Number.isFinite(serving)||serving<=0)serving=100;
+  return {code,name,brand,unit,serving,kcal,p:bcNumber(n,'proteins_100g'),f:bcNumber(n,'fat_100g'),c:bcNumber(n,'carbohydrates_100g'),fiber:bcNumber(n,'fiber_100g')};
+}
+function bcFoodFrom(code,p,q){
+  const k=q/100,r=v=>v==null?null:Math.round(v*k*10)/10;
+  const o={id:uid('f'),meal:S.meal,name:p.name||('ШК '+code),qty:Math.round(q*10)/10,unit:p.unit||'г',kcal:r(p.kcal),src:'Open Food Facts',note:'ШК '+code,barcode:code,by:'app'};
+  for(const key of ['p','f','c','fiber'])if(p[key]!=null)o[key]=r(p[key]);
+  return o;
+}
+function barcodeNotFound(code,session,msg){
+  const g=$('#dlg');if(session!==bcSession||!g.open)return;
+  g.innerHTML=`<div class="dl"><h3>Штрихкод ${esc(code)}</h3><p style="margin:4px 0 8px">${esc(msg)}</p><p class="mute">Можно ввести продукт вручную — название и КБЖУ с упаковки.</p><div class="row"><button class="btn" type="button" id="bcno">Закрыть</button><button class="btn acc" id="bcman" style="flex:1">Ввести вручную</button></div></div>`;
+  $('#bcno').onclick=()=>g.close();
+  $('#bcman').onclick=()=>{g.close();S.mealQuery='';foodDlg(null,S.meal,'',{qty:100,unit:'г',barcode:code,note:'ШК '+code})};
+}
+function barcodeShowPreview(code,p,session){
+  const g=$('#dlg');if(session!==bcSession||!g.open)return;
+  const u=p.unit||'г',q0=p.serving>0?p.serving:100;
+  const can=!!(p.name&&p.kcal!=null&&p.p!=null&&p.f!=null&&p.c!=null);
+  const fmt=v=>v==null?'—':n1(v);
+  g.innerHTML=`<div class="dl"><h3 style="line-height:1.2">${esc(p.name||'Товар по штрихкоду')}</h3><p class="mute" style="margin:3px 0 0">${p.brand?esc(p.brand)+' · ':''}ШК ${esc(code)}</p>
+   <div class="bcvals"><div><small>Ккал</small><b>${fmt(p.kcal)}</b><span>на 100 ${u}</span></div><div><small>Белки</small><b>${fmt(p.p)}</b></div><div><small>Жиры</small><b>${fmt(p.f)}</b></div><div><small>Углеводы</small><b>${fmt(p.c)}</b></div></div>
+   <div style="margin-top:10px"><label><span class="lbl">Сколько ${u}</span><input class="fld" id="bqty" inputmode="decimal" value="${esc(nf(q0))}"></label></div>
+   <div id="bctotal" class="bctotal"></div>
+   <p class="mute" style="font-size:12px;margin:8px 0 0">Открытая база Open Food Facts. Данные могут ошибаться — проверьте состав и КБЖУ на упаковке.</p>
+   ${can?'':'<p class="low" style="margin:6px 0 0">В базе не хватает КБЖУ. Заполните вручную.</p>'}
+   <div class="row" style="margin-top:12px"><button class="btn" type="button" id="bcagain">Ещё ШК</button><button class="btn acc bcaddbtn" id="bcadd">Добавить в ${esc(S.meal||'')}</button></div>
+   <button class="btn ghost wide" type="button" id="bcmanual" style="margin-top:8px">Исправить вручную</button></div>`;
+  const nq=()=>{const v=Number(String($('#bqty').value||'').replace(/\s/g,'').replace(',','.'));return v};
+  const upd=()=>{const q=nq();if(!(q>0)||p.kcal==null){$('#bctotal').textContent='';return}const k=q/100;$('#bctotal').textContent='Итого: '+n0(p.kcal*k)+' ккал · Б '+n1((p.p||0)*k)+' · Ж '+n1((p.f||0)*k)+' · У '+n1((p.c||0)*k)};
+  $('#bqty').addEventListener('input',upd);upd();
+  $('#bcadd').onclick=()=>{const q=nq();if(!can||!(q>0)){if(!(q>0))$('#bctotal').textContent='Введите количество больше нуля.';return}
+    const ff=bcFoodFrom(code,p,q),m=S.meal;g.close();if(S.meal)blurMealInput();S.mealQuery='';S.lastMeal={m,t:Date.now()};
+    mutDay(curDay(),d=>{d.food=[...(d.food||[]),ff]});
+    setTimeout(()=>{const e=$('#msearch');if(e)e.focus()},0)};
+  if(!can)$('#bcadd').disabled=true;
+  $('#bcagain').onclick=()=>barcodeDlg();
+  $('#bcmanual').onclick=()=>{const q=nq()>0?nq():q0;const pre=bcFoodFrom(code,p,q);delete pre.id;g.close();S.mealQuery='';foodDlg(null,S.meal,p.name||'',pre)};
+}
+async function lookupBarcode(code,session){
+  const g=$('#dlg');if(session!==bcSession||!g.open)return;
+  barcodeStop();
+  g.innerHTML=`<div class="dl"><h3>Штрихкод ${esc(code)}</h3><p class="mute" style="margin:4px 0 0" id="bcmsg">Ищу в Open Food Facts…</p><div class="row" style="margin-top:12px"><button class="btn" type="button" id="bcx2">Закрыть</button></div></div>`;
+  $('#bcx2').onclick=()=>g.close();
+  let p=null;
+  try{const raw=localStorage.getItem('tren.bc.'+code);if(raw){const z=JSON.parse(raw);if(z&&z.name&&z.ts&&Date.now()-z.ts<90*86400000)p=z}}catch(e){}
+  if(p){barcodeShowPreview(code,p,session);return}
+  const ctl=new AbortController();bcAbort=ctl;
+  try{
+    const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,product_name_ru,generic_name,generic_name_ru,brands,nutriments,quantity,serving_quantity,serving_size',{signal:ctl.signal});
+    if(!r.ok&&r.status!==404)throw new Error('HTTP '+r.status);
+    const j=await r.json();if(session!==bcSession||!g.open)return;
+    if(j.status===1&&j.product){p=barcodeProduct(code,j.product);p.ts=Date.now();try{localStorage.setItem('tren.bc.'+code,JSON.stringify(p))}catch(e){}barcodeShowPreview(code,p,session)}
+    else barcodeNotFound(code,session,'В Open Food Facts такого штрихкода нет.');
+  }catch(e){if(e.name==='AbortError'||session!==bcSession)return;barcodeNotFound(code,session,'Не получилось связаться с базой. Проверьте интернет и попробуйте ещё раз.')}
+}
+function foodDlg(id,meal0,name0,pre0){
+  const date=curDay(),old=id?(S.days[date]?.food||[]).find(f=>f.id===id):null,g=$('#dlg'),lib=library(),seed=old||pre0||{};let base=old&&old.qty?old:null,meta=old;
   g.innerHTML=`<form class="dl" method="dialog"><h3>${old?'Изменить':'Добавить еду'}</h3>
-   <label style="display:block;margin-top:10px"><span class="lbl">Приём пищи</span><select class="fld" id="fm">${opt(MEALS,old?.meal||meal0||mealNow())}</select></label>
-   <div style="margin-top:10px">${inp('fn','Продукт',old?.name??name0??'','autocomplete="off" placeholder="начните вводить название"')}</div><div id="fs" class="sug"></div>
-   <div class="two">${inp('fq','Количество',old?.qty!=null?nf(old.qty):'','inputmode="decimal"')}<label><span class="lbl">Единица</span><select class="fld" id="fu">${opt(['г','мл','шт','порц'],old?.unit)}</select></label></div>
-   <div class="four">${inp('fk','Ккал',old?nf(old.kcal):'','inputmode="decimal"')}${inp('fp','Белки',old?nf(old.p):'','inputmode="decimal"')}${inp('ff','Жиры',old?nf(old.f):'','inputmode="decimal"')}${inp('fc','Углев.',old?nf(old.c):'','inputmode="decimal"')}</div>
-   <div class="two">${inp('fi','Клетчатка, г',old?.fiber!=null?nf(old.fiber):'','inputmode="decimal"')}${inp('fa','Алкоголь, г',old?.alc!=null?nf(old.alc):'','inputmode="decimal"')}</div>
-   <p class="mute" id="fh">Для знакомых продуктов КБЖУ пересчитаются по количеству.${old?.note?'<br>'+esc(old.note):''}</p>
+   <label style="display:block;margin-top:10px"><span class="lbl">Приём пищи</span><select class="fld" id="fm">${opt(MEALS,seed.meal||meal0||mealNow())}</select></label>
+   <div style="margin-top:10px">${inp('fn','Продукт',seed.name??name0??'','autocomplete="off" placeholder="начните вводить название"')}</div><div id="fs" class="sug"></div>
+   <div class="two">${inp('fq','Количество',nf(seed.qty),'inputmode="decimal"')}<label><span class="lbl">Единица</span><select class="fld" id="fu">${opt(['г','мл','шт','порц'],seed.unit)}</select></label></div>
+   <div class="four">${inp('fk','Ккал',nf(seed.kcal),'inputmode="decimal"')}${inp('fp','Белки',nf(seed.p),'inputmode="decimal"')}${inp('ff','Жиры',nf(seed.f),'inputmode="decimal"')}${inp('fc','Углев.',nf(seed.c),'inputmode="decimal"')}</div>
+   <div class="two">${inp('fi','Клетчатка, г',nf(seed.fiber),'inputmode="decimal"')}${inp('fa','Алкоголь, г',nf(seed.alc),'inputmode="decimal"')}</div>
+   <p class="mute" id="fh">Для знакомых продуктов КБЖУ пересчитаются по количеству.${seed.note?'<br>'+esc(seed.note):''}</p>
    <div class="row">${old?'<button class="btn ghost" type="button" id="fd">Удалить</button>':''}<button class="btn" type="button" id="fx">Отмена</button><button class="btn acc" id="fo" style="flex:1">Сохранить</button></div></form>`;
   g.showModal();
   const M=[['fk','kcal'],['fp','p'],['ff','f'],['fc','c'],['fi','fiber'],['fa','alc']];
@@ -656,7 +797,7 @@ function foodDlg(id,meal0,name0){
   $('#fo').onclick=ev=>{ev.preventDefault();const name=$('#fn').value.trim(),v={};for(const [i,p] of M)v[p]=val(i);const q=val('fq');
     if(!name){$('#fn').focus();return}
     if(v.kcal==null||[...Object.values(v),q].some(x=>x!=null&&!(x>=0))){$('#fh').innerHTML='<b class="low">Проверьте числа: ккал обязательны.</b>';return}
-    const f={...(old||{}),id:old?.id||uid('f'),meal:$('#fm').value,name,qty:q,unit:q==null?null:$('#fu').value,kcal:v.kcal,p:v.p||0,f:v.f||0,c:v.c||0,fiber:v.fiber,alc:v.alc,by:'app'};
+    const f={...seed,id:old?.id||uid('f'),meal:$('#fm').value,name,qty:q,unit:q==null?null:$('#fu').value,kcal:v.kcal,p:v.p||0,f:v.f||0,c:v.c||0,fiber:v.fiber,alc:v.alc,by:'app'};
     if(!old&&meta){f.src=meta.src;f.note=meta.note}for(const k in f)if(f[k]==null)delete f[k];
     if(!old)S.lastMeal={m:f.meal,t:Date.now()};
     S.mealsOpen=S.mealsOpen||{};S.mealsOpen[date+'|'+f.meal]=true;
@@ -965,6 +1106,7 @@ document.addEventListener('click',ev=>{
   if(d.mdec||d.minc){const f=(S.days[curDay()]?.food||[]).find(x=>x.id===(d.mdec||d.minc));if(!f||f.qty==null)return;const step=/^(г|мл)$/.test(f.unit||'')?10:1;const nq=Math.round(((+f.qty)+(d.minc?step:-step))*10)/10;if(nq>0)mealQtySet(f.id,nq);return}
   if(d.madd){mealQuickAdd(d.madd);return}
   if('mealnew' in d){foodDlg(null,S.meal,d.mealnew);return}
+  if(d.barcodescan){barcodeDlg();return}
   if(d.wdel){delWo(d.wdel);return}
   if(d.bp){S.bp=d.bp;render();return}
   if(d.hf){S.hf=d.hf;render();return}
@@ -1115,6 +1257,7 @@ document.addEventListener('input',ev=>{if(ev.target.id!=='msearch')return;S.meal
 document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.mq)return;const id=t.dataset.mq,raw=String(t.value||'').replace(/\s/g,'').replace(',','.').trim(),v=+raw;if(t===document.activeElement)t.blur();if(Number.isFinite(v)&&v>0)mealQtySet(id,v);else render();setTimeout(()=>{const e=$('#msearch');if(e)e.focus()},0)});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='msearch'){const a=mealMatches(S.mealQuery);if(a.length){ev.preventDefault();mealQuickAdd(a[0].f.name)}}});
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[href="#food"]');if(a&&S.meal){ev.preventDefault();closeMeal()}});
+$('#dlg').addEventListener('close',()=>{bcSession++;barcodeStop()});
 let INCOMING_STEPS=(()=>{try{const q=new URLSearchParams(location.search),d=q.get('date'),sn=q.get('steps'),an=q.get('activeKcal');if(d==null||!/^\d{4}-\d\d-\d\d$/.test(d))return null;let steps=null,activeKcal=null;if(sn!=null){const v=Number(sn);if(Number.isFinite(v)&&v>=0&&v<=500000)steps=Math.round(v)}if(an!=null){const v=Number(an);if(Number.isFinite(v)&&v>=0&&v<=100000)activeKcal=Math.round(v)}if(steps===null&&activeKcal===null)return null;return {date:d,steps,activeKcal}}catch(e){return null}})();
 function takeIncoming(){if(!INCOMING_STEPS||!S.db)return;const inc=INCOMING_STEPS;INCOMING_STEPS=null;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}S.day=inc.date===today()?null:inc.date;S.view='food';S.incomingSteps=inc;try{localStorage.setItem('tren.sec','f')}catch(e){}}
 function route(){const h=location.hash.slice(1),ok=['today','history','plan','food','sugar','totals','body'];let m=null;try{m=localStorage.getItem('tren.sec')}catch(e){}S.view=ok.includes(h)?h:!h&&m==='f'?'food':!h&&m==='b'?'body':'today';try{localStorage.setItem('tren.sec',SEC(S.view))}catch(e){}S.meal=null;S.mealQuery='';takeIncoming();render()}
