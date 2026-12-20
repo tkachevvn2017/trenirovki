@@ -233,7 +233,7 @@ const nf=n=>n==null||n===''?'':String(+(+n).toFixed(2)).replace('.',',');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dm=s=>{const [y,m,d]=String(s).split('-');return d?d+'.'+m+'.'+y:''};
 const dmS=s=>{const [y,m,d]=String(s).split('-');return d?d+'.'+m:''};
-const S={days:{},body:[],cfg:null,goal:null,profile:null,bp:'1y',hf:'all',hfx:'',demo:null,day:null,db:null,ex:{},wos:[],plans:[],view:'today',hist:'ex',histEx:null,open:null,drafts:{},mealsOpen:{},meal:null,mealQuery:'',pend:false,dirty:false,loaded:{ex:false,wo:false,pl:false}};
+const S={days:{},body:[],cfg:null,goal:null,profile:null,bp:'1y',hf:'all',hfx:'',demo:null,day:null,db:null,ex:{},wos:[],plans:[],products:[],view:'today',hist:'ex',histEx:null,open:null,drafts:{},mealsOpen:{},meal:null,mealQuery:'',pend:false,dirty:false,loaded:{ex:false,wo:false,pl:false}};
 const unitOf=e=>e?.unit||'кг';
 const exName=id=>S.ex[id]?.name||id;
 /* Сплит — составное упражнение: parts — коды обычных упражнений по порядку,
@@ -588,13 +588,45 @@ const val=id=>{const t=$('#'+id).value.replace(',','.').replace(/\s/g,'');return
 const library=()=>{const m=new Map();for(const d of Object.keys(S.days).sort())for(const f of S.days[d].food){const k=f.name.toLowerCase(),o=m.get(k);m.set(k,{f,n:(o?.n||0)+1,d})}return [...m.values()].sort((a,b)=>b.n-a.n||b.d.localeCompare(a.d))};
 const mealNow=()=>{const h=new Date().getHours();return S.lastMeal&&Date.now()-S.lastMeal.t<18e5?S.lastMeal.m:h<11?'Завтрак':h<16?'Обед':h<18?'Перекус':'Ужин'};
 const mWord=n=>n===1?'продукт':n<5?'продукта':'продуктов';
-function mealRecent(){return [...library()].sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,6)}
-function mealMatches(q){const ws=fkey(q).split(/\s+/).filter(Boolean);if(!ws.length)return [];return library().filter(x=>ws.every(w=>fkey(x.f.name).includes(w))).slice(0,8)}
+function productQty(p){const q=Number(p.portion);return Number.isFinite(q)&&q>0?q:(p.unit==='шт'||p.unit==='порц'?1:(Number(p.per)||100))}
+function productFood(p){
+  const q=productQty(p),k=q/(Number(p.per)||100),r=v=>v==null?null:Math.round(v*k*10)/10;
+  const o={id:uid('f'),meal:S.meal,name:p.name,qty:q,unit:p.unit||'г',kcal:r(p.kcal),p:r(p.p),f:r(p.f),c:r(p.c),src:p.source||'Своя база',note:p.verified?'Проверено по этикетке':'Из моей базы продуктов',by:'app'};
+  if(p.fiber!=null)o.fiber=r(p.fiber);if(p.alc!=null)o.alc=r(p.alc);if(p.barcode)o.barcode=p.barcode;return o;
+}
+function rememberFood(f){
+  const name=(f.name||'').trim(),q=+f.qty;let u=String(f.unit||'').toLowerCase().replace('.','');
+  if(!name||!(q>0)||!['г','мл','шт','порц'].includes(u))return null;
+  const per=(u==='г'||u==='мл')?100:1,k=per/q,r=v=>v==null?null:Math.round(v*k*10)/10;
+  let p=(S.products||[]).find(x=>(f.barcode&&x.barcode===f.barcode)||(fkey(x.name)===fkey(name)&&x.unit===u));
+  const isNew=!p;
+  if(!p){p={id:(f.barcode?'b-'+f.barcode:'p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),name,unit:u,per,source:f.src||'Из моих записей',verified:!!f.verified,uses:0,last:curDay()};(S.products=S.products||[]).push(p)}
+  p.name=name;p.unit=u;p.per=per;p.kcal=r(f.kcal);p.p=r(f.p);p.f=r(f.f);p.c=r(f.c);
+  if(f.fiber!=null)p.fiber=r(f.fiber);else delete p.fiber;
+  if(f.alc!=null)p.alc=r(f.alc);else delete p.alc;
+  if(f.barcode)p.barcode=f.barcode;
+  if(f.verified===true){p.verified=true;if(f.src)p.source=f.src}
+  else if(!p.verified&&f.src)p.source=f.src;
+  if(isNew)p.portion=Math.round(q*10)/10;
+  p.uses=(+p.uses||0)+1;p.last=curDay();
+  save('products/'+p.id,p);return p;
+}
+function productMatches(q){
+  const ws=fkey(q).split(/\s+/).filter(Boolean);if(!ws.length)return [];
+  return [...(S.products||[])].filter(p=>{const hay=fkey((p.name||'')+' '+(p.brand||'')+' '+(p.barcode||''));return ws.every(w=>hay.includes(w))})
+    .sort((a,b)=>(b.verified?1:0)-(a.verified?1:0)||String(b.last||'').localeCompare(String(a.last||''))||(b.uses||0)-(a.uses||0)||String(a.name).localeCompare(String(b.name),'ru')).slice(0,10);
+}
+function mealRecent(){return [...(S.products||[])].sort((a,b)=>String(b.last||'').localeCompare(String(a.last||''))||(b.uses||0)-(a.uses||0)).slice(0,6)}
+function mealMatches(q){return productMatches(q)}
 function mealResHtml(q){
   const s=String(q||'').trim();if(!s)return '';
   const a=mealMatches(s);
-  return a.map(x=>{const meta=[qtyTxt(x.f),n0(x.f.kcal)+' ккал'].filter(Boolean).join(' · ');return `<button class="mresbtn" data-madd="${esc(x.f.name)}"><span><b>${esc(x.f.name)}</b><small>${esc(meta)}</small></span><span class="mresplus">＋</span></button>`}).join('')+
-   `<button class="mnew" data-mealnew="${esc(s)}">${a.length?'＋ Новый продукт':'Ничего не нашлось'} <span class="mute">«${esc(s)}»</span></button>`;
+  const old=library().filter(x=>{const ws=fkey(s).split(/\s+/).filter(Boolean);return ws.every(w=>fkey(x.f.name).includes(w))&&!a.some(p=>fkey(p.name)===fkey(x.f.name))}).slice(0,Math.max(0,8-a.length));
+  let h=a.map(p=>{const q0=productQty(p),k=q0/(Number(p.per)||100);const meta=[nf(q0)+' '+(p.unit||''),n0((+p.kcal||0)*k)+' ккал'].join(' · ');return `<button class="mresbtn" data-madd="${esc(p.name)}"><span><b>${esc(p.name)}</b>${p.verified?' <span class="tag">✓ проверено</span>':''}<small>${esc(meta)}${p.source?' · '+esc(p.source):''}</small></span><span class="mresplus">＋</span></button>`}).join('');
+  h+=old.map(x=>{const meta=[qtyTxt(x.f),n0(x.f.kcal)+' ккал'].filter(Boolean).join(' · ');return `<button class="mresbtn" data-madd="${esc(x.f.name)}"><span><b>${esc(x.f.name)}</b><small>${esc(meta)} · из истории</small></span><span class="mresplus">＋</span></button>`}).join('');
+  if(!a.length&&!old.length)h='<div class="mresempty">В своей базе ничего не нашлось.</div>';
+  h+=`<button class="mnew" data-mealnew="${esc(s)}">${a.length||old.length?'＋ Новый продукт':'＋ Добавить как новый продукт'} <span class="mute">«${esc(s)}»</span></button>`;
+  return h;
 }
 function blurMealInput(){const a=document.activeElement;if(a&&a.matches&&a.matches('#app input,#app textarea,#app select'))a.blur()}
 function mealQtySet(id,v){
@@ -607,8 +639,9 @@ function mealQtySet(id,v){
 }
 function mealQuickAdd(name){
   if(!S.meal)return;
-  const x=library().find(y=>y.f.name===name);if(!x)return;
-  const f={...x.f,id:uid('f'),meal:S.meal,by:'app'};delete f.swapFor;
+  const p=(S.products||[]).find(x=>x.name===name);let f=null;
+  if(p){f=productFood(p);p.uses=(+p.uses||0)+1;p.last=curDay();save('products/'+p.id,p)}
+  else{const x=library().find(y=>y.f.name===name);if(!x)return;f={...x.f,id:uid('f'),meal:S.meal,by:'app'};delete f.swapFor}
   S.mealQuery='';S.lastMeal={m:S.meal,t:Date.now()};
   blurMealInput();
   mutDay(curDay(),d=>{d.food=[...(d.food||[]),f]});
@@ -641,7 +674,7 @@ function vMeal(m){
    <div class="mvscanrow"><button class="btn ghost" type="button" data-barcodescan="1" style="min-height:38px;padding:6px 12px;font-size:14px">📷 Сканировать штрихкод</button></div>
    <div class="mvlabel"><b>В приёме</b><span>граммы можно менять сразу</span></div>
    <div class="mflist">${l.length?l.map(f=>{const meta=[qtyTxt(f),'Б '+n1(f.p),'Ж '+n1(f.f),'У '+n1(f.c)].filter(Boolean).join(' · ');return `<div class="mfrow"><button class="mfname" data-food="${esc(f.id)}">${esc(f.name)}</button><div class="mfmeta">${esc(meta)}</div>${f.qty!=null?`<div class="mqty"><button type="button" data-mdec="${esc(f.id)}" aria-label="Уменьшить количество">−</button><input data-mq="${esc(f.id)}" inputmode="decimal" value="${esc(nf(f.qty))}" aria-label="Количество: ${esc(f.name)}"><button type="button" data-minc="${esc(f.id)}" aria-label="Увеличить количество">＋</button></div>`:'<div class="mqnone">без количества</div>'}<div class="mfk">${n0(f.kcal)}</div></div>`}).join(''):'<p class="mute mvempty">Пока пусто. Найдите продукт выше или нажмите «＋», чтобы добавить новый.</p>'}</div>
-   ${rec.length?`<div class="mprec"><span class="lbl">Недавние</span><div class="chips">${rec.map(x=>`<button class="chip" data-madd="${esc(x.f.name)}"><b>${esc(x.f.name)}</b> <span class="mute">· ${esc(qtyTxt(x.f))}</span></button>`).join('')}</div></div>`:''}
+   ${rec.length?`<div class="mprec"><span class="lbl">Недавние</span><div class="chips">${rec.map(p=>`<button class="chip" data-madd="${esc(p.name)}"><b>${esc(p.name)}</b> <span class="mute">· ${esc(nf(productQty(p)))} ${esc(p.unit||'')}${p.verified?' ✓':''}</span></button>`).join('')}</div></div>`:''}
    <p class="mute mvhint">Введите название в поиск — выберите продукт, и он появится в списке. Кнопка «＋» — новый продукт.</p>
    <div class="mealbar"><button class="btn acc wide" data-mealdone="1">Готово</button></div>
   </div>`;
@@ -742,19 +775,22 @@ function barcodeShowPreview(code,p,session){
    <div style="margin-top:10px"><label><span class="lbl">Сколько ${u}</span><input class="fld" id="bqty" inputmode="decimal" value="${esc(nf(q0))}"></label></div>
    <div id="bctotal" class="bctotal"></div>
    <p class="mute" style="font-size:12px;margin:8px 0 0">Открытая база Open Food Facts. Данные могут ошибаться — проверьте состав и КБЖУ на упаковке.</p>
+   <label class="chk" style="margin-top:6px"><input type="checkbox" id="bcverified"> Проверено по этикетке</label>
    ${can?'':'<p class="low" style="margin:6px 0 0">В базе не хватает КБЖУ. Заполните вручную.</p>'}
    <div class="row" style="margin-top:12px"><button class="btn" type="button" id="bcagain">Ещё ШК</button><button class="btn acc bcaddbtn" id="bcadd">Добавить в ${esc(S.meal||'')}</button></div>
-   <button class="btn ghost wide" type="button" id="bcmanual" style="margin-top:8px">Исправить вручную</button></div>`;
+   <button class="btn ghost wide" type="button" id="bcmanual" style="margin-top:8px">Исправить вручную</button><button class="btn ghost wide" type="button" id="bcx3" style="margin-top:8px">Закрыть</button></div>`;
   const nq=()=>{const v=Number(String($('#bqty').value||'').replace(/\s/g,'').replace(',','.'));return v};
   const upd=()=>{const q=nq();if(!(q>0)||p.kcal==null){$('#bctotal').textContent='';return}const k=q/100;$('#bctotal').textContent='Итого: '+n0(p.kcal*k)+' ккал · Б '+n1((p.p||0)*k)+' · Ж '+n1((p.f||0)*k)+' · У '+n1((p.c||0)*k)};
   $('#bqty').addEventListener('input',upd);upd();
   $('#bcadd').onclick=()=>{const q=nq();if(!can||!(q>0)){if(!(q>0))$('#bctotal').textContent='Введите количество больше нуля.';return}
-    const ff=bcFoodFrom(code,p,q),m=S.meal;g.close();if(S.meal)blurMealInput();S.mealQuery='';S.lastMeal={m,t:Date.now()};
-    mutDay(curDay(),d=>{d.food=[...(d.food||[]),ff]});
+    const checked=!!$('#bcverified')?.checked,ff=bcFoodFrom(code,p,q),m=S.meal;if(checked){ff.src='Этикетка';ff.verified=true}
+    g.close();if(S.meal)blurMealInput();S.mealQuery='';S.lastMeal={m,t:Date.now()};
+    mutDay(curDay(),d=>{d.food=[...(d.food||[]),ff]});rememberFood(ff);
     setTimeout(()=>{const e=$('#msearch');if(e)e.focus()},0)};
   if(!can)$('#bcadd').disabled=true;
+  $('#bcx3').onclick=()=>g.close();
   $('#bcagain').onclick=()=>barcodeDlg();
-  $('#bcmanual').onclick=()=>{const q=nq()>0?nq():q0;const pre=bcFoodFrom(code,p,q);delete pre.id;g.close();S.mealQuery='';foodDlg(null,S.meal,p.name||'',pre)};
+  $('#bcmanual').onclick=()=>{const q=nq()>0?nq():q0,pre=bcFoodFrom(code,p,q);delete pre.id;if($('#bcverified')?.checked){pre.src='Этикетка';pre.verified=true}g.close();S.mealQuery='';foodDlg(null,S.meal,p.name||'',pre)};
 }
 async function lookupBarcode(code,session){
   const g=$('#dlg');if(session!==bcSession||!g.open)return;
@@ -802,7 +838,7 @@ function foodDlg(id,meal0,name0,pre0){
     if(!old)S.lastMeal={m:f.meal,t:Date.now()};
     S.mealsOpen=S.mealsOpen||{};S.mealsOpen[date+'|'+f.meal]=true;
     if(S.meal)S.mealQuery='';
-    g.close();if(S.meal)blurMealInput();mutDay(date,d=>{const i=d.food.findIndex(x=>x.id===f.id);if(i<0)d.food.push(f);else d.food[i]=f})};
+    g.close();if(S.meal)blurMealInput();mutDay(date,d=>{const i=d.food.findIndex(x=>x.id===f.id);if(i<0)d.food.push(f);else d.food[i]=f});rememberFood(f)};
 }
 function sugDlg(id,date){
   date=date||(S.view==='food'?curDay():today());const old=id?(S.days[date]?.sugar||[]).find(x=>x.id===id):null,g=$('#dlg'),now=new Date(),h=now.getHours();
@@ -1296,11 +1332,11 @@ async function pull(){
     if(pending||ep!==epoch)return;
     if(t===last)return;last=t;const j=JSON.parse(t);
     for(const k of Object.keys(revs))delete revs[k];
-    for(const c of ['exercises','workouts','plans','days','body','settings'])for(const d of j[c]){revs[c+'/'+d.id]=d.rev;snap[c+'/'+d.id]=d.data}
+    for(const c of ['exercises','workouts','plans','days','body','settings','products'])for(const d of j[c]){revs[c+'/'+d.id]=d.rev;snap[c+'/'+d.id]=d.data}
     const un=d=>({...d.data,id:d.id});
     S.ex=Object.fromEntries(j.exercises.map(d=>[d.id,un(d)]));
     S.wos=j.workouts.map(un).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.startedAt||0)-(a.startedAt||0));
-    S.plans=j.plans.map(un);S.days=Object.fromEntries(j.days.map(d=>[d.id,un(d)]));S.body=j.body.map(un);S.cfg=j.settings.find(d=>d.id==='nutrition')?.data||null;S.goal=j.settings.find(d=>d.id==='body')?.data||null;S.profile=j.settings.find(d=>d.id==='profile')?.data||null;
+    S.plans=j.plans.map(un);S.products=(j.products||[]).map(un);S.days=Object.fromEntries(j.days.map(d=>[d.id,un(d)]));S.body=j.body.map(un);S.cfg=j.settings.find(d=>d.id==='nutrition')?.data||null;S.goal=j.settings.find(d=>d.id==='body')?.data||null;S.profile=j.settings.find(d=>d.id==='profile')?.data||null;
     $('#errs').innerHTML=j.errors.map(e=>`<div class="warn"><b>Запись не показана:</b> ${esc(e.file)}. ${esc(e.why)}</div>`).join('');
     if(j.sync)$('#errs').innerHTML+=`<div class="warn">${esc(j.sync)}</div>`;
     if(!S.db){S.db=localDb;route()}else render();
@@ -1339,7 +1375,7 @@ function apply(){
   const col=c=>Object.keys(all).filter(p=>p.startsWith(c+'/')).map(p=>({...all[p],id:p.slice(c.length+1)}));
   S.ex=Object.fromEntries(col('exercises').map(e=>[e.id,{...e,photo:pics[String(e.photo||'').split('/').pop()]}]));
   S.wos=col('workouts').sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.startedAt||0)-(a.startedAt||0));
-  S.plans=col('plans');S.days=Object.fromEntries(col('days').map(d=>[d.id,d]));S.body=col('body');S.cfg=all['settings/nutrition']||null;S.goal=all['settings/body']||null;S.profile=all['settings/profile']||null;bar();render();
+  S.plans=col('plans');S.products=col('products');S.days=Object.fromEntries(col('days').map(d=>[d.id,d]));S.body=col('body');S.cfg=all['settings/nutrition']||null;S.goal=all['settings/body']||null;S.profile=all['settings/profile']||null;bar();render();
 }
 const ghPut=(path,data,sha,msg)=>api('contents/'+path,{method:'PUT',body:JSON.stringify({message:msg,content:b64(JSON.stringify(data,null,1)+'\n'),branch:'main',...(sha?{sha}:{})})});
 async function send(path){
@@ -1406,11 +1442,11 @@ async function ghPull(){
     const t=await api('git/trees/main?recursive=1');const next={},bad=[],ph={};
     await Promise.all(t.tree.map(async f=>{
       let m=f.path.match(/^photos\/([\w-]+\.jpg)$/);if(m){ph[m[1]]=f.sha;return}
-      m=f.path.match(/^data\/((exercises|workouts|plans|days|body|settings)\/[\w-]+)\.json$/);if(!m)return;
+      m=f.path.match(/^data\/((exercises|workouts|plans|days|body|settings|products)\/[\w-]+)\.json$/);if(!m)return;
       const p=m[1],old=files[p];
       if(old&&(old.sha===f.sha)){next[p]=old;return}
       const b=await api('git/blobs/'+f.sha);
-      try{const d=JSON.parse(unb64(b.content));if(!{exercises:()=>d.name,workouts:()=>Array.isArray(d.items),plans:()=>Array.isArray(d.items),days:()=>Array.isArray(d.food)&&Array.isArray(d.sugar),body:()=>d.date,settings:()=>d.targets||d.goal}[m[2]]())throw 0;next[p]={sha:f.sha,data:d}}catch(e){bad.push(f.path)}
+      try{const d=JSON.parse(unb64(b.content));if(!{exercises:()=>d.name,workouts:()=>Array.isArray(d.items),plans:()=>Array.isArray(d.items),days:()=>Array.isArray(d.food)&&Array.isArray(d.sugar),body:()=>d.date,settings:()=>d.targets||d.goal,products:()=>typeof d.name==='string'&&typeof d.kcal==='number'&&typeof d.p==='number'&&typeof d.f==='number'&&typeof d.c==='number'}[m[2]]())throw 0;next[p]={sha:f.sha,data:d}}catch(e){bad.push(f.path)}
     }));
     /* GitHub иногда секунду отдаёт прежний список: только что отправленное не откатываем. */
     for(const p in gone){if(next[p]&&next[p].sha===gone[p])delete next[p];else delete gone[p]}
