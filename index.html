@@ -404,6 +404,7 @@ function vFood0(){
    <div class="macs">${[['Белки','p'],['Жиры','f'],['Углеводы','c'],['Клетчатка','fiber']].map(([l,k])=>`<div><span class="mute">${l}</span><b>${n0(s[k])}</b>${bar1(s[k],t[k])}<span class="mute">из ${n0(t[k])} г</span></div>`).join('')}</div>${s.alc?`<p class="mute" style="margin:10px 0 0">Алкоголь: ${n0(s.alc)} г</p>`:''}</div>
   ${energyCard(d)}
   <div class="row" style="margin-bottom:12px"><button class="btn acc" data-food="" style="flex:1">+ Добавить еду</button><button class="btn ghost" data-suggest="">Что съесть?</button></div>
+  ${menuCard(day)}
   <div class="card"><div class="row" style="justify-content:space-between"><h3>Сахар</h3><button class="btn ghost" data-sugadd="1">+ замер</button></div>
    <div class="sug">${sg.map(sugRow).join('')||'<p class="mute">Замеров пока нет</p>'}</div></div>
   ${ws.map(w=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(w.title||'Тренировка')}</h3><span class="tag">${w.status==='open'?'идёт':'тренировка'}</span></div>${(w.items||[]).map(i=>`<div class="mute">${esc(exName(i.ex))}: ${esc(fmtSets(i))}</div>`).join('')}</div>`).join('')}
@@ -412,6 +413,13 @@ function vFood0(){
     <button class="mhead" data-mealtoggle="${esc(m)}" aria-expanded="${op}"><h3>${esc(m)}</h3><span class="mcnt">${l.length} ${word} · ${n0(q.kcal)} ккал</span><span class="mchev">${op?'▴':'▾'}</span></button>${op?`<div class="mute" style="margin:4px 0 6px">Б ${n0(q.p)} · Ж ${n0(q.f)} · У ${n0(q.c)}</div>${l.map(f=>`<button class="foodrow" data-food="${esc(f.id)}"><span>${esc(f.name)} <span class="mute">${esc(qtyTxt(f))}</span></span><span>${n0(f.kcal)}</span></button>`).join('')}`:''}
   </div>`}).join('')}
   ${day?.note?`<p class="mute">${esc(day.note)}</p>`:''}${day?who(day):''}`;
+}
+/* «Меню на сегодня»: готовый набор блюд из поля menu дня. Кнопка записывает весь приём. */
+function menuCard(day){
+  const m=day?.menu;if(!m||!Array.isArray(m.meals)||!m.meals.length)return '';
+  const all=sum(m.meals.flatMap(x=>x.items||[]));
+  return `<div class="card" id="todaymenu"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px"><div><h3>${esc(m.title||'Меню на сегодня')}</h3>${m.note?`<p class="mute" style="margin:4px 0 0">${esc(m.note)}</p>`:''}</div><span class="tag">${n0(all.kcal)} ккал</span></div>
+  ${m.meals.map(x=>{const q=sum(x.items||[]);return `<div class="ses"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><div><b>${x.time?esc(x.time)+' · ':''}${esc(x.meal)}</b><div class="mute" style="font-size:13px">Б ${n1(q.p)} · Ж ${n1(q.f)} · У ${n1(q.c)}</div></div>${x.done?'<span class="tag">записано</span>':`<button class="btn acc" data-menuwrite="${esc(x.id)}" style="min-height:32px;padding:5px 12px;font-size:14px">Записать</button>`}</div><div style="margin-top:4px">${(x.items||[]).map(it=>`<div class="mute" style="font-size:13px">${esc(it.name)} — ${esc(nf(it.qty))} ${esc(it.unit||'')}</div>`).join('')}</div></div>`}).join('')}</div>`;
 }
 const latestWeightEntry=()=>{let b=null;for(const x of S.body||[])if(x.weight!=null&&(!b||String(x.date)>String(b.date)))b=x;return b};
 function energyInfo(d){
@@ -423,12 +431,13 @@ function energyCard(d){
   const {e,w}=energyInfo(d);
   const prevSteps=S.days[shift(d,-1)]?.activity?.steps;
   const inc=S.incomingSteps&&S.incomingSteps.date===d?S.incomingSteps:null;
-  const sv=inc?String(inc.steps):(e.steps!=null?String(e.steps):'');
+  const sv=inc&&inc.steps!=null?String(inc.steps):(e.steps!=null?String(e.steps):'');
+  const av=inc&&inc.activeKcal!=null?String(inc.activeKcal):(e.activeKcal!=null?String(e.activeKcal):'');
   const infoBtn=`<button class="btn ghost" data-energyinfo="${esc(d)}" aria-label="Как считается" title="Как считается" style="width:32px;height:32px;min-height:0;padding:0;border-radius:50%;font-size:18px;font-weight:700;line-height:1">ⓘ</button>`;
   const head=`<div style="display:flex;justify-content:space-between;align-items:center"><h3>Расход и баланс</h3>${infoBtn}</div>`;
   if(!S.profile||e.bmr==null)
     return `<div class="card">${head}<p class="mute" style="margin:4px 0 0">Чтобы считать, заполните пол, возраст и рост в ⚙ Настройки → «Профиль для расчёта».</p></div>`;
-  const inp=`<div style="display:flex;gap:8px;align-items:flex-end;margin-top:12px"><label style="flex:1;min-width:0"><span class="lbl">Шаги за день</span><input class="fld" id="stepsDay" inputmode="numeric" placeholder="Например, 8000" value="${esc(sv)}"></label><button class="btn acc" style="flex:none" data-stepssave="${esc(d)}">Сохранить</button></div>${prevSteps!=null?`<div class="mute" style="font-size:12px;margin-top:4px">Вчера: ${n0(prevSteps)} шагов</div>`:''}`;
+  const inp=`<div style="margin-top:12px"><label style="display:block"><span class="lbl">Шаги за день</span><input class="fld" id="stepsDay" inputmode="numeric" placeholder="Например, 8000" value="${esc(sv)}"></label><label style="display:block;margin-top:8px"><span class="lbl">Активные калории за день</span><input class="fld" id="activeDay" inputmode="decimal" placeholder="Из Health Connect или часов" value="${esc(av)}"></label><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn acc" data-stepssave="${esc(d)}">Сохранить</button></div></div>${prevSteps!=null?`<div class="mute" style="font-size:12px;margin-top:4px">Вчера: ${n0(prevSteps)} шагов</div>`:''}`;
   const hasExp=e.expenditure!=null,hasBal=hasExp&&e.intake>0;
   const balLabel=!hasBal?'Дефицит':e.deficit>0?'Дефицит':e.deficit<0?'Профицит':'Баланс';
   const balVal=hasBal?n0(Math.abs(e.deficit)):'—';
@@ -437,8 +446,9 @@ function energyCard(d){
     <div><span class="mute">Съедено</span><b>${n0(e.intake)}</b><span class="mute" style="font-size:12px">ккал</span></div>
     <div><span class="mute">${balLabel}</span><b>${balVal}</b><span class="mute" style="font-size:12px">ккал</span></div></div>`;
   let msg='';
-  if(inc)msg=`<p class="mute" style="margin:6px 0 0;color:var(--acc)">Из Samsung Health: ${n0(inc.steps)} шагов. Проверьте и нажмите «Сохранить».</p>`;
-  else if(!hasExp)msg=`<p class="mute" style="margin:6px 0 0">Впишите шаги за день — посчитаю расход и дефицит.</p>`;
+  if(inc){const bits=[];if(inc.steps!=null)bits.push(`${n0(inc.steps)} шагов`);if(inc.activeKcal!=null)bits.push(`${n0(inc.activeKcal)} активных ккал`);msg=`<p class="mute" style="margin:6px 0 0;color:var(--acc)">Из Samsung Health: ${bits.join(' · ')}. Проверьте и нажмите «Сохранить».</p>`}
+  else if(e.activeSrc==='active')msg=`<p class="mute" style="margin:6px 0 0">Расход по активным калориям: шаги и тренировки уже внутри.</p>`;
+  else if(!hasExp)msg=`<p class="mute" style="margin:6px 0 0">Впишите шаги или активные калории за день — посчитаю расход и дефицит.</p>`;
   else if(!hasBal)msg=`<p class="mute" style="margin:6px 0 0">Пища за день не записана — баланс не считаю.</p>`;
   return `<div class="card">${head}${wk}${inp}${msg}<p class="mute" style="margin:7px 0 0;font-size:12px">Как получился расчёт — за значком ⓘ</p></div>`;
 }
@@ -449,8 +459,11 @@ function energyInfoDlg(d){
     h+=`<p class="mute">Сначала заполните пол, возраст и рост в ⚙ Настройки → «Профиль для расчёта».</p>`;
   }else{
     h+=`<div class="ses"><b>Основной обмен — ${n0(e.bmr)} ккал</b><div class="mute" style="font-size:13px">Формула Миффлина — Сан Жеора: вес ${w?esc(nf(w.weight))+' кг':'—'}, возраст ${esc(p.age)} лет, рост ${esc(p.heightCm)} см${w?`, вес от ${esc(dmS(w.date))}`:''}.</div></div>`;
-    if(e.steps!=null)h+=`<div class="ses"><b>Шаги — ${n0(e.steps)} → ${n0(e.active)} ккал</b><div class="mute" style="font-size:13px">0,0005 × вес × шаги. Очень грубая оценка.</div></div>`;
-    else h+=`<div class="ses"><b>Шаги не вписаны</b><div class="mute" style="font-size:13px">Впишите их в карточке — посчитаю расход.</div></div>`;
+    if(e.activeSrc==='active'){
+      h+=`<div class="ses"><b>Активные калории — ${n0(e.active)} ккал</b><div class="mute" style="font-size:13px">Из Health Connect. Уже включают шаги, тренировки и другую активность — шаги отдельно не прибавляю.</div></div>`;
+      if(e.steps!=null)h+=`<div class="ses"><b>Шаги — ${n0(e.steps)}</b><div class="mute" style="font-size:13px">Справочно: в расход уже вошли активные калории.</div></div>`;
+    } else if(e.steps!=null)h+=`<div class="ses"><b>Шаги — ${n0(e.steps)} → ${n0(e.active)} ккал</b><div class="mute" style="font-size:13px">0,0005 × вес × шаги. Очень грубая оценка. Активные калории из Health Connect не переданы.</div></div>`;
+    else h+=`<div class="ses"><b>Шаги и активные калории не вписаны</b><div class="mute" style="font-size:13px">Впишите их в карточке или передайте из Health Connect — посчитаю расход.</div></div>`;
     h+=`<div class="ses"><b>На переваривание еды — ${n0(e.tef||0)} ккал</b><div class="mute" style="font-size:13px">10% от съеденного: ${n0(e.intake)} ккал.</div></div>`;
     if(e.expenditure!=null){
       h+=`<div class="ses"><b>Расход — ${n0(e.expenditure)} ккал</b><div>${n0(e.bmr)} + ${n0(e.active)} + ${n0(e.tef)} = ${n0(e.expenditure)}</div>`;
@@ -458,7 +471,7 @@ function energyInfoDlg(d){
       else h+=`<div class="mute">Пища за день ещё не записана.</div>`;
       h+=`</div>`;
     }
-    h+=`<p class="mute" style="font-size:12px;margin:8px 0 0">Шаги — за весь день; ходьба на кардио уже внутри. Кардио без шагов (эллипс) в оценку не входит. Это оценка, а не замер.</p>`;
+    h+=e.activeSrc==='active'?`<p class="mute" style="font-size:12px;margin:8px 0 0">Расход по активным калориям Health Connect: шаги и тренировки уже внутри. Это оценка устройства, а не медицинский замер.</p>`:`<p class="mute" style="font-size:12px;margin:8px 0 0">Шаги — за весь день; ходьба на кардио уже внутри. Кардио без шагов (эллипс) в оценку не входит. Это оценка, а не замер.</p>`;
   }
   h+=`<button class="btn acc wide" id="einfook" style="margin-top:12px">Понятно</button>`;
   g.innerHTML=`<div class="dl">${h}</div>`;g.showModal();$('#einfook').onclick=()=>g.close();
@@ -833,10 +846,11 @@ function inbodyDlg(date){
 }
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||!S.db)return;const d=b.dataset;
+  if(d.menuwrite){const dd=curDay(),mid=d.menuwrite;mutDay(dd,x=>{const mm=(x.menu?.meals||[]).find(y=>y.id===mid);if(!mm||mm.done)return;const st=Date.now().toString(36);const items=(mm.items||[]).map((it,i)=>({...it,id:'f-app-'+st+'-'+i,meal:mm.meal}));x.food=[...(x.food||[]),...items];mm.done=true;mm.recordedAt=stamp();S.mealsOpen=S.mealsOpen||{};S.mealsOpen[dd+'|'+mm.meal]=true});return}
   if(d.inbodyadd){inbodyDlg();return}
   if(d.goaledit){goalDlg();return}
   if(d.energyinfo){energyInfoDlg(d.energyinfo);return}
-  if('stepssave' in d){const dd=d.stepssave,inp=$('#stepsDay'),raw=inp?inp.value.replace(/\s/g,'').replace(',','.').trim():'';if(raw===''){S.incomingSteps=null;if(S.days[dd]?.activity)mutDay(dd,x=>{delete x.activity});return}const v=+raw;if(!Number.isFinite(v)||v<0){alertBox('Шаги — число не меньше нуля.');return}S.incomingSteps=null;mutDay(dd,x=>{x.activity={...(x.activity||{}),steps:Math.round(v)}});return}
+  if('stepssave' in d){const dd=d.stepssave,rv=id=>{const el=$('#'+id);return el?el.value.replace(/\s/g,'').replace(',','.').trim():''},sr=rv('stepsDay'),ar=rv('activeDay');let sv=null,av=null;if(sr!==''){sv=+sr;if(!Number.isFinite(sv)||sv<0){alertBox('Шаги — число не меньше нуля.');return}sv=Math.round(sv)}if(ar!==''){av=+ar;if(!Number.isFinite(av)||av<0){alertBox('Активные калории — число не меньше нуля.');return}av=Math.round(av)}if(sv===null&&av===null){S.incomingSteps=null;if(S.days[dd]?.activity)mutDay(dd,x=>{delete x.activity});return}S.incomingSteps=null;mutDay(dd,x=>{const a={...(x.activity||{})};if(sv===null)delete a.steps;else a.steps=sv;if(av===null){delete a.activeKcal;delete a.source}else{a.activeKcal=av;a.source='Health Connect'}x.activity=a});return}
   if(d.wdel){delWo(d.wdel);return}
   if(d.bp){S.bp=d.bp;render();return}
   if(d.hf){S.hf=d.hf;render();return}
@@ -982,8 +996,8 @@ document.addEventListener('input',ev=>{const t=ev.target;const w=cur();if(!w)ret
   if(d.dw){S.drafts[w.id+'/'+d.dw].w=t.value===''?'':+t.value.replace(',','.')}
   if(d.dr){S.drafts[w.id+'/'+d.dr].r=+t.value||0}
   if(d.sdw||d.sdr){const f=d.sdw||d.sdr;const [ix,pid]=f.split(':');const dr=splitDraft(w,w.items[+ix],+ix);if(d.sdw)dr.parts[pid].w=t.value===''?'':+t.value.replace(',','.');else dr.parts[pid].r=+t.value||0}});
-document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='stepsDay'){const b=document.querySelector('[data-stepssave]');if(b){ev.preventDefault();b.click()}}});
-let INCOMING_STEPS=(()=>{try{const q=new URLSearchParams(location.search),n=q.get('steps'),d=q.get('date');if(n==null||d==null)return null;const v=Number(n);if(!Number.isFinite(v)||v<0||v>500000||!/^\d{4}-\d\d-\d\d$/.test(d))return null;return {date:d,steps:Math.round(v)}}catch(e){return null}})();
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&(ev.target.id==='stepsDay'||ev.target.id==='activeDay')){const b=document.querySelector('[data-stepssave]');if(b){ev.preventDefault();b.click()}}});
+let INCOMING_STEPS=(()=>{try{const q=new URLSearchParams(location.search),d=q.get('date'),sn=q.get('steps'),an=q.get('activeKcal');if(d==null||!/^\d{4}-\d\d-\d\d$/.test(d))return null;let steps=null,activeKcal=null;if(sn!=null){const v=Number(sn);if(Number.isFinite(v)&&v>=0&&v<=500000)steps=Math.round(v)}if(an!=null){const v=Number(an);if(Number.isFinite(v)&&v>=0&&v<=100000)activeKcal=Math.round(v)}if(steps===null&&activeKcal===null)return null;return {date:d,steps,activeKcal}}catch(e){return null}})();
 function takeIncoming(){if(!INCOMING_STEPS||!S.db)return;const inc=INCOMING_STEPS;INCOMING_STEPS=null;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}S.day=inc.date===today()?null:inc.date;S.view='food';S.incomingSteps=inc;try{localStorage.setItem('tren.sec','f')}catch(e){}}
 function route(){const h=location.hash.slice(1),ok=['today','history','plan','food','sugar','totals','body'];let m=null;try{m=localStorage.getItem('tren.sec')}catch(e){}S.view=ok.includes(h)?h:!h&&m==='f'?'food':!h&&m==='b'?'body':'today';try{localStorage.setItem('tren.sec',SEC(S.view))}catch(e){}takeIncoming();render()}
 addEventListener('hashchange',route);
