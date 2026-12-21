@@ -24,6 +24,7 @@ button{cursor:pointer}
 .ib-result td:nth-child(3){font-weight:700}
 .ib-key{display:flex;gap:12px;font-size:13px;flex-wrap:wrap;margin:12px 0;color:var(--mute)}
 .ib-near{color:var(--ok)}.ib-far{color:var(--bad)}.ib-same{color:var(--mute)}
+.kitgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.kitgrid button,.sugarweek div{background:var(--bg);color:inherit;border:0;border-radius:14px;text-align:left;padding:14px 10px;font-size:15px}.kitgrid small,.sugarweek small{display:block;color:var(--muted,#63656b);margin-top:5px}.sugarweek{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.sugarweek div{padding:6px 0;text-align:center;font-size:13px}.sugarweek b{display:block;margin:6px 0}.chip[data-stock][aria-pressed=true]{background:#ffcf00;color:#171717}.dishline input[type=checkbox]{width:21px;height:21px;accent-color:#17854b}.dishline:has([data-buy]:checked) span{text-decoration:line-through;opacity:.6}.dishline span,.mpick span{overflow-wrap:anywhere}#buyStart,#horizon,#recipeMeal{min-width:0;flex:1}.dishline input[data-part],#yieldCount{padding:8px 3px;background:var(--bg);color:inherit;border:1px solid #aaa;border-radius:8px;font:inherit;text-align:center}
 </style>
 </head>
 <body>
@@ -44,7 +45,7 @@ nav i{width:28px;height:4px;border-radius:2px;background:transparent}
 <header><div class="in">
 <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#f5c400"/><g fill="#141518"><rect x="7" y="13" width="5" height="14" rx="1.5"/><rect x="28" y="13" width="5" height="14" rx="1.5"/><rect x="12" y="16" width="3" height="8" rx="1"/><rect x="25" y="16" width="3" height="8" rx="1"/><rect x="15" y="18.5" width="10" height="3"/></g></svg>
 <div><h1 id="h1">Тренировки</h1><p id="sub">Загружаю данные…</p></div>
-<button id="gear" aria-label="Настройки">⚙</button>
+<button id="syncState" aria-label="Синхронизация">Обмен</button><button id="gear" aria-label="Настройки">⚙</button>
 </div><div class="sec" role="navigation" aria-label="Раздел"><a href="#home" data-s="h">Главная</a><a href="#today" data-s="t">Тренировки</a><a href="#food" data-s="f">Питание</a><a href="#body" data-s="b">Тело</a></div></header>
 <div id="errs" role="status"></div>
 <main id="app"><p id="boot">Загружаю данные…</p></main>
@@ -207,6 +208,51 @@ dialog{max-height:92dvh;overflow:auto}
 .tip{min-height:22px;font-size:14px}.tip b{font-size:16px}
 nav[hidden]{display:none}
 .tag.lo{background:light-dark(#fde2e1,#4a1f1d);color:var(--bad)}.tag.hi{background:light-dark(#fff1c2,#3a3209);color:light-dark(#7a5a00,#f5c400)}
+#syncState{margin-left:auto;flex:none;background:#292b2e;color:#eee;border:0;border-radius:18px;min-height:36px;padding:4px 10px;font-size:12px;font-weight:600}
+#syncState::before{content:'';display:inline-block;border-radius:50%;width:8px;height:8px;background:var(--acc);margin-right:6px}
+#syncState[data-state=ok]::before{background:#57cd91}
+#syncState:is([data-state=bad],[data-state=lost],[data-state=offline],[data-state=retry])::before{background:#ff8980}
+header #gear{margin-left:0}
+@media(max-width:400px){header .in{gap:6px}header h1{font-size:21px}header p{font-size:12px}header svg{width:32px}#syncState{padding:4px 6px}}
+@media(max-width:355px){header svg{display:none}}
+.quickmeal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.quickmeal .btn{font-size:14px;min-height:46px;padding:8px 3px}
+.portion{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.portion label{display:flex;align-items:center;gap:7px;overflow-wrap:anywhere}
+.portion label+label{flex:none}
+.portion input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--acc)}
+.portion input[data-amount]{text-align:center;border:1px solid var(--line);background:var(--bg);border-radius:9px;width:66px;font-size:16px;padding:8px 1px}
+.portion:has(input:not(:checked)[data-inc]){opacity:.55}
+.portiontotal{font-weight:700;font-size:14px;margin:12px 0}
+.dishfoot .btn:disabled{opacity:.5}
+.goalgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.goalgrid>div{border-radius:9px;background:var(--card);padding:7px 9px;font-size:13px}
+.goalgrid b,.goalgrid small{display:block}
+.goalgrid b{font-size:15px}.goalgrid small{font-size:12px}
+.overage{color:var(--bad)}.shortage{color:light-dark(#885600,#ffcd62)}.onpoint{color:var(--ok)}
+.planChoice button{font-size:13px;padding:8px 1px}
+.syncDevice{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:6px;border-bottom:1px solid var(--line)}
+.syncDevice span{font-size:14px}
+.dishbox .chip{min-height:40px;padding:6px 10px}
+.repeat{border-bottom:0;padding:9px 0 0;font-weight:500;color:var(--mute)}
+
+.quickmeal .btn{font-size:14px;padding-inline:5px}
+.repeat,.dishline,.dishhead,.dishfoot{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.repeat,.dishline{width:100%;background:none;text-align:left;padding:10px 0;border:0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.repeat{font-weight:600}
+.dishhead{margin-bottom:12px}.dishhead button{font-size:22px;border:none;background:var(--bg);width:36px;height:36px;border-radius:50%}
+.dishhead h3{font-size:21px}
+.dishline b{flex:none;font-size:13px}
+button.dishline b{color:var(--ok)}
+.dishfield{display:block;margin-top:14px}
+.dishbox,.planstats{background:var(--bg);border-radius:14px;padding:12px;margin:12px 0}
+.dishbox strong{overflow-wrap:anywhere}
+.dishbox .chip{background:var(--card);font-weight:600}
+.dishnames{font-size:14px;margin:8px 0 12px;overflow-wrap:anywhere}
+.dishfoot{position:sticky;bottom:0;padding:10px 0;background:var(--card);border-top:1px solid var(--line)}
+.dishfoot .btn{padding-inline:8px}.dishfoot .acc{flex:1}
+.planstats .meter{margin:10px 0}
+@media(max-width:455px){.planstats .ov-mac{grid-template-columns:1fr 1fr;font-size:13px;gap:6px}.planstats .ov-mac span{display:flex}}
 #gear{margin-left:auto;width:44px;height:44px;border:0;border-radius:12px;background:#2a2c2f;color:#f4f4f1;font-size:22px;flex:none}
 #rest{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:6;display:flex;justify-content:center;pointer-events:none}
 #rest>div{pointer-events:auto;display:flex;align-items:center;gap:12px;background:#141518;color:#f4f4f1;border-radius:14px;padding:8px 8px 8px 16px;font-weight:700;box-shadow:0 4px 16px #0004}
@@ -260,7 +306,7 @@ const nf=n=>n==null||n===''?'':String(+(+n).toFixed(2)).replace('.',',');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dm=s=>{const [y,m,d]=String(s).split('-');return d?d+'.'+m+'.'+y:''};
 const dmS=s=>{const [y,m,d]=String(s).split('-');return d?d+'.'+m:''};
-const S={days:{},body:[],cfg:null,goal:null,profile:null,bp:'1y',hf:'all',hfx:'',demo:null,day:null,db:null,ex:{},wos:[],plans:[],products:[],view:'home',hist:'ex',histEx:null,open:null,drafts:{},mealsOpen:{},meal:null,mealQuery:'',pend:false,dirty:false,loaded:{ex:false,wo:false,pl:false}};
+const S={days:{},body:[],cfg:null,goal:null,profile:null,bp:'1y',hf:'all',hfx:'',demo:null,day:null,db:null,ex:{},wos:[],plans:[],products:[],favorites:[],view:'home',hist:'ex',histEx:null,open:null,drafts:{},mealsOpen:{},meal:null,mealQuery:'',pend:false,dirty:false,loaded:{ex:false,wo:false,pl:false}};
 const unitOf=e=>e?.unit||'кг';
 const exName=id=>S.ex[id]?.name||id;
 /* Сплит — составное упражнение: parts — коды обычных упражнений по порядку,
@@ -500,7 +546,8 @@ const curDay=()=>S.day||today();
 const shift=(s,n)=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 const wosOn=d=>S.wos.filter(w=>w.date===d);
 /* Связь разделов: тип дня берётся из тренировок, сахар виден в обоих местах. */
-const dayType=d=>S.days[d]?.type||(w=>!w.length?'Отдых':w.every(x=>(x.items||[]).length&&x.items.every(i=>i.cardio))?'Кардио':'Силовая')(wosOn(d));
+const datedPlans=d=>S.plans.filter(p=>p.date===d&&!p.done&&d>=today());
+const dayType=d=>S.days[d]?.type||(w=>!w.length?'Отдых':w.every(x=>(x.items||[]).length&&x.items.every(i=>i.cardio||S.ex[i.ex]?.kind==='cardio'))?'Кардио':'Силовая')(wosOn(d).length?wosOn(d):datedPlans(d));
 const target=d=>{const t=S.cfg?.targets?.[dayType(d)]||{kcal:0,p:0,f:0,c:0};return {...t,kcal:S.days[d]?.kcalTarget||t.kcal,fiber:S.cfg?.fiber||30}};
 const sum=l=>(l||[]).reduce((a,x)=>{for(const k of ['kcal','p','f','c','fiber','alc'])a[k]+=+x[k]||0;return a},{kcal:0,p:0,f:0,c:0,fiber:0,alc:0});
 const ORDER={'Натощак':'07:00','Перед тренировкой':'08:00','После тренировки':'10:00','Перед сном':'23:30'};
@@ -525,22 +572,22 @@ function vFood(){
   if(S.meal)return vMeal(S.meal);return (S.day?'':remindHtml())+vFood0()}
 function vFood0(){
   const d=curDay(),day=S.days[d],t=target(d),s=sum(day?.food),type=dayType(d),left=t.kcal-s.kcal,sg=sugars(d),ws=wosOn(d);
-  const meals=[...new Set((day?.food||[]).map(f=>f.meal))].sort((a,b)=>(MEALS.indexOf(a)+99)%99-(MEALS.indexOf(b)+99)%99);
+  const meals=[...new Set([...(day?.food||[]).map(f=>f.meal),...Object.keys(MW).filter(m=>mealRows(shift(d,-1),m).length)])].sort((a,b)=>(MEALS.indexOf(a)+99)%99-(MEALS.indexOf(b)+99)%99);
   const mopen=m=>!!(S.mealsOpen&&S.mealsOpen[d+'|'+m]);
   const anyMealOpen=meals.some(m=>mopen(m));
   return `<div class="day"><button data-day="-1" aria-label="Предыдущий день">‹</button><h2>${d===today()?'Сегодня, ':''}${esc(dm(d))}</h2><button data-day="1" aria-label="Следующий день" ${d>=today()?'disabled style="opacity:.3"':''}>›</button></div>
   <div class="seg" role="group" aria-label="Тип дня">${['Силовая','Кардио','Отдых'].map(x=>`<button data-type="${x}" aria-pressed="${x===type}">${x}</button>`).join('')}</div>
   <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="big">${n0(s.kcal)}</div><div class="mute">из ${n0(t.kcal)} ккал</div></div><div style="text-align:right"><b>${n0(Math.abs(left))}</b><div class="mute">${left>=0?'осталось':'сверх цели'}</div></div></div>${bar1(s.kcal,t.kcal)}
    <div class="macs">${[['Белки','p'],['Жиры','f'],['Углеводы','c'],['Клетчатка','fiber']].map(([l,k])=>`<div><span class="mute">${l}</span><b>${n0(s[k])}</b>${bar1(s[k],t[k])}<span class="mute">из ${n0(t[k])} г</span></div>`).join('')}</div>${s.alc?`<p class="mute" style="margin:10px 0 0">Алкоголь: ${n0(s.alc)} г</p>`:''}</div>
+  ${mealActions(d)}
   ${energyCard(d)}
-  <div class="row" style="margin-bottom:12px"><button class="btn acc" data-food="" style="flex:1">+ Добавить еду</button><button class="btn ghost" data-suggest="">Что съесть?</button></div>
   ${menuCard(day)}
   <div class="card"><div class="row" style="justify-content:space-between"><h3>Сахар</h3><button class="btn ghost" data-sugadd="1">+ замер</button></div>
    <div class="sug">${sg.map(sugRow).join('')||'<p class="mute">Замеров пока нет</p>'}</div></div>
   ${ws.map(w=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(w.title||'Тренировка')}</h3><span class="tag">${w.status==='open'?'идёт':'тренировка'}</span></div>${(w.items||[]).map(i=>`<div class="mute">${esc(exName(i.ex))}: ${esc(fmtSets(i))}</div>`).join('')}</div>`).join('')}
   ${anyMealOpen?`<div class="row" style="justify-content:flex-end"><button class="btn ghost" data-mealsclose="1" style="min-height:34px;padding:5px 10px;font-size:14px">Свернуть всё</button></div>`:''}
-  ${meals.map(m=>{const l=day.food.filter(f=>f.meal===m),q=sum(l),op=mopen(m),word=l.length===1?'продукт':l.length<5?'продукта':'продуктов';return `<div class="card mealcard" data-mealcard="${esc(m)}">
-    <div class="mheadrow"><button class="mhead" data-mealtoggle="${esc(m)}" aria-expanded="${op}"><h3>${esc(m)}</h3><span class="mcnt">${l.length} ${word} · ${n0(q.kcal)} ккал</span><span class="mchev">${op?'▴':'▾'}</span></button><button class="madd" data-mealadd="${esc(m)}" aria-label="Добавить в приём: ${esc(m)}">＋</button></div>${op?`<div class="mute" style="margin:4px 0 6px">Б ${n0(q.p)} · Ж ${n0(q.f)} · У ${n0(q.c)}</div>${l.map(f=>`<button class="foodrow" data-food="${esc(f.id)}"><span>${esc(f.name)} <span class="mute">${esc(qtyTxt(f))}</span></span><span>${n0(f.kcal)}</span></button>`).join('')}`:''}
+  ${meals.map(m=>{const l=mealRows(d,m),prev=mealRows(shift(d,-1),m),q=sum(l),op=mopen(m),word=l.length===1?'продукт':l.length<5?'продукта':'продуктов';return `<div class="card mealcard" data-mealcard="${esc(m)}">
+    <div class="mheadrow"><button class="mhead" data-mealtoggle="${esc(m)}" aria-expanded="${op}"><h3>${esc(m)}</h3><span class="mcnt">${l.length?l.length+' '+word+' · '+n0(q.kcal)+' ккал':'Пока пусто'}</span><span class="mchev">${op?'▴':'▾'}</span></button><button class="madd" data-mealadd="${esc(m)}" aria-label="Добавить в приём: ${esc(m)}">＋</button></div>${prev.length?`<button class="repeat" data-yesterday="${esc(m)}">Повторить за вчера · ${n0(sum(prev).kcal)} ккал <b>›</b></button>`:''}${op&&l.length?`<button class="chip" data-favmeal="${esc(m)}">☆ Выбрать в избранное</button><div class="mute" style="margin:4px 0 6px">Б ${n0(q.p)} · Ж ${n0(q.f)} · У ${n0(q.c)}</div>${l.map(f=>`<button class="foodrow" data-food="${esc(f.id)}"><span>${esc(f.name)} <span class="mute">${esc(qtyTxt(f))}</span></span><span>${n0(f.kcal)}</span></button>`).join('')}`:''}
   </div>`}).join('')}
   ${day?.note?`<p class="mute">${esc(day.note)}</p>`:''}${day?who(day):''}`;
 }
@@ -1095,29 +1142,439 @@ function mealCombos(meal){
     const k=l.map(f=>fkey(f.name)).sort().join('|');if(!seen.has(k))seen.set(k,{d,items:l.map(f=>({...f}))})}
   return [...seen.values()];
 }
-function swapFor(f,skip){
-  const per=x=>{const k=+x.kcal||1;return [(+x.p||0)/k,(+x.f||0)/k,(+x.c||0)/k]},a=per(f),nh=noHome();let best=null;
-  for(const {f:g} of library()){const n=fkey(g.name);if(skip.has(n)||nh.includes(n)||!+g.kcal||+g.alc>0)continue;const b=per(g),dist=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-    const sc=/^(г|мл)$/.test(g.unit||'')?(+f.kcal||0)/(+g.kcal):1;if(sc>3||sc<.33)continue;if(!best||dist<best.dist)best={g,sc,dist}}
-  if(!best)return null;const {g,sc}=best,q=/^(г|мл)$/.test(g.unit||'')?Math.max(10,Math.round(+g.qty*sc/10)*10):+g.qty,k=q/(+g.qty||1);
-  return {...g,qty:q,kcal:+(g.kcal*k).toFixed(1),p:+(g.p*k).toFixed(1),f:+(g.f*k).toFixed(1),c:+(g.c*k).toFixed(1),fiber:+((+g.fiber||0)*k).toFixed(1),swapFor:f.name};
+// Порции пересчитываются от исходного веса, а не от округлённой предыдущей правки.
+const gramUnit=f=>['г','мл'].includes(f.unit);
+function resized(f,qty){
+  if(!(f.qty>0&&qty>0&&Number.isFinite(qty)))return f;
+  const out={...f,qty},ratio=qty/f.qty;
+  for(const k of ['kcal','p','f','c','fiber','alc'])if(f[k]!=null)out[k]=Math.round(f[k]*ratio*100)/100;
+  return out;
 }
-function suggestDlg(meal0){
+function foodGroup(name){
+  const s=fkey(name).replace(/ё/g,'е').replace(/^[^:]{1,32}:\s*/,'');
+  if(/^(печенье|десерт|пирожн|торт|конфет|вафл|морожен|шоколад|кекс|пудинг|пряник|зефир)/.test(s))return 'Десерты';
+  if(/^(хлеб|батон |лаваш|булоч)/.test(s))return 'Хлеб';
+  if(/^(сыр |сырок |сыр творожный)/.test(s))return 'Сыры';
+  if(/^(масло |оливковое масло)/.test(s))return 'Масла';
+  if(!/кисломолоч|молочный|сывороточ/.test(s)&&/^(молоко |напиток |кокосовое |миндальное |овсяное |соевое )/.test(s)&&/кокос|миндал|овсян|соев|растительн/.test(s)&&/молоко|напиток/.test(s))return 'Растительные напитки';
+  const groups=[
+    ['Супы',/суп|борщ|солянк|окрошк/],
+    ['Салаты',/салат с |цезарь|винегрет|оливье/],
+    ['Готовые блюда',/пельмен|плов|шаверм|шаурм|сэндвич|бутерброд|бургер|пицц|блин|сырник/],
+    ['Заправки',/соус|заправк|майонез|кетчуп/],
+    ['Батончики',/батончик/],
+    ['Протеин',/протеин|изолят|ксб-/],
+    ['Молочные продукты',/творог|йогурт|скыр|скир|творожн/],
+    ['Молочные напитки',/^(молоко( |$|[0-9])|кефир|ряженк|айран|тан )/],
+    ['Яйца',/яйц|омлет|яичн/],
+    ['Рыба и мясо',/стейк|грудк|куриц|курин|индей|индюш|говя|свини|теляти|треск|минтай|рыб|тун(е|ц)|семг|лосос|кревет|хек |скумбри|форел|кальмар|миди[ия]|дорад|горбуш|судак/],
+    ['Гарниры',/греч|булгур|(^| )рис( |$|ов)|макарон|спагет|карто|киноа|перлов|кускус|овсян|каша|хлопья/],
+    ['Бобовые',/чечевиц|нут |фасол|горох/],
+    ['Овощи',/огур|томат|помидор|капуст|салат|айсберг|брокколи|шпинат|овощ|кабач|морков|перец|зелень/],
+    ['Фрукты и ягоды',/банан|яблок|груш|вишн|ягод|малин|голубик|черник|апельсин|мандарин|клубник|киви|персик|ананас/],
+    ['Хлеб',/хлеб|лаваш|тост/],['Орехи и семена',/орех|арахис|миндал|семена|чиа|кешью/],
+    ['Масла',/масло/],['Сыры',/сыр|моцарел/]
+  ];
+  return groups.find(([,rx])=>rx.test(s))?.[0]||'';
+}
+function replacements(f,skip,includeBase=true,date=curDay()){
+  const group=foodGroup(f.name),blocked=excluded(date),prefs=pantry(),seen=new Set();
+  const all=library().map(x=>x.f);
+  if(includeBase)for(const p of S.products)all.push(productFood(p));
+  const valid=[];
+  for(const x of all){
+    const n=fkey(x.name);
+    if(seen.has(n)||skip.has(n)||blocked.has(n)||x.alc>0||!(x.qty>0&&x.kcal>0))continue;
+    seen.add(n);
+    const sameGroup=!!group&&foodGroup(n)===group;
+    if(!sameGroup&&!includeBase)continue;
+    const ratio=f.kcal/x.kcal;
+    let dist=Infinity,row;
+    for(const m of gramUnit(x)?[ratio,ratio*.85,ratio*1.15,1,f.p>0&&x.p>0?f.p/x.p:ratio]:[1]){
+      const y=resized(x,gramUnit(x)?Math.max(1,Math.round(x.qty*Math.max(.35,Math.min(3,m)))):x.qty);
+      const loss=['kcal','p','f','c','fiber'].reduce((a,k,i)=>a+[2,2,1,1,.5][i]*Math.abs((y[k]||0)-(f[k]||0))/Math.max([70,8,6,10,5][i],f[k]||0),0)-foodBias(prefs,x);
+      if(loss<dist){dist=loss;row=y}
+    }
+    valid.push({row,dist,sameGroup:sameGroup&&(!(f.p>=12)||row.p>=f.p*.65)});
+  }
+  return valid.sort((a,b)=>Number(b.sameGroup)-Number(a.sameGroup)||a.dist-b.dist);
+}
+function swapFor(f,skip){
+  const choice=replacements(f,skip,false).find(x=>x.sameGroup);
+  return choice?{...choice.row,swapFor:f.name}:null
+}
+function portionFields(items){
+  return items.map((f,i)=>`<div class="portion"><label><input type="checkbox" checked data-inc="${i}"><span>${esc(f.name)}</span></label><label>${f.qty>0?`<input data-amount="${i}" inputmode="decimal" aria-label="Порция: ${esc(f.name)}" value="${esc(nf(f.qty))}">`:''}${esc(f.unit||'')}</label></div>`).join('')+'<div class="portiontotal" role="status"></div>';
+}
+function bindPortions(g,items,ok){
+  let selected=[];
+  const calc=()=>{
+    selected=[];let bad=false;
+    items.forEach((f,i)=>{
+      const use=g.querySelector('[data-inc="'+i+'"]').checked,el=g.querySelector('[data-amount="'+i+'"]');
+      if(el)el.disabled=!use;
+      if(!use)return;
+      if(!el){selected.push(f);return}
+      const raw=el.value.trim().replace(',','.'),qty=Number(raw);
+      if(!/^\d+(\.\d+)?$/.test(raw)||!(qty>0&&qty<=10000)){bad=true;return}
+      selected.push(resized(f,qty));
+    });
+    ok.disabled=bad||!selected.length;
+    g.querySelector('.portiontotal').textContent=bad?'Проверьте количество':selected.length?macroLine(sum(selected)):'Выберите продукты';
+  };
+  g.querySelectorAll('[data-inc],[data-amount]').forEach(x=>x.oninput=calc);calc();
+  return ()=>{calc();return ok.disabled?[]:selected};
+}
+const mealRows=(date,m)=>(S.days[date]?.food||[]).filter(f=>f.meal===m);
+const macroLine=q=>`${n0(q.kcal)} ккал · Б ${n0(q.p)} · Ж ${n0(q.f)} · У ${n0(q.c)}`;
+const mealNames=l=>l.map(f=>esc(f.name)).join(' · ');
+const dishList=l=>l.map(f=>`<div class="dishline"><span>${esc(f.name)}</span><b>${esc(qtyTxt(f))}</b></div>`).join('');
+const dishKey=l=>JSON.stringify(l.map(f=>[fkey(f.name),f.qty,f.unit,f.kcal,f.p,f.f,f.c]).sort());
+const favMatch=l=>S.favorites.find(x=>dishKey(x.items)===dishKey(l));
+// Наличие и вкусы храним на устройстве, отдельно от дневника.
+const pantry=()=>LS0('kitchen7')||{stock:[],like:[],avoid:[],buy:[]};
+function kitchenSave(p){localStorage.setItem('tren.kitchen7',JSON.stringify(p))}
+const excluded=d=>new Set([...pantry().avoid,...(d===today()?noHome():[])]);
+function foodBias(p,f){
+  const n=fkey(f.name);
+  return (p.like.includes(n)?.12:0)+(p.stock.includes(n)?.18:0);
+}
+function kitchenTools(){
+ const d=curDay(),tom=shift(today(),1);
+ const links=[
+ ['Завтра','Меню на '+dmS(tom),()=>dailyPlan(tom)],
+ ['Покупки','Из меню на 1–7 дней',()=>grocery(today(),3)],
+ ['Мой холодильник','Наличие и предпочтения',()=>fridge()],
+ ['Собрать блюдо','Состав и расчёт порции',recipeBox],
+ ['Моя неделя','Питание, тело и тренировки',()=>weekReview(today())],
+ ['Быстрая запись','Выбрать привычное блюдо',()=>pinMeal(d)]];
+ const g=showDish(dishHead('Моя кухня')+'<div class="kitgrid">'+links.map(([title,sub],i)=>`<button data-kit="${i}"><b>${title}</b><small>${sub}</small></button>`).join('')+'</div><p class="mute">Наличие, вкусы и быстрый выбор сохраняются на этом устройстве.</p>');
+ g.querySelectorAll('[data-kit]').forEach(b=>b.onclick=()=>links[b.dataset.kit][2]());
+}
+function fridge(){
+ const p=pantry(),g=showDish(dishHead('Мой холодильник')+`<p class="mute">«Нет дома» действует сегодня. «Не люблю» исключает продукт из подсказок, пока вы не снимете отметку.</p>
+ <input class="fld" id="findStock" placeholder="Поиск продукта" aria-label="Поиск продукта"><div id="stockRows"></div><div class="dishfoot"><button class="btn" id="kitBack">Моя кухня</button><button class="btn acc" data-dismiss>Готово</button></div>`);
+ const lib=library().map(x=>x.f.name),names=new Map([...S.products.map(x=>x.name),...lib].map(n=>[fkey(n),n]));
+ function draw(){
+   const q=$('#findStock').value,missing=noHome();
+   const list=[...new Set(q.trim()?productMatches(q).map(x=>fkey(x.name)):[...missing,...p.stock,...p.like,...p.avoid,...p.buy,...lib.slice(0,8).map(fkey)])];
+   const labels={stock:'Есть',missing:'Нет дома',buy:'Купить',like:'Люблю',avoid:'Не люблю'};
+   $('#stockRows').innerHTML=list.map((n,i)=>`<div class="dishbox"><b>${esc(names.get(n)||n)}</b><div class="chips">${Object.entries(labels).map(([k,v])=>`<button class="chip" data-stock="${i}" data-kind="${k}" aria-pressed="${(k==='missing'?missing:p[k]).includes(n)}">${v}</button>`).join('')}</div></div>`).join('')||'<p>Ничего не найдено</p>';
+   g.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>{
+     const n=list[b.dataset.stock],k=b.dataset.kind,all={...p,missing};
+     const on=!all[k].includes(n);
+     for(const key of [k,...(on?({stock:['missing','buy'],missing:['stock'],buy:['stock'],like:['avoid'],avoid:['like']}[k]):[])])
+        all[key]=all[key].filter(x=>x!==n);
+     if(on)all[k].push(n);
+     setNoHome(all.missing);delete all.missing;Object.assign(p,all);kitchenSave(p);draw();render();
+   });
+ }
+ $('#findStock').oninput=draw;$('#kitBack').onclick=kitchenTools;draw();
+}
+function grocery(start,days){
+ const p=pantry(),end=shift(start,days-1),rows=new Map(),dates=[];
+ function add(name,unit='',qty=0){
+   const n=fkey(name),key=n+'|'+unit;
+   if(!rows.has(key))rows.set(key,{name,n,qty:0,unit});
+   rows.get(key).qty+=Number(qty)||0;
+ }
+ for(let j=0;j<days;j++){
+   const d=shift(start,j),menu=S.days[d]?.menu?.meals?.filter(m=>!m.done)||[];
+   if(menu.length)dates.push(d);
+   for(const m of menu)for(const f of m.items)add(f.name,f.unit,f.qty);
+ }
+ for(const n of p.buy)if(![...rows.values()].some(r=>r.n===n))add(n);
+ const list=[...rows.values()].sort((a,b)=>Number(p.stock.includes(a.n))-Number(p.stock.includes(b.n)));
+ const g=showDish(dishHead('Список покупок')+`<div class="row"><input type="date" class="fld" id="buyStart" aria-label="С даты" value="${start}"><select id="horizon" aria-label="Период" class="fld">${Array.from({length:7},(_,i)=>`<option value="${i+1}" ${days===i+1?'selected':''}>${i+1} ${i===0?'день':i<4?'дня':'дней'}</option>`).join('')}</select></div>
+ <p class="mute">${dmS(start)} – ${dmS(end)} · Дней с меню — ${dates.length}. Отметьте то, что уже есть дома.</p>
+ ${list.map(({n,name,qty,unit},i)=>`<label class="dishline"><input type="checkbox" data-buy="${i}" ${p.stock.includes(n)?'checked':''}><span style="flex:1">${esc(name)}</span><b>${qty?n1(qty)+' '+esc(unit):''}</b></label>`).join('')||'<p>Сохраните меню или отметьте «Купить» в холодильнике.</p>'}
+ <div class="dishfoot"><button class="btn" id="kitBack">Моя кухня</button><button class="btn acc" id="nextMenu">Меню на ${dmS(start)}</button></div>`);
+ $('#kitBack').onclick=kitchenTools;$('#nextMenu').onclick=()=>dailyPlan(start);
+ $('#buyStart').onchange=$('#horizon').onchange=()=>{if($('#buyStart').value)grocery($('#buyStart').value,+$('#horizon').value)};
+ g.querySelectorAll('[data-buy]').forEach(b=>b.onchange=()=>{
+   const {n}=list[b.dataset.buy];p.stock=p.stock.filter(x=>x!==n);
+   if(b.checked){p.stock.push(n);p.buy=p.buy.filter(x=>x!==n);setNoHome(noHome().filter(x=>x!==n))}
+   else if(!dates.some(d=>S.days[d].menu.meals.some(m=>!m.done&&m.items.some(f=>fkey(f.name)===n))))p.buy.push(n);
+   kitchenSave(p);g.querySelectorAll('[data-buy]').forEach(el=>{if(list[el.dataset.buy].n===n)el.checked=b.checked});render();
+ });
+}
+function recipeBox(){
+ const date=curDay(),g=showDish(dishHead('Собрать блюдо')+`<input id="recipeName" class="fld" maxlength="90" placeholder="Название блюда" aria-label="Название блюда">
+ <div class="row" style="margin:10px 0"><select class="fld" id="recipeMeal" aria-label="Приём пищи">${opt(MEALS,mealNow())}</select><label>Порций <input type="number" min="1" max="100" value="1" id="yieldCount" style="width:62px"></label></div>
+ <input id="recipeQuery" class="fld" placeholder="+ Найти ингредиент" aria-label="Найти ингредиент"><div id="recipeMatches"></div><div id="partsList"></div><div id="recipeSum" class="planstats"></div>
+ <div class="dishfoot"><button class="btn" id="storeRecipe">В избранное</button><button class="btn acc" id="logRecipe">Записать порцию</button></div>`);
+ const items=[],query=$('#recipeQuery');
+ function recalc(){
+   const count=+$('#yieldCount').value,valid=items.length&&count>=1&&count<=100&&Number.isInteger(count)&&items.every(x=>x.qty/count>=.0001&&x.qty<=100000);
+   $('#storeRecipe').disabled=$('#logRecipe').disabled=!valid;
+   if(!valid){$('#recipeSum').textContent=items.length?'Проверьте количество и число порций':'Добавьте продукты из базы';return []}
+   const portion=items.map(x=>resized(x.f,Math.round(x.qty/count*10000)/10000)),q=sum(portion);
+   $('#recipeSum').innerHTML=`<b>На порцию · ${n0(q.kcal)} ккал</b><p>Б ${n1(q.p)} · Ж ${n1(q.f)} · У ${n1(q.c)} · Клетчатка ${n1(q.fiber)} г</p><small>Всё блюдо · ${n0(sum(items.map(x=>resized(x.f,x.qty))).kcal)} ккал</small>`;
+   return portion;
+ }
+ function draw(){
+   $('#partsList').innerHTML=items.map(({f,qty},i)=>`<div class="dishline"><span style="flex:1">${esc(f.name)}</span><input data-part="${i}" aria-label="Количество" style="width:65px" inputmode="decimal" value="${qty}">${esc(f.unit)}<button class="chip" data-drop="${i}" aria-label="Убрать">×</button></div>`).join('');
+   g.querySelectorAll('[data-part]').forEach(b=>b.oninput=()=>{items[b.dataset.part].qty=Number(b.value.replace(',','.'));recalc()});
+   g.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.drop,1);draw()});recalc();
+ }
+ query.oninput=()=>{
+  const list=productMatches(query.value);
+  $('#recipeMatches').innerHTML=list.map((x,i)=>`<button class="mpick" data-ing="${i}">${esc(x.name)} ＋</button>`).join('')||(query.value?'Нет совпадений':'');
+  g.querySelectorAll('[data-ing]').forEach(b=>b.onclick=()=>{const f=productFood(list[b.dataset.ing]);items.push({f,qty:f.qty});query.value='';query.oninput();draw()});
+ };
+ $('#yieldCount').oninput=recalc;
+ $('#logRecipe').onclick=()=>{const rows=recalc();if(rows.length)recordDish(date,$('#recipeMeal').value,rows)};
+ $('#storeRecipe').onclick=()=>{const title=$('#recipeName').value.trim(),meal=$('#recipeMeal').value,rows=recalc();if(!rows.length)return;addFavorite(date,meal,rows);if(title)$('#favTitle').value=title};
+ draw();
+}
+function pinned(){
+ const id=LS0('fast7');return S.favorites.find(x=>x.id===id);
+}
+function pinMeal(d){
+ const g=showDish(dishHead('Быстрая запись')+'<p class="mute">Выберите одно блюдо. На экране дня появится кнопка для записи одной порции.</p>'+S.favorites.map((x,i)=>`<button class="mpick" data-pin="${i}"><span>${esc(x.title)}<small>${esc(x.meal)} · ${macroLine(sum(x.items))}</small></span>${pinned()===x?'✓':'＋'}</button>`).join('')+'<button class="btn" id="editFast">Открыть избранное</button>'+(pinned()?'<button class="btn" id="unPin">Открепить</button>':''));
+ const set=id=>{localStorage.setItem('tren.fast7',JSON.stringify(id));g.close();render()};
+ g.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>set(S.favorites[b.dataset.pin].id));
+ if($('#unPin'))$('#unPin').onclick=()=>set(null);
+ $('#editFast').onclick=()=>favoritesDlg(d);
+}
+function weekReview(end){
+ const days=Array.from({length:7},(_,i)=>shift(end,i-6)),logged=days.filter(d=>S.days[d]?.food?.length),q=sum(logged.flatMap(d=>S.days[d].food));
+ const body=S.body.filter(b=>days.includes(b.date)).sort((a,b)=>a.date.localeCompare(b.date));
+ const work=S.wos.filter(w=>days.includes(w.date)&&w.status==='done');
+ const glucose=d=>sugars(d).filter(s=>s.v!=null&&s.v!=='').map(s=>+s.v).filter(Number.isFinite);
+ const avg=a=>a.length?n1(a.reduce((x,y)=>x+y,0)/a.length):'—';
+ const trend=k=>{const a=body.filter(b=>b[k]!=null);return !a.length?'—':(a.length>1?nf(a[0][k])+' → ':'')+nf(a.at(-1)[k])};
+ const g=showDish(dishHead('Моя неделя')+`<div class="row" style="justify-content:space-between"><button class="chip" id="prior">←</button><b>${dmS(days[0])} – ${dm(end)}</b><button class="chip" id="later" ${end>=today()?'disabled':''}>→</button></div>
+ <div class="planstats"><b>${logged.length?'В среднем '+n0(q.kcal/logged.length)+' ккал в день':'Нет записей еды'}</b>
+ <div class="mute">Дней с едой — ${logged.length} из 7, включая неполные</div>
+ <div class="goalgrid">${['Белки','Жиры','Углеводы','Клетчатка'].map((v,i)=>`<div>${v}<b>${logged.length?n1(q[['p','f','c','fiber'][i]]/logged.length)+' г':'—'}</b></div>`).join('')}</div></div>
+ ${[['Тренировок завершено',work.length],['Вес, кг',trend('weight')],['Талия, см',trend('waist')],['Сахар, среднее',avg(days.flatMap(glucose))+' ммоль/л']].map(([k,v])=>`<div class="dishline">${k}<b>${v}</b></div>`).join('')}
+ <p class="mute">Сахар по дням · Среднее по замерам</p><div class="sugarweek">${days.map(d=>`<div><small>${d.slice(-2)}</small><b>${avg(glucose(d))}</b><small>${glucose(d).length} зам.</small></div>`).join('')}</div>
+ <p class="mute">Белок в цели или выше — ${logged.filter(d=>sum(S.days[d].food).p>=target(d).p).length} из ${logged.length} дней. Клетчатка — ${logged.filter(d=>sum(S.days[d].food).fiber>=target(d).fiber).length} из ${logged.length}.</p><button class="btn" id="kitBack">Моя кухня</button>`);
+ $('#prior').onclick=()=>weekReview(shift(end,-7));$('#later').onclick=()=>weekReview(shift(end,7));$('#kitBack').onclick=kitchenTools;
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-kitchen]');if(!b)return;
+ const x=pinned();
+ if(b.dataset.kitchen==='fast'&&x&&curDay()===today())recordDish(curDay(),x.meal,x.items);
+ else kitchenTools();
+});
+
+function mealActions(d){
+  const x=pinned();
+  return `<div class="quickmeal"><button class="btn acc" data-food="">+ Добавить еду</button><button class="btn ghost" data-suggest="">Что съесть?</button>
+  <button class="btn" data-favs>★ Избранное${S.favorites.length?' · '+S.favorites.length:''}</button><button class="btn" data-dayplan>Меню на день</button></div>
+  <div class="chips" style="margin:8px 0"><button class="chip" data-kitchen="tools">Моя кухня ›</button>
+  ${x&&d===today()?`<button class="chip" style="white-space:normal" data-kitchen="fast">＋ ${esc(x.title)} · ${n0(sum(x.items).kcal)} ккал</button>`:''}</div>`;
+}
+function showDish(html){
+  const g=$('#dlg');g.innerHTML='<div class="dl">'+html+'</div>';
+  if(!g.open)g.showModal();g.scrollTop=0;
+  g.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>g.close());return g;
+}
+const dishHead=t=>`<div class="dishhead"><h3>${esc(t)}</h3><button data-dismiss aria-label="Закрыть">×</button></div>`;
+function recordDish(date,meal,items,menuId){
+  const day=S.days[date],rows=mealRows(date,meal);
+  const entry=menuId&&day?.menu?.meals?.find(x=>x.id===menuId);
+  if(menuId&&(!entry||entry.done))return;
+  if(rows.length&&!confirm('За '+dm(date)+' уже есть '+meal.toLowerCase()+'. Добавить ещё одну порцию к существующим записям?'))return;
+  if($('#dlg').open)$('#dlg').close();
+  S.mealsOpen[date+'|'+meal]=true;
+  mutDay(date,x=>{
+    x.food=x.food||[];x.food.push(...items.map(f=>({...f,meal,id:uid('f-app-'),by:'app'})));
+    if(entry){const row=x.menu.meals.find(y=>y.id===menuId);row.done=true;row.recordedAt=stamp()}
+  });
+  const card=[...document.querySelectorAll('[data-mealcard]')].find(el=>el.dataset.mealcard===meal);
+  card?.scrollIntoView({block:'center'});
+}
+function repeatDish(date,title,items,meal,fromFav=false){
+  const g=showDish(`${dishHead(title)}<p class="mute">Запись на ${dm(date)} · Можно изменить порции</p>${portionFields(items)}
+   <label class="dishfield">Приём пищи<select id="dishMeal" class="fld">${opt(MEALS,meal)}</select></label>
+   <p class="mute" id="repeatNote"></p><div class="dishfoot"><button class="btn" id="repeatBack">${fromFav?'Назад':'Отмена'}</button><button class="btn acc" id="repeatOk">Записать</button></div>`);
+  const sel=$('#dishMeal'),read=bindPortions(g,items,$('#repeatOk'));
+  sel.onchange=()=>{$('#repeatNote').textContent=mealRows(date,sel.value).length?'В этом приёме уже есть записи. Понадобится подтверждение.':''};sel.onchange();
+  $('#repeatBack').onclick=()=>fromFav?favoritesDlg(date):g.close();
+  $('#repeatOk').onclick=()=>{const chosen=read();if(chosen.length)recordDish(date,sel.value,chosen)};
+}
+function setFavorites(dishes){
+  S.favorites=dishes;render();save('settings/favorites',{dishes});
+}
+function addFavorite(date,meal,items,existing=null){
+  if(!items.length)return;
+  const initial=existing?.title||items.slice(0,2).map(f=>f.name).join(' + ').slice(0,70);
+  const g=showDish(`${dishHead(existing?'Изменить избранное':'В избранное')}${inp('favTitle','Название',initial,'maxlength="90"')}
+  <p class="mute">Оставьте один продукт или соберите блюдо. Дневник не изменится.</p>${portionFields(items)}
+  <p class="mute" id="favMsg"></p><div class="dishfoot"><button class="btn" id="favBack">Назад</button><button class="btn acc" id="favSave">Сохранить</button></div>`);
+  const read=bindPortions(g,items,$('#favSave'));
+  $('#favBack').onclick=()=>favoritesDlg(date);
+  $('#favSave').onclick=()=>{
+    const chosen=read();if(!chosen.length)return;
+    const title=(!existing&&$('#favTitle').value===initial&&chosen.length<items.length?chosen.slice(0,2).map(f=>f.name).join(' + ').slice(0,70):$('#favTitle').value).trim();
+    if(!title){$('#favTitle').focus();return}
+    if(existing&&!S.favorites.some(x=>x.id===existing.id&&same(x,existing))){$('#favMsg').textContent='Блюдо изменилось. Откройте его заново.';return}
+    const found=favMatch(chosen);
+    if(found&&found.id!==existing?.id){$('#favMsg').textContent='Уже сохранено как «'+found.title+'»';return}
+    const dish={id:existing?.id||uid('dish'),title,meal,items:chosen.map(f=>({...f,id:uid('i'),meal}))};
+    setFavorites(existing?S.favorites.map(x=>x.id===existing.id?dish:x):[dish,...S.favorites]);
+    favoritesDlg(date);
+  };
+}
+function favoritesDlg(date){
+  const favs=S.favorites;
+  const meals=[...new Set((S.days[date]?.food||[]).map(f=>f.meal))];
+  const g=showDish(`${dishHead('Избранное')}
+    ${favs.map((x,i)=>`<section class="dishbox"><strong>${esc(x.title)}</strong><div class="mute">${esc(x.meal)} · ${n0(sum(x.items).kcal)} ккал</div><div class="dishnames">${mealNames(x.items)}</div><div class="row"><button class="btn acc" data-use="${i}">В дневник</button><button class="chip" data-editdish="${i}">Изменить</button><button class="chip" data-unstar="${i}">Убрать</button></div></section>`).join('')||'<p>Сохраните любимое блюдо вместе с порциями, чтобы не вводить продукты заново.</p>'}
+    <h3>Добавить из дневника</h3><div class="mute">${dm(date)}</div>
+    ${meals.map((m,i)=>`<button class="mpick" data-pickfav="${i}"><span><b>☆ ${esc(m)}</b><small>${mealNames(mealRows(date,m))}</small></span><span>›</span></button>`).join('')||'<p class="mute">Откройте другой день, чтобы выбрать приём пищи.</p>'}`);
+  g.querySelectorAll('[data-pickfav]').forEach(b=>b.onclick=()=>{const m=meals[b.dataset.pickfav];addFavorite(date,m,mealRows(date,m))});
+  g.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const x=favs[b.dataset.use];repeatDish(date,x.title,x.items,x.meal,true)});
+  g.querySelectorAll('[data-editdish]').forEach(b=>b.onclick=()=>{const x=favs[b.dataset.editdish];addFavorite(date,x.meal,x.items,x)});
+  g.querySelectorAll('[data-unstar]').forEach(b=>b.onclick=()=>{const x=favs[b.dataset.unstar];if(confirm('Убрать «'+x.title+'» из избранного? Дневник сохранится.')){setFavorites(S.favorites.filter(y=>y.id!==x.id));favoritesDlg(date)}});
+}
+function dailyPlan(date){
+  const day=S.days[date],food=day?.food||[],base=JSON.stringify([food,day?.menu]),t=target(date),taken=sum(food);
+  const old=day?.menu?.meals||[],missing=Object.keys(MW).filter(m=>!food.some(f=>f.meal===m)&&!old.some(x=>x.meal===m&&x.done));
+  const weights=missing.reduce((a,m)=>a+MW[m],0)||1;
+  const blocked=excluded(date),prefs=pantry(),skipped=new Set(day?.menu?.skipped||[]);
+  const recent=new Set([1,2].flatMap(n=>(S.days[shift(date,-n)]?.food||[]).map(f=>fkey(f.name))));
+  const favoriteNames=new Set(S.favorites.flatMap(x=>x.items.map(f=>fkey(f.name))));
+  const other=old.filter(x=>!x.done&&!MW[x.meal]).flatMap(x=>x.items);
+  const metrics=['kcal','p','f','c','fiber'],coeff=[5,3,2,3,1.5];
+  const score=q=>metrics.reduce((v,k,j)=>v+coeff[j]*Math.pow((k==='fiber'?Math.max(0,t[k]-q[k]):Math.abs(q[k]-t[k]))/Math.max(t[k],1),1.5),0);
+  const baseSlots=missing.map(meal=>{
+    const saved=old.find(x=>x.meal===meal&&!x.done),portion=MW[meal]/weights;
+    const seen=new Set();
+    const choices=[...S.favorites.filter(x=>x.meal===meal).map(x=>x.items),...mealCombos(meal).map(x=>x.items)]
+      .filter(l=>l.length&&l.every(f=>!blocked.has(fkey(f.name))&&!Number(f.alc)))
+      .filter(l=>{const k=l.map(f=>fkey(f.name)).sort().join('|');if(seen.has(k))return false;seen.add(k);return true})
+      .map(items=>{
+        const q=sum(items);
+        const pref=items.reduce((a,f)=>a-foodBias(prefs,f)+(recent.has(fkey(f.name))?.08:0)-(favoriteNames.has(fkey(f.name))?.1:0),0)/items.length;
+        const rank=metrics.reduce((v,k,j)=>v+coeff[j]*Math.abs(q[k]-Math.max(0,t[k]-taken[k])*portion)/Math.max(t[k],1),pref);
+        return {items,rank,pref,q};
+      }).sort((a,b)=>a.rank-b.rank);
+    return {meal,saved,choices,items:saved?.items||[],at:-1,skipped:skipped.has(meal)};
+  });
+  const fixed=sum([...food,...other]),candidates=[];
+  function build(i,q,ids,penalty){
+    if(i===baseSlots.length){candidates.push({ids,loss:score(q)+penalty});return}
+    const slot=baseSlots[i];
+    if(slot.skipped||!slot.choices.length){build(i+1,q,[...ids,-1],penalty);return}
+    slot.choices.slice(0,10).forEach((c,j)=>{
+      const next={};for(const k of metrics)next[k]=q[k]+c.q[k];
+      build(i+1,next,[...ids,j],penalty+c.pref);
+    });
+  }
+  build(0,fixed,[],0);candidates.sort((a,b)=>a.loss-b.loss);
+  // Корректируем только весовые порции. Штучные продукты и записанное не меняются.
+  function tune(ids){
+    const slots=baseSlots.map((s,i)=>({...s,at:ids[i],items:[...(s.choices[ids[i]]?.items||[])]}));
+    const q=sum([...food,...other,...slots.flatMap(s=>s.items)]);
+    for(let pass=0;pass<5;pass++)for(const s of slots)s.items.forEach((f,j)=>{
+      if(!gramUnit(f)||!(f.qty>=5))return;
+      const orig=s.choices[s.at].items[j],step=orig.qty<50?1:5;
+      let best=f,cost=score(q);
+      for(const ratio of [.65,.75,.85,.95,1,1.05,1.15,1.25,1.35]){
+        const x=resized(orig,Math.max(step,Math.round(orig.qty*ratio/step)*step)),next={};
+        for(const k of metrics)next[k]=q[k]+(+x[k]||0)-(+f[k]||0);
+        const v=score(next);
+        if(v<cost){cost=v;best=x}
+      }
+      for(const k of metrics)q[k]+=(+best[k]||0)-(+f[k]||0);
+      s.items[j]=best;
+    });
+    return {slots,loss:score(q),ids};
+  }
+  const ranked=candidates.slice(0,110).map(c=>{
+    const res=tune(c.ids);
+    res.loss+=res.slots.reduce((v,s)=>v+(s.choices[s.at]?.pref||0),0);return res;
+  }).sort((a,b)=>a.loss-b.loss);
+  const variants=[];
+  if(day?.menu&&baseSlots.some(s=>s.saved||s.skipped))variants.push(baseSlots.map(s=>({...s,items:s.saved?.items||(s.skipped?[]:s.choices[0]?.items||[])})));
+  while(ranked.length&&variants.length<3){
+    const distance=c=>variants.reduce((loss,v)=>loss+v.reduce((n,s,i)=>{
+      const main=l=>l.reduce((best,f)=>!best||f.p>best.p?f:best,null);
+      const a=main(s.items),b=main(c.slots[i].items);
+      if(!a||!b)return n;
+      const category=foodGroup(a.name);
+      return n+(fkey(a.name)===fkey(b.name)?.62:category&&category===foodGroup(b.name)?.55:0);
+    },0),0);
+    ranked.sort((a,b)=>a.loss+distance(a)-b.loss-distance(b));
+    const c=ranked.shift();
+    if(!variants.some(v=>v.every((s,i)=>dishKey(s.items)===dishKey(c.slots[i].items))))variants.push(c.slots);
+  }
+  let active=0,slots=variants[0]||baseSlots;
+  const draw=(focus=-1)=>{
+    const q=sum([...food,...slots.flatMap(x=>x.items),...old.filter(x=>!x.done&&!MW[x.meal]).flatMap(x=>x.items)]),diff=Math.round(t.kcal-q.kcal);
+    const g=showDish(`${dishHead('Меню на день')}
+      <div class="mute">${dm(date)} · ${esc(dayType(date))}${datedPlans(date).length?' · По плану тренировки':''}</div>
+      ${variants.length>1?`<div class="seg planChoice" style="margin:10px 0">${variants.map((_,i)=>`<button data-variant="${i}" aria-pressed="${active===i}">${!i&&baseSlots.some(s=>s.saved)?'Сохранено':'Вариант '+(i+1)}</button>`).join('')}</div>`:''}
+      <div class="planstats"><b>${n0(q.kcal)} из ${n0(t.kcal)} ккал</b> <span class="${diff<0?'overage':'onpoint'}">${diff===0?'В цель':(diff<0?'+' : '−')+n0(Math.abs(diff))+' ккал'}</span>
+      ${bar1(q.kcal,t.kcal)}<div class="goalgrid">${[['Белки','p'],['Жиры','f'],['Углеводы','c'],['Клетчатка','fiber']].map(([label,k])=>{
+        const delta=Number((q[k]-t[k]).toFixed(1));
+        return `<div>${label}<b>${n1(q[k])} / ${n1(t[k])} г</b><small class="${Math.abs(delta)<1||k==='fiber'&&delta>=0?'onpoint':delta>0?'overage':delta<0?'shortage':'onpoint'}">${delta>0?'Выше на '+n1(delta)+' г':delta<0?'Ниже на '+n1(-delta)+' г':'В цель'}</small></div>`
+      }).join('')}</div></div>
+      <p class="mute">Прогноз с учётом съеденного. В дневник попадут только подтверждённые блюда.</p>
+      ${[...new Set(food.map(f=>f.meal))].map(m=>`<div class="dishline"><span>✓ ${esc(m)}</span><span class="mute">${n0(sum(mealRows(date,m)).kcal)} ккал</span></div>`).join('')}
+      ${slots.map(({meal,items,choices},i)=>`<section class="dishbox" id="slot${i}"><div class="row" style="justify-content:space-between"><strong>${meal}</strong><span class="tag">${n0(sum(items).kcal)} ккал</span></div>
+      ${items.map((f,j)=>`<button class="dishline" data-replace="${i},${j}"><span>${esc(f.name)} <small>${esc(qtyTxt(f))}</small></span><b>Заменить</b></button>`).join('')||(choices.length?'<p class="mute">Пропущено</p>':'<p class="mute">Нет подходящих записей.</p>')}
+      <div class="chips">${choices.length? `<button class="chip" data-alternate="${i}">Другой вариант</button>`:''}
+      ${S.favorites.length?`<button class="chip" data-favslot="${i}">★ Из избранного</button>`:''}
+      ${items.length?`<button class="chip" data-skip="${i}">Пропустить</button>`:''}</div></section>`).join('')}
+      ${slots.length?'':'<p>Все приёмы пищи уже записаны.</p>'}
+      <div class="dishfoot"><button class="btn" data-dismiss>Закрыть</button>${slots.length?'<button class="btn acc" id="saveMenu">Сохранить меню</button>':''}</div>`);
+    g.querySelectorAll('[data-variant]').forEach(b=>b.onclick=()=>{active=+b.dataset.variant;slots=variants[active];draw()});
+    const bind=(name,fn)=>g.querySelectorAll('[data-'+name+']').forEach(b=>b.onclick=()=>{const i=+b.dataset[name];fn(slots[i],i)});
+    bind('alternate',(s,i)=>{s.at=(s.at+1)%s.choices.length;s.items=s.choices[s.at].items;draw(i)});
+    bind('skip',(s,i)=>{s.items=[];s.at=-1;draw(i)});
+    bind('favslot',(s,i)=>{
+      const list=S.favorites,dlg=showDish(dishHead('Выберите блюдо')+list.map((x,k)=>`<button class="mpick" data-choice="${k}"><span>${esc(x.title)}<small>${macroLine(sum(x.items))}</small></span>›</button>`).join('')+'<button class="btn" id="backPlan">К меню</button>');
+      $('#backPlan').onclick=()=>draw(i);dlg.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{s.items=list[b.dataset.choice].items;s.at=-1;draw(i)});
+    });
+    g.querySelectorAll('[data-replace]').forEach(b=>b.onclick=()=>{
+      const [i,j]=b.dataset.replace.split(',').map(Number),slot=slots[i],f=slot.items[j];
+      const options=replacements(f,new Set(slot.items.map(x=>fkey(x.name))),true,date);
+      const group=foodGroup(f.name);
+      showDish(dishHead('Заменить продукт')+`<div class="planstats"><b>${esc(f.name)}</b><div class="mute">${esc(qtyTxt(f))} · ${macroLine(sum([f]))}</div></div><input class="fld" id="swapQ" placeholder="Поиск в базе продуктов" aria-label="Поиск в базе продуктов"><p class="mute">${group?esc(group)+' · Порции пересчитаны':'Введите название для замены'}</p><div id="swapList"></div><button class="btn" id="backPlan">К меню</button>`);
+      const search=()=>{
+        const query=fkey($('#swapQ').value),list=options.filter(x=>query?fkey(x.row.name).includes(query):x.sameGroup).slice(0,8).map(x=>x.row);
+        $('#swapList').innerHTML=list.map((x,k)=>`<button class="mpick" data-swap="${k}"><span>${esc(x.name)}<small>${esc(qtyTxt(x))} · ${macroLine(sum([x]))}</small></span>›</button>`).join('')||'<p>Нет подходящей замены. Попробуйте поиск по названию.</p>';
+        g.querySelectorAll('[data-swap]').forEach(btn=>btn.onclick=()=>{slot.items=slot.items.map((x,k)=>k===j?list[btn.dataset.swap]:x);draw(i)});
+      };$('#swapQ').oninput=search;search();$('#backPlan').onclick=()=>draw(i);
+    });
+    if(focus>=0)g.querySelector('#slot'+focus).scrollIntoView({block:'nearest'});
+    if($('#saveMenu'))$('#saveMenu').onclick=()=>{
+      const now=S.days[date];if(JSON.stringify([now?.food||[],now?.menu])!==base){g.close();alertBox('Дневник изменился. Откройте меню заново.');return}
+      const meals=old.filter(x=>x.done||!slots.some(s=>s.meal===x.meal));
+      for(const s of slots)if(s.items.length)meals.push({...s.saved,meal:s.meal,id:s.saved?.id||uid('menu'),items:s.items.map(f=>({...f,meal:s.meal}))});
+      g.close();mutDay(date,x=>{x.menu={title:'Меню на день',...x.menu,meals,skipped:slots.filter(s=>!s.items.length).map(s=>s.meal)}});
+      $('#todaymenu')?.scrollIntoView({block:'start'});
+    };
+  };draw();
+}
+function suggestDlg(meal0,extra=false){
   const d=curDay(),t=target(d),s=sum(S.days[d]?.food),eaten=new Set((S.days[d]?.food||[]).map(f=>f.meal)),g=$('#dlg');
+  if(!extra&&t.kcal>0&&s.kcal>=t.kcal){
+    showDish(dishHead('Что съесть сейчас?')+'<div class="planstats"><b>'+n0(s.kcal)+' из '+n0(t.kcal)+' ккал</b><p>Дневная цель достигнута.'+(s.kcal>t.kcal?' Сверх цели '+n0(s.kcal-t.kcal)+' ккал.':'')+'</p></div><button class="btn acc" id="moreIdeas">Показать варианты</button>');
+    $('#moreIdeas').onclick=()=>{g.close();suggestDlg(meal0,true)};return
+  }
   let meal=meal0||mealNow();if(!MW[meal])meal='Перекус';let at=0,keep=null;
   const draw=()=>{
     const balance=Math.round(t.kcal-s.kcal),left=Math.max(0,balance),leftP=Math.max(0,t.p-s.p),ks=Object.keys(MW),open=ks.filter((m,i)=>m===meal||(!eaten.has(m)&&i>ks.indexOf(meal))),wsum=open.reduce((a,m)=>a+MW[m],0)||1;
-    const tk=left>150?left*MW[meal]/wsum:250,tp=Math.max(15,leftP*MW[meal]/wsum),nh=noHome(),train=trainDay(d)&&meal==='Ужин';
-    const opts=mealCombos(meal).map(c=>{const skip=new Set(c.items.map(f=>fkey(f.name)));const items=[];for(const f of c.items){if(nh.includes(fkey(f.name))){const r=swapFor(f,skip);if(!r)return null;skip.add(fkey(r.name));items.push(r)}else items.push(f)}
-      const q=sum(items);const sc=Math.abs(q.kcal-tk)/Math.max(tk,200)+.7*Math.abs(q.p-tp)/Math.max(tp,20)+(train&&q.c<20?1:0)+items.filter(x=>x.swapFor).length*.15;return {items,q,sc,d:c.d}}).filter(Boolean).sort((a,b)=>a.sc-b.sc);
+    const tk=left*MW[meal]/wsum,tp=leftP*MW[meal]/wsum,nh=d===today()?noHome():[],banned=excluded(d),prefs=pantry(),train=(trainDay(d)||datedPlans(d).length)&&meal==='Ужин';
+    const opts=mealCombos(meal).map(c=>{const skip=new Set(c.items.map(f=>fkey(f.name)));const items=[];for(const f of c.items){if(banned.has(fkey(f.name))){const r=swapFor(f,skip);if(!r)return null;skip.add(fkey(r.name));items.push(r)}else items.push(f)}
+      const q=sum(items);const sc=['kcal','p','f','c','fiber'].reduce((a,k,i)=>{
+        const goal=Math.max(0,t[k]-s[k])*MW[meal]/wsum;
+        return a+[3,2,1,1.5,1][i]*(k==='fiber'?Math.max(0,goal-q[k]):Math.abs(q[k]-goal))/Math.max([200,20,10,20,6][i],goal);
+      },0)-items.reduce((a,f)=>a+foodBias(prefs,f),0)/items.length+(train&&q.c<20?1:0)+items.filter(x=>x.swapFor).length*.15;return {items,q,sc,d:c.d}}).filter(Boolean).sort((a,b)=>a.sc-b.sc);
     if(keep){const i=opts.findIndex(x=>x.d===keep);if(i>=0)at=i;keep=null}if(at>=opts.length)at=0;const o=opts[at];
-    g.innerHTML=`<div class="dl"><h3>Что съесть?</h3><div class="seg" role="group" style="margin:10px 0">${Object.keys(MW).map(m=>`<button data-sm="${m}" aria-pressed="${m===meal}">${m}</button>`).join('')}</div>
+    g.innerHTML=`<div class="dl"><h3>Что съесть сейчас?</h3><div class="seg" role="group" style="margin:10px 0">${Object.keys(MW).map(m=>`<button data-sm="${m}" aria-pressed="${m===meal}">${m}</button>`).join('')}</div>
      <p class="mute" style="margin:0 0 8px">${left>150?`Осталось на день ${n0(left)} ккал, белка ${n0(leftP)} г. На ${meal.toLowerCase()} — около ${n0(tk)} ккал и ${n0(tp)} г белка.`:balance>0?'До цели осталось '+n0(balance)+' ккал.':balance<0?'Сверх цели уже '+n0(-balance)+' ккал.':'Цель по калориям достигнута.'}${train?' После тренировки на ужин нужны углеводы: с Диабетоном ночью сахар может упасть.':''}</p>
      ${o?`<div class="card" style="margin:0"><div class="row" style="justify-content:space-between;align-items:center;gap:8px">${opts.length>1?'<button class="btn ghost" id="sgp" aria-label="Предыдущий вариант" style="padding:6px 18px;font-size:20px">‹</button>':''}<span style="text-align:center;flex:1"><b>Вариант ${at+1} из ${opts.length}</b><br><span class="mute">как ${esc(dmS(o.d))}</span></span>${opts.length>1?'<button class="btn ghost" id="sgn" aria-label="Следующий вариант" style="padding:6px 18px;font-size:20px">›</button>':''}</div>
-       ${o.items.map((f,i)=>`<div class="sgi"><span>${esc(f.name)} <span class="mute">${esc(nf(f.qty))} ${esc(f.unit||'')} · ${n0(f.kcal)} ккал</span>${f.swapFor?`<br><span class="mute" style="font-size:13px">вместо «${esc(f.swapFor)}»</span>`:''}</span><button class="nh" data-nh="${i}">нет дома</button></div>`).join('')}
+       ${o.items.map((f,i)=>`<div class="sgi"><span>${esc(f.name)} <span class="mute">${esc(nf(f.qty))} ${esc(f.unit||'')} · ${n0(f.kcal)} ккал</span>${f.swapFor?`<br><span class="mute" style="font-size:13px">вместо «${esc(f.swapFor)}»</span>`:''}</span>${d===today()?`<button class="nh" data-nh="${i}">нет дома</button>`:''}</div>`).join('')}
        <div class="mute" style="margin-top:6px"><b style="color:var(--ink)">${n0(o.q.kcal)} ккал</b> · Б ${n0(o.q.p)} · Ж ${n0(o.q.f)} · У ${n0(o.q.c)}</div>
        <div style="margin-top:10px;padding:10px;background:var(--bg);border-radius:10px">
-         <b>Если записать</b>
+         <b>Почему этот вариант</b><p style="margin:5px 0 9px">Даёт ${n1(o.q.p)} г белка и ${n1(o.q.fiber)} г клетчатки.${o.items.some(f=>prefs.stock.includes(fkey(f.name)))?' Часть продуктов есть дома.':''}</p><b>Если записать</b>
          <div>${n0(s.kcal+o.q.kcal)} из ${n0(t.kcal)} ккал</div>
          <div class="mute">${[['ккал','kcal'],['г белка','p'],['г клетчатки','fiber']].map(([unit,k])=>{
            const diff=Math.round(t[k]-s[k]-o.q[k]);
@@ -1125,15 +1582,16 @@ function suggestDlg(meal0){
          }).join('<br>')}</div>
        </div></div>`:`<p>${mealCombos(meal).length?'Без продуктов из списка «нет дома» подходящих вариантов нет.':'Пока нет записанных приёмов «'+esc(meal)+'».'}</p>`}
      ${nh.length?`<div class="chips"><span class="mute" style="align-self:center">Сегодня нет дома (завтра список очистится):</span>${nh.map(n=>`<button class="chip" data-unh="${esc(n)}">${esc(n)} ×</button>`).join('')}</div>`:''}
-     <div class="row" style="margin-top:12px"><button class="btn" id="sgx">Закрыть</button>${o?`<button class="btn acc" id="sgo" style="flex:1">Записать</button>`:''}</div></div>`;
+     <div class="row" style="margin-top:12px"><button class="btn" id="sgx">Закрыть</button>${o?'<button class="btn" id="sgEdit">Порция</button>':''}${o?`<button class="btn acc" id="sgo" style="flex:1">Записать</button>`:''}</div></div>`;
     g.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{meal=b.dataset.sm;at=0;draw()});
-    g.querySelectorAll('[data-nh]').forEach(b=>b.onclick=()=>{const f=o.items[+b.dataset.nh];keep=o.d;const a=noHome();a.push(fkey(f.name));setNoHome([...new Set(a)]);draw()});
+    g.querySelectorAll('[data-nh]').forEach(b=>b.onclick=()=>{const f=o.items[+b.dataset.nh];prefs.stock=prefs.stock.filter(n=>n!==fkey(f.name));kitchenSave(prefs);keep=o.d;const a=noHome();a.push(fkey(f.name));setNoHome([...new Set(a)]);draw()});
     g.querySelectorAll('[data-unh]').forEach(b=>b.onclick=()=>{setNoHome(noHome().filter(x=>x!==b.dataset.unh));draw()});
     $('#sgx').onclick=()=>g.close();if($('#sgn'))$('#sgn').onclick=()=>{at=(at+1)%opts.length;draw()};if($('#sgp'))$('#sgp').onclick=()=>{at=(at-1+opts.length)%opts.length;draw()};
     const cd=g.querySelector('.card');if(cd&&opts.length>1){let x0=null;cd.ontouchstart=e=>{x0=e.touches[0].clientX};cd.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60){at=(at+(dx<0?1:opts.length-1))%opts.length;draw()}}}
-    if($('#sgo'))$('#sgo').onclick=()=>{const stamp0=Date.now().toString(36);g.close();S.lastMeal={m:meal,t:Date.now()};
-      S.mealsOpen=S.mealsOpen||{};S.mealsOpen[d+'|'+meal]=true;
-      mutDay(d,x=>{x.food=[...(x.food||[]),...o.items.map((f,i)=>{const r={...f,id:'f-app-'+stamp0+'-'+i,meal};delete r.swapFor;if(f.swapFor)r.note='Вместо «'+f.swapFor+'», пересчитано по весу';return r})]})};
+    if(o){
+      $('#sgEdit').onclick=()=>repeatDish(d,meal,o.items,meal);
+      $('#sgo').onclick=()=>recordDish(d,meal,o.items);
+    }
   };
   draw();g.showModal();
 }
@@ -1270,7 +1728,11 @@ function inbodyDlg(date,photo){
 }
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||!S.db)return;const d=b.dataset;
-  if(d.menuwrite){const dd=curDay(),mid=d.menuwrite;mutDay(dd,x=>{const mm=(x.menu?.meals||[]).find(y=>y.id===mid);if(!mm||mm.done)return;const st=Date.now().toString(36);const items=(mm.items||[]).map((it,i)=>({...it,id:'f-app-'+st+'-'+i,meal:mm.meal}));x.food=[...(x.food||[]),...items];mm.done=true;mm.recordedAt=stamp();S.mealsOpen=S.mealsOpen||{};S.mealsOpen[dd+'|'+mm.meal]=true});return}
+  if('dayplan' in d){dailyPlan(curDay());return}
+  if('favs' in d){favoritesDlg(curDay());return}
+  if(d.favmeal){addFavorite(curDay(),d.favmeal,mealRows(curDay(),d.favmeal));return}
+  if('yesterday' in d){const dd=curDay(),prev=shift(dd,-1);repeatDish(dd,d.yesterday+' за '+dmS(prev),mealRows(prev,d.yesterday),d.yesterday);return}
+  if(d.menuwrite){const dd=curDay(),entry=S.days[dd]?.menu?.meals?.find(x=>x.id===d.menuwrite);if(entry&&!entry.done)recordDish(dd,entry.meal,entry.items,entry.id);return}
   if(d.ibphoto){photoInBody();return}
   if(d.inbodyadd){inbodyDlg();return}
   if(d.goaledit){goalDlg();return}
@@ -1460,13 +1922,13 @@ const put=async(path,data,again)=>{
       const f=(await (await fetch('/api/all')).json()).days.find(d=>'days/'+d.id===path);
       if(f){const m=mergeDay(snap[path],data,f.data).day;revs[path]=f.rev;await put(path,m,true);last='';return}
     }
-    if(!r.ok)throw {code:j.code};revs[path]=j.rev;snap[path]=data;
+    if(!r.ok)throw {code:j.code};macState='waiting';paintSync();revs[path]=j.rev;snap[path]=data;
   }catch(e){last='';throw e&&e.code&&typeof e.code==='string'?e:{}}
   finally{pending--;epoch++}
 };
 const delLocal=async path=>{
   pending++;
-  try{const r=await fetch('/api/'+path,{method:'DELETE',headers:{'Content-Type':'application/json','X-Tren':'1'},body:JSON.stringify({rev:revs[path]??null})});const j=await r.json();if(!r.ok)throw {code:j.code};delete revs[path];delete snap[path]}
+  try{const r=await fetch('/api/'+path,{method:'DELETE',headers:{'Content-Type':'application/json','X-Tren':'1'},body:JSON.stringify({rev:revs[path]??null})});const j=await r.json();if(!r.ok)throw {code:j.code};delete revs[path];delete snap[path];macState='waiting';paintSync()}
   catch(e){last='';throw e&&e.code&&typeof e.code==='string'?e:{}}
   finally{pending--;epoch++}
 };
@@ -1477,17 +1939,19 @@ async function pull(){
     const r=await fetch('/api/all');if(!r.ok)throw 0;const t=await r.text();
     /* Пока шёл ответ, что-то сохранили: он уже устарел, возьмём следующий. */
     if(pending||ep!==epoch)return;
-    if(t===last)return;last=t;const j=JSON.parse(t);
+    macState=r.headers.get('X-Sync-State')||'unknown';syncAt=Number(r.headers.get('X-Sync-At'))||0;
+    if(t===last){paintSync();return}last=t;const j=JSON.parse(t);
+    localVersion=j.version||'';peerAck=j.peer||null;localBad=!!j.errors.length;paintSync();
     for(const k of Object.keys(revs))delete revs[k];
     for(const c of ['exercises','workouts','plans','days','body','settings','products'])for(const d of j[c]){revs[c+'/'+d.id]=d.rev;snap[c+'/'+d.id]=d.data}
     const un=d=>({...d.data,id:d.id});
     S.ex=Object.fromEntries(j.exercises.map(d=>[d.id,un(d)]));
     S.wos=j.workouts.map(un).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.startedAt||0)-(a.startedAt||0));
-    S.plans=j.plans.map(un);S.products=(j.products||[]).map(un);S.days=Object.fromEntries(j.days.map(d=>[d.id,un(d)]));S.body=j.body.map(un);S.cfg=j.settings.find(d=>d.id==='nutrition')?.data||null;S.goal=j.settings.find(d=>d.id==='body')?.data||null;S.profile=j.settings.find(d=>d.id==='profile')?.data||null;
+    S.favorites=j.settings.find(d=>d.id==='favorites')?.data.dishes||[];S.plans=j.plans.map(un);S.products=(j.products||[]).map(un);S.days=Object.fromEntries(j.days.map(d=>[d.id,un(d)]));S.body=j.body.map(un);S.cfg=j.settings.find(d=>d.id==='nutrition')?.data||null;S.goal=j.settings.find(d=>d.id==='body')?.data||null;S.profile=j.settings.find(d=>d.id==='profile')?.data||null;
     $('#errs').innerHTML=j.errors.map(e=>`<div class="warn"><b>Запись не показана:</b> ${esc(e.file)}. ${esc(e.why)}</div>`).join('');
     if(j.sync)$('#errs').innerHTML+=`<div class="warn">${esc(j.sync)}</div>`;
     if(!S.db){S.db=localDb;route()}else render();
-  }catch(e){last='';$('#errs').innerHTML='<div class="warn">Нет связи с приложением на Маке. Откройте файл «Открыть Тренировки».</div>'}
+  }catch(e){last='';macState='lost';paintSync();$('#errs').innerHTML='<div class="warn">Нет связи с приложением на Маке. Откройте файл «Открыть Тренировки».</div>'}
 }
 
 /* ---------- телефон: данные в закрытом хранилище GitHub ---------- */
@@ -1509,7 +1973,77 @@ const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromE
 const same=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return today()+'T'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())};
 const why=e=>e?.status===401?'Ключ не подходит или истёк. Создайте новый и введите его внизу вкладки «План».':e?.status===403?'GitHub не пускает: проверьте, что у ключа есть право Contents: Read and write.':e?.status===404?'У ключа нет доступа к хранилищу trenirovki-data.':e?.status?'GitHub ответил ошибкой '+e.status+'. Повторю сам.':'Нет связи.';
+/* Статус относится к обмену этого устройства с хранилищем. */
+let syncAt=LOCAL?0:LS.get('syncAt')||0,macState='start',localBad=false;
+let localVersion='',peerAck=null,receiptError=false;
+const receiptCache={};
+async function readReceipt(tree,name){
+  const f=tree.find(x=>x.path==='device-status/'+name+'.json');
+  if(!f)return null;
+  if(receiptCache[name]?.sha===f.sha)return receiptCache[name];
+  const data=JSON.parse(unb64((await api('git/blobs/'+f.sha)).content));
+  return receiptCache[name]={version:data.version,at:data.at,sha:f.sha};
+}
+async function confirmPhone(tree){
+  // Один отпечаток всех записей, без фотографий, кода и самих подтверждений.
+  const manifest=Object.keys(files).map(k=>k+':'+files[k].sha).sort().join('\n');
+  const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(manifest));
+  const version=Array.from(new Uint8Array(raw),v=>v.toString(16).padStart(2,'0')).join('');
+  const [mac,phone]=await Promise.all([readReceipt(tree,'mac'),readReceipt(tree,'phone')]);
+  if(!key||Object.keys(queue).length)return;
+  if(phone?.version!==version){
+    const data={version,at:Date.now()};
+    const result=await ghPut('device-status/phone.json',data,phone?.sha,'Телефон получил версию записей');
+    receiptCache.phone={...data,sha:result.content.sha};
+  }
+  localVersion=version;peerAck=mac;receiptError=false;
+}
+function paintSync(){
+  const n=LOCAL?0:Object.keys(queue).length;
+  const date=new Date(syncAt),tm=syncAt?date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
+  const last=tm&&(date.toDateString()===new Date().toDateString()?'':date.toLocaleDateString('ru-RU')+' ')+tm;
+  const state=LOCAL?(localBad?'bad':pending?'waiting':macState):!key?'off':!navigator.onLine?'offline':badFiles.length?'bad':netErr?'retry':n?'waiting':syncAt?'ok':'start';
+  const captions={ok:'Обмен',waiting:'В очереди',retry:'Повторяем',bad:'Ошибка',start:'Проверка',off:'Отключено',offline:'Нет сети',lost:'Нет связи',unknown:'Нет данных'};
+  const info={ok:'Обмен с хранилищем работает',waiting:LOCAL?'Изменения ожидают отправки':'Ожидают отправки: '+n,retry:'Не удалось завершить обмен. Повторим автоматически.',bad:'Есть ошибки в записях',start:'Ждём первого обмена',off:'Обмен отключён',offline:'Устройство без сети',lost:'Нет связи с приложением на Маке',unknown:'Сервер не сообщил статус'};
+  const current=state==='ok'&&Date.now()-syncAt>120000?'unknown':state;
+  const b=$('#syncState');b.dataset.state=current;b.textContent=current==='ok'?tm:captions[current];
+  b.setAttribute('aria-label','Синхронизация. '+info[current]+(last?'. Последний обмен '+last:''));
+  if(!$('#syncInfo'))return;
+  const hasPeer=!!peerAck?.at&&Number.isFinite(peerAck.at),ok=current==='ok'&&!receiptError;
+  const match=hasPeer&&ok&&localVersion&&localVersion===peerAck.version;
+  const when=hasPeer?new Date(peerAck.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Нет подтверждения';
+  const row=(device,local)=>`<div class="syncDevice"><b>${device}</b><span class="${(local?ok:match)?'onpoint':'mute'}">${local?(last||'Нет данных'):when}</span></div>`;
+  $('#syncInfo').innerHTML=`<strong>${info[current]}</strong>${row('Мак',LOCAL)}${row('Телефон',!LOCAL)}
+  <p class="${match?'onpoint':'mute'}">${receiptError?'Не удалось сверить версии записей.':!ok?'Совпадение пока не проверено.':match?'Оба устройства подтвердили одну версию записей.':hasPeer?'Версии записей различаются. Ожидаем обмена.':'Второе устройство ещё не подтвердило получение записей.'}</p>
+  ${n&&current!=='waiting'?'<p>Не отправлено: '+n+'</p>':''}`;
+}
+$('#syncState').onclick=()=>{
+  showDish(dishHead('Синхронизация')+`<div id="syncInfo" class="planstats"></div>
+    <p class="mute">Для этого устройства показан последний обмен, для второго — получение версии дневника. Фотографии не сверяются.</p>
+    <p id="refreshMsg" role="status" class="mute"></p>
+    <button class="btn acc wide" id="refreshNow">Обновить сейчас</button>`);
+  paintSync();
+  const btn=$('#refreshNow'),msg=$('#refreshMsg');
+  btn.onclick=async()=>{
+    btn.disabled=true;btn.textContent='Обновляем…';msg.textContent='';
+    try{
+      if(LOCAL){
+        const res=await fetch('/api/refresh',{method:'POST',headers:{'X-Tren':'1'}});
+        if(!res.ok)throw Error();
+        const result=await res.json();await pull();
+        msg.textContent=!result.complete?'Обмен ещё идёт':result.ok?'Проверка завершена':'Повторим обмен автоматически';
+      }else{
+        if(pulling||flushing){msg.textContent='Обмен уже идёт';return}
+        await flush();await ghPull();
+        msg.textContent=Object.keys(queue).length||netErr?'Остались неотправленные записи':'Проверка завершена';
+      }
+    }catch(e){msg.textContent='Не удалось обновить. Проверьте связь.'}
+    finally{btn.disabled=false;btn.textContent='Обновить сейчас';paintSync()}
+  };
+};
+setInterval(paintSync,15000);addEventListener('offline',paintSync);addEventListener('online',paintSync);
 function bar(){
+  paintSync();
   const n=Object.keys(queue).length,m=[];
   if(netErr)m.push(esc(netErr)+(n?' Записи сохранены в телефоне и отправятся позже.':''));
   if(notice)m.push(esc(notice));
@@ -1522,7 +2056,7 @@ function apply(){
   const col=c=>Object.keys(all).filter(p=>p.startsWith(c+'/')).map(p=>({...all[p],id:p.slice(c.length+1)}));
   S.ex=Object.fromEntries(col('exercises').map(e=>[e.id,{...e,photo:pics[String(e.photo||'').split('/').pop()]}]));
   S.wos=col('workouts').sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.startedAt||0)-(a.startedAt||0));
-  S.plans=col('plans');S.products=col('products');S.days=Object.fromEntries(col('days').map(d=>[d.id,d]));S.body=col('body');S.cfg=all['settings/nutrition']||null;S.goal=all['settings/body']||null;S.profile=all['settings/profile']||null;bar();render();
+  S.favorites=all['settings/favorites']?.dishes||[];S.plans=col('plans');S.products=col('products');S.days=Object.fromEntries(col('days').map(d=>[d.id,d]));S.body=col('body');S.cfg=all['settings/nutrition']||null;S.goal=all['settings/body']||null;S.profile=all['settings/profile']||null;bar();render();
 }
 const ghPut=(path,data,sha,msg)=>api('contents/'+path,{method:'PUT',body:JSON.stringify({message:msg,content:b64(JSON.stringify(data,null,1)+'\n'),branch:'main',...(sha?{sha}:{})})});
 async function send(path){
@@ -1586,20 +2120,25 @@ const ghDb={doc:path=>({delete:()=>ghDel(path),set:d=>ghSave(path,d),update:d=>g
 async function ghPull(){
   if(pulling||!key)return;pulling=true;
   try{
-    const t=await api('git/trees/main?recursive=1');const next={},bad=[],ph={};
+    const t=await api('git/trees/main?recursive=1');if(t.truncated)throw Error("Неполный список");const next={},bad=[],ph={};
     await Promise.all(t.tree.map(async f=>{
       let m=f.path.match(/^photos\/([\w-]+\.jpg)$/);if(m){ph[m[1]]=f.sha;return}
       m=f.path.match(/^data\/((exercises|workouts|plans|days|body|settings|products)\/[\w-]+)\.json$/);if(!m)return;
       const p=m[1],old=files[p];
       if(old&&(old.sha===f.sha)){next[p]=old;return}
       const b=await api('git/blobs/'+f.sha);
-      try{const d=JSON.parse(unb64(b.content));if(!{exercises:()=>d.name,workouts:()=>Array.isArray(d.items),plans:()=>Array.isArray(d.items),days:()=>Array.isArray(d.food)&&Array.isArray(d.sugar),body:()=>d.date,settings:()=>d.targets||d.goal,products:()=>typeof d.name==='string'&&typeof d.kcal==='number'&&typeof d.p==='number'&&typeof d.f==='number'&&typeof d.c==='number'}[m[2]]())throw 0;next[p]={sha:f.sha,data:d}}catch(e){bad.push(f.path)}
+      try{const d=JSON.parse(unb64(b.content));if(!{exercises:()=>d.name,workouts:()=>Array.isArray(d.items),plans:()=>Array.isArray(d.items),days:()=>Array.isArray(d.food)&&Array.isArray(d.sugar),body:()=>d.date,settings:()=>d.targets||d.goal||(p==='settings/profile'&&d.heightCm)||(p==='settings/favorites'&&Array.isArray(d.dishes)),products:()=>typeof d.name==='string'&&typeof d.kcal==='number'&&typeof d.p==='number'&&typeof d.f==='number'&&typeof d.c==='number'}[m[2]]())throw 0;next[p]={sha:f.sha,data:d}}catch(e){bad.push(f.path)}
     }));
     /* GitHub иногда секунду отдаёт прежний список: только что отправленное не откатываем. */
     for(const p in gone){if(next[p]&&next[p].sha===gone[p])delete next[p];else delete gone[p]}
     for(const p in own){if(next[p]?.sha===own[p]||(!next[p]&&!own[p]))next[p]=files[p];else delete own[p]}
-    files=next;badFiles=bad;treePics=ph;if(!Object.keys(queue).length)netErr='';LS.set('files',files);apply();
-    loadPics();
+    files=next;badFiles=bad;treePics=ph;if(!Object.keys(queue).length)netErr='';LS.set('files',files);
+    if(!bad.length&&!Object.keys(queue).length){syncAt=Date.now();try{LS.set('syncAt',syncAt)}catch(e){}}
+    apply();loadPics();
+    if(!bad.length&&!Object.keys(queue).length&&key){
+      try{await confirmPhone(t.tree)}catch(e){receiptError=true}
+      paintSync();
+    }
   }catch(e){netErr=why(e);bar();throw e}
   finally{pulling=false}
 }
@@ -1623,7 +2162,7 @@ function login(msg){
 document.addEventListener('click',ev=>{
   if(ev.target.id!=='offkey')return;const n=Object.keys(queue).length;
   if(!confirm(n?'Есть неотправленные записи: '+n+'. Они останутся в телефоне. Ввести другой ключ?':'Отключить это устройство? Записи останутся в хранилище.'))return;
-  localStorage.removeItem('tren.key');key=null;if(!n){localStorage.removeItem('tren.files');files={};caches.delete('tren-photos')}login();
+  localStorage.removeItem('tren.syncAt');syncAt=0;localVersion='';peerAck=null;receiptError=false;localStorage.removeItem('tren.key');key=null;paintSync();if(!n){localStorage.removeItem('tren.files');files={};caches.delete('tren-photos')}login();
 });
 if(LOCAL){pull();setInterval(pull,2000)}
 else{
