@@ -17,6 +17,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+ .ib-result{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+.ib-result :is(td,th){padding:7px 2px;border-bottom:1px solid var(--line)}
+.ib-result :is(td,th):first-child{text-align:left}
+.ib-result td:not(:first-child){white-space:nowrap}
+.ib-result td:nth-child(3){font-weight:700}
+.ib-key{display:flex;gap:12px;font-size:13px;flex-wrap:wrap;margin:12px 0;color:var(--mute)}
+.ib-near{color:var(--ok)}.ib-far{color:var(--bad)}.ib-same{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -224,6 +231,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 .sxrm{border:0;background:none;color:var(--mute);font-size:22px;padding:0;min-height:36px}
 </style>
 <dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
+<script src="inbody.js"></script>
 <script src="energy.js"></script>
 <script>
 {
@@ -882,6 +890,7 @@ function vBody(){
   const c=(v,f=nf)=>v==null?'—':esc(f(v)),legs=b=>b.legR==null&&b.legL==null?'—':r0(b.legR)+' / '+r0(b.legL);
   return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(S.goal?.title||'Сейчас')}</h3><button class="btn ghost" data-goaledit="1">Изменить цель</button></div>${tl.length?`<div class="btl">${tl.join('')}</div>`:'<p class="mute">Замеров пока нет.</p>'}</div>
   <div class="two" style="margin:0 0 12px"><button class="btn acc" data-inbodyadd="1">+ InBody</button><button class="btn ghost" data-bodyadd="1">+ вес и талия</button></div>
+  <button class="btn acc" style="width:100%;margin-bottom:12px" data-ibphoto="1">Загрузить InBody по фото</button>
   ${waistHtml()}<div class="seg" role="group" aria-label="Период графиков">${[['3m','3 месяца'],['1y','Год'],['all','Всё время']].map(([k,l])=>`<button data-bp="${k}" aria-pressed="${S.bp===k}">${l}</button>`).join('')}</div>
   ${ch('weight','Вес, кг',all,'weight')}${ch('fat','Жир, %',ib,'fatPct')}${ch('muscle','Мышцы, кг',ib,'muscle')}
   <div class="card"><h3>Замеры InBody</h3><div class="tw"><table class="bt"><thead><tr><th>Дата</th><th>Вес</th><th>Мышцы</th><th>Жир %</th><th>Жир кг</th><th>Висц.</th><th>Ноги П/Л</th><th>Баллы</th></tr></thead><tbody>
@@ -1114,25 +1123,88 @@ function goalDlg(){
     const n={...(S.goal||{}),title:$('#gt').value.trim()||'Цель',goal:out};delete n.id;S.goal=n;g.close();render();save('settings/body',{...n})};
 }
 const IBF=[['weight','Вес, кг',30,250],['muscle','Мышцы, кг',10,80],['fatPct','Жир, %',3,60],['fatKg','Жир, кг',1,100],['visceral','Висцеральный жир',1,30],['score','Баллы InBody',20,100],['legR','Правая нога, %',40,160],['legL','Левая нога, %',40,160],['armR','Правая рука, %',40,160],['armL','Левая рука, %',40,160]];
-function inbodyDlg(date){
-  const o=date?S.body.find(b=>b.date===date):null,g=$('#dlg');
-  g.innerHTML=`<form class="dl" method="dialog"><h3>${o?'Замер InBody '+esc(dm(date)):'Новый замер InBody'}</h3><div style="margin-top:10px">${inp('ibd','Дата',date||today(),'type="date" max="'+today()+'"')}</div>
+const IBextra=[['water','Вода, л'],['protein','Белок, кг'],['minerals','Минералы, кг'],['bmr','Основной обмен, ккал'],['trunk','Туловище, %']];
+for(const [key,label] of [['armR','Правая рука'],['armL','Левая рука'],['trunk','Туловище'],['legR','Правая нога'],['legL','Левая нога']]){
+  IBextra.push([key+'Kg',label+' · тощая масса, кг'],[key+'Fat',label+' · жир, кг'])
+}
+function photoInBody(){
+  const g=$('#dlg');
+  g.innerHTML=`<div class="dl"><h3>Загрузить InBody</h3>
+  <p>Снимите весь лист InBody 570 прямо сверху. Фото обрабатывается на устройстве и не сохраняется.</p>
+  <label class="btn acc">Выбрать фото<input type="file" accept="image/*" hidden></label>
+  <label class="btn">Камера<input type="file" accept="image/*" capture="environment" hidden></label>
+  <p id="ibStatus" role="status"></p><button class="btn" id="ibCancel">Отмена</button></div>`;
+  const status=$('#ibStatus');
+  $('#ibCancel').onclick=()=>g.close();
+  g.showModal();
+  for(const input of g.querySelectorAll('input'))input.onchange=async()=>{
+    const file=input.files[0];if(!file)return;
+    for(const el of g.querySelectorAll('input'))el.disabled=true;
+    status.textContent='Распознаю цифры…';
+    let data={},timer;
+    try{
+      data=await Promise.race([readInBody(file,IBF),new Promise((_,fail)=>{timer=setTimeout(fail,60000)})])
+    }catch(e){status.textContent=e?.message?.startsWith('Не вижу')?e.message:'Не удалось распознать фото. Проверьте подключение при первой загрузке или заполните поля вручную.'}
+    finally{clearTimeout(timer)}
+    if(!g.open||!status.isConnected)return;
+    const url=URL.createObjectURL(file);
+    inbodyDlg(null,{data,url,message:Object.keys(data).length?'Сверьте цифры с фото. Пустые поля можно заполнить вручную.':status.textContent.replace('Распознаю цифры…','Цифры не прочитаны. Заполните поля вручную.')});
+    g.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})
+  }
+}
+function ibTrend(goal,previous,current){
+  if(goal==null||previous==null)return 'same';
+  const [low,high]=Array.isArray(goal)?goal:[goal,goal];
+  const gap=x=>Math.round(100*Math.max(0,(low??x)-x,x-(high??x)));
+  const change=gap(current)-gap(previous);
+  return change<0?'near':change>0?'far':'same';
+}
+function reportProgress(b){
+  const prev=S.body.filter(x=>x.source==='InBody'&&x.date<b.date).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const lines=IBF.filter(([k])=>b[k]!=null).map(([k,l])=>{
+    const diff=prev?.[k]==null?null:+(b[k]-prev[k]).toFixed(2);
+    const goal=S.goal?.goal?.[k];
+    return `<tr><td>${l}</td><td>${nf(b[k])}</td><td class="ib-${ibTrend(goal,prev?.[k],b[k])}">${diff==null?'—':(diff>0?'+':'')+nf(diff)}</td><td>${gTxt(goal)||'—'}</td></tr>`
+  });
+  const g=$('#dlg');if(g.open)return;
+  g.innerHTML=`<div class="dl"><h3>InBody · ${esc(dm(b.date))}</h3><p>${prev?'Изменения с '+esc(dm(prev.date)):'Первый замер'}</p><table class="ib-result"><tr><th>Показатель</th><th>Итог</th><th>±</th><th>Цель</th></tr>${lines.join('')}</table><div class="ib-key"><span class="ib-near">● Ближе к цели</span><span class="ib-far">● Дальше от цели</span><span>● Без оценки</span></div><button class="btn acc">Готово</button></div>`;
+  g.querySelector('button').onclick=()=>g.close();g.showModal()
+}
+function inbodyDlg(date,photo){
+  const o=photo?.data||(date?S.body.find(b=>b.date===date):null),g=$('#dlg');
+  g.innerHTML=`<form class="dl" method="dialog"><h3>${photo?'Проверка InBody':o?'Замер InBody '+esc(dm(date)):'Новый замер InBody'}</h3>
+   ${photo?`<p>${esc(photo.message)}</p><a href="${photo.url}" target="_blank" rel="noopener"><img src="${photo.url}" style="width:100%;max-height:32vh;object-fit:contain" alt="Увеличить фото InBody"></a><p class="mute">Нажмите на фото для увеличения</p>`:''}
+   <div style="margin-top:10px">${inp('ibd','Дата',photo?o.date||'':date||today(),'type="date" max="'+today()+'"')}</div>
    <div class="two">${IBF.map(([k,l])=>inp('ib-'+k,l,nf(o?.[k]),'inputmode="decimal"')).join('')}</div>
+   ${photo?`<details open><summary>Дополнительно · в заметку</summary><div class="two">${IBextra.map(([k,l])=>inp('ib-'+k,l,nf(o[k]),'inputmode="decimal"')).join('')}</div></details>`:''}
    <label style="display:block;margin-top:10px"><span class="lbl">Заметка</span><textarea class="fld" id="ibn">${esc(o?.note||'')}</textarea></label>
-   <p id="ibe" class="low"></p><div class="row"><button class="btn" type="button" id="ibx">Отмена</button><button class="btn acc" id="ibo" style="flex:1">Сохранить</button></div></form>`;g.showModal();
+   <p id="ibe" class="low"></p><div class="row"><button class="btn" type="button" id="ibx">Отмена</button><button class="btn acc" id="ibo" style="flex:1">Сохранить</button></div></form>`;if(!g.open)g.showModal();g.scrollTop=0;
   $('#ibx').onclick=()=>g.close();
   $('#ibo').onclick=ev=>{ev.preventDefault();const d=$('#ibd').value,v={};
     for(const [k,l,lo,hi] of IBF){v[k]=val('ib-'+k);if(v[k]!=null&&!(v[k]>=lo&&v[k]<=hi)){$('#ibe').textContent='Проверьте: '+l+'.';return}}
     if(!d||d>today()){$('#ibe').textContent='Укажите дату.';return}
     if(v.weight==null){$('#ibe').textContent='Укажите вес.';return}
     const old=S.body.find(b=>b.date===d),b={...(old||{}),id:d,date:d,source:'InBody'},n=$('#ibn').value.trim();
-    for(const k in v){if(v[k]==null)delete b[k];else b[k]=v[k]}
-    if(n)b.note=n;else delete b.note;
-    S.body=[...S.body.filter(x=>x.date!==d),b];g.close();render();save('body/'+d,b)};
+    for(const k in v){if(v[k]==null){if(!photo)delete b[k]}else b[k]=v[k]}
+    if(photo){
+      const notes=[old?.note,n];
+      for(const [k,l] of IBextra){
+        const x=val('ib-'+k);if(x==null)continue;
+        if(!Number.isFinite(x)||x<0||x>(k==='bmr'?6000:300)){$('#ibe').textContent='Проверьте '+l;return}
+        notes.push(l+' — '+nf(x))
+      }
+      if(old){
+        const changes=IBF.filter(([k])=>old[k]!=null&&old[k]!==b[k]).map(([k,l])=>l+' '+nf(old[k])+' → '+nf(b[k]));
+        if(!confirm('За '+dm(d)+' уже есть замер. Дополнить его?'+(changes.length?'\nБудут заменены\n'+changes.join('\n'):'')))return;
+      }
+      const note=notes.filter(Boolean).join('\n');if(note)b.note=note
+    }else if(n)b.note=n;else delete b.note;
+    S.body=[...S.body.filter(x=>x.date!==d),b];g.close();render();save('body/'+d,b).then(()=>{if(photo)reportProgress(b)})};
 }
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||!S.db)return;const d=b.dataset;
   if(d.menuwrite){const dd=curDay(),mid=d.menuwrite;mutDay(dd,x=>{const mm=(x.menu?.meals||[]).find(y=>y.id===mid);if(!mm||mm.done)return;const st=Date.now().toString(36);const items=(mm.items||[]).map((it,i)=>({...it,id:'f-app-'+st+'-'+i,meal:mm.meal}));x.food=[...(x.food||[]),...items];mm.done=true;mm.recordedAt=stamp();S.mealsOpen=S.mealsOpen||{};S.mealsOpen[dd+'|'+mm.meal]=true});return}
+  if(d.ibphoto){photoInBody();return}
   if(d.inbodyadd){inbodyDlg();return}
   if(d.goaledit){goalDlg();return}
   if(d.energyinfo){energyInfoDlg(d.energyinfo);return}
