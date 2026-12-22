@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-20",
+ "title": "Кардио: ходьба",
+ "trainer": false,
+ "status": "done",
+ "note": "Демонстрационная запись для визуалов.",
+ "items": [
+  {
+   "ex": "walk",
+   "sets": [],
+   "cardio": {
+    "min": 30,
+    "hr": 115
+   }
+  }
+ ],
+ "updatedBy": "app",
+ "updatedAt": "2026-12-22T09:30:00"
+}

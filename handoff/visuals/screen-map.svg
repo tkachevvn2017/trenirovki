@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 910" role="img" aria-labelledby="title desc">
+<title id="title">Карта разделов приложения</title><desc id="desc">Главная, Тренировки, Питание, Тело и общие данные.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#798089"/></marker><style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}.h{font-size:30px;font-weight:750}.b{font-size:23px}.s{font-size:21px;fill:#5f656c}.card{fill:#fff;stroke:#dadbd6;stroke-width:2}.link{stroke:#798089;stroke-width:3;fill:none;marker-end:url(#a)}
+</style></defs>
+<rect width="1680" height="910" fill="#f4f2ea"/><rect width="1680" height="100" fill="#141518"/><rect x="38" y="27" width="46" height="46" rx="8" fill="#f5c400"/>
+<text x="101" y="65" font-size="39" font-weight="800" fill="#f4f4f1">Карта разделов · текущее приложение</text>
+<text x="37" y="138" class="s">Связанные данные показываются там, где принимается решение. Сахар можно внести в «Питании», «Главной» и в тренировке.</text>
+<!-- center data -->
+<rect x="595" y="347" width="490" height="240" rx="26" fill="#141518"/>
+<text x="627" y="404" font-size="32" font-weight="750" fill="#f4f4f1">Общий дневник</text>
+<text x="627" y="451" font-size="25" fill="#f5c400">тренировки · еда · сахар · тело</text>
+<text x="627" y="497" font-size="22" fill="#c3c6ca">одни записи видны из разных экранов</text>
+<text x="627" y="540" font-size="22" fill="#c3c6ca">план → факт → цель на следующий раз</text>
+<!-- left cards -->
+<rect x="40" y="180" width="430" height="190" rx="24" class="card"/><text x="70" y="228" class="h">Главная</text><text x="70" y="267" class="b">Сводка дня</text><text x="70" y="302" class="s">еда · шаги и калории · сахар</text><text x="70" y="334" class="s">тренировка · вес, талия, жир</text>
+<rect x="40" y="565" width="430" height="220" rx="24" class="card"/><text x="70" y="613" class="h">Тренировки</text><text x="70" y="652" class="b">План · Сегодня · История</text><text x="70" y="689" class="s">подходы, сплиты, таймер отдыха</text><text x="70" y="721" class="s">цели на следующий раз, фото, объём</text><text x="70" y="753" class="s">тренировка с тренером или без</text>
+<!-- right cards -->
+<rect x="1210" y="180" width="430" height="190" rx="24" class="card"/><text x="1240" y="228" class="h">Питание</text><text x="1240" y="267" class="b">КБЖУ · приёмы · продукты</text><text x="1240" y="302" class="s">избранное, меню, «Моя кухня»</text><text x="1240" y="334" class="s">баланс, штрихкод, «Что съесть?»</text>
+<rect x="1210" y="565" width="430" height="220" rx="24" class="card"/><text x="1240" y="613" class="h">Тело</text><text x="1240" y="652" class="b">вес · талия · InBody</text><text x="1240" y="689" class="s">графики, цель и отклонение</text><text x="1240" y="721" class="s">фотоотчёт InBody с проверкой цифр</text><text x="1240" y="753" class="s">симметрия рук и ног</text>
+<!-- top -->
+<rect x="630" y="155" width="420" height="120" rx="24" class="card"/><text x="660" y="201" class="h">Итоги и Сахар</text><text x="660" y="238" class="s">Средние за 7 дней · все дни · график сахара</text>
+<!-- bottom -->
+<rect x="610" y="675" width="460" height="138" rx="24" class="card"/><text x="640" y="718" class="h">Настройки устройства</text><text x="640" y="750" class="s">таймер · напоминания · профиль расчёта</text><text x="640" y="780" class="s">экраны: Главная / Тренировки / Питание / Тело</text>
+<!-- arrows -->
+<path d="M470 280C535 280 545 390 585 397" class="link"/><path d="M470 668C535 668 540 550 585 545" class="link"/>
+<path d="M1210 280C1145 280 1135 390 1095 397" class="link"/><path d="M1210 668C1145 668 1140 550 1095 545" class="link"/>
+<path d="M840 275V337" class="link"/><path d="M840 598V665" class="link"/>
+<text x="37" y="846" class="s">Это карта разделов, а не отдельные приложения: всё работает в одной веб-странице.</text><text x="37" y="879" class="s">Сборки нет. Нативный клиент — только Android-помощник для Health Connect.</text>
+</svg>

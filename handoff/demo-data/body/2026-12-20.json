@@ -1,0 +1,17 @@
+{
+ "date": "2026-12-20",
+ "weight": 80.9,
+ "muscle": 35.2,
+ "fatPct": 17.2,
+ "fatKg": 13.9,
+ "visceral": 6,
+ "score": 81,
+ "legR": 100,
+ "legL": 98,
+ "armR": 101,
+ "armL": 99,
+ "source": "InBody",
+ "note": "Вымышленный демо-замер",
+ "updatedBy": "app",
+ "updatedAt": "2026-12-20T09:00:00"
+}

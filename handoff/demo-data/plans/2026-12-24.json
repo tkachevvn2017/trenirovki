@@ -1,0 +1,25 @@
+{
+ "date": "2026-12-24",
+ "title": "План: верх тела",
+ "trainer": false,
+ "done": false,
+ "items": [
+  {
+   "ex": "chest-press",
+   "weight": 10,
+   "sets": 3,
+   "reps": "10–12",
+   "note": ""
+  },
+  {
+   "ex": "lat-pulldown",
+   "weight": 35,
+   "sets": 3,
+   "reps": "10",
+   "note": ""
+  }
+ ],
+ "note": "Демонстрационный план.",
+ "updatedBy": "app",
+ "updatedAt": "2026-12-22T09:30:00"
+}

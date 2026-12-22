@@ -1,0 +1,87 @@
+{
+ "date": "2026-12-22",
+ "title": "Силовая: всё тело",
+ "trainer": false,
+ "status": "done",
+ "sugarBefore": 5.8,
+ "sugarAfter": 7.1,
+ "note": "Демонстрационная запись для визуалов.",
+ "items": [
+  {
+   "ex": "goblet-squat",
+   "sets": [
+    {
+     "w": 12,
+     "r": 10,
+     "warm": true
+    },
+    {
+     "w": 12,
+     "r": 10
+    },
+    {
+     "w": 12,
+     "r": 10
+    },
+    {
+     "w": 12,
+     "r": 9
+    }
+   ]
+  },
+  {
+   "ex": "push-pull",
+   "sets": [
+    {
+     "chest-press": {
+      "w": 10,
+      "r": 12
+     },
+     "lat-pulldown": {
+      "w": 35,
+      "r": 10
+     }
+    },
+    {
+     "chest-press": {
+      "w": 10,
+      "r": 12
+     },
+     "lat-pulldown": {
+      "w": 35,
+      "r": 10
+     }
+    },
+    {
+     "chest-press": {
+      "w": 10,
+      "r": 10
+     },
+     "lat-pulldown": {
+      "w": 35,
+      "r": 9
+     }
+    }
+   ]
+  },
+  {
+   "ex": "plank",
+   "sets": [
+    {
+     "w": 0,
+     "r": 30
+    },
+    {
+     "w": 0,
+     "r": 30
+    },
+    {
+     "w": 0,
+     "r": 25
+    }
+   ]
+  }
+ ],
+ "updatedBy": "app",
+ "updatedAt": "2026-12-22T09:30:00"
+}

@@ -1,0 +1,9 @@
+.DS_Store
+*.log
+.env
+.env.*
+# Личные данные не должны попадать в публичный репозиторий.
+data/
+photos/
+device-status/
+conflicts/

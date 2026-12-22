@@ -1,0 +1,13 @@
+{
+ "name": "Ходьба",
+ "unit": "мин",
+ "step": 5,
+ "kind": "cardio",
+ "order": 5,
+ "next": {
+  "sets": 1,
+  "reps": "30"
+ },
+ "updatedBy": "app",
+ "updatedAt": "2026-12-22T09:30:00"
+}

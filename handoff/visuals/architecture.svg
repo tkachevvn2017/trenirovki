@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1040" role="img" aria-labelledby="title desc">
+<title id="title">Архитектура приложения «Тренировки и питание» на 22.12.2026</title>
+<desc id="desc">PWA на Маке и телефоне, закрытое хранилище, Android-помощник Health Connect и внешние сервисы.</desc>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#74777c"/></marker>
+  <style>
+    text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+    .t{font-size:44px;font-weight:800}.s{font-size:24px;fill:#656a70}.h{font-size:30px;font-weight:750}
+    .b{font-size:24px}.sm{font-size:20px;fill:#596068}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px}
+    .card{fill:#fff;stroke:#dadbd6;stroke-width:2}.band{fill:#141518}.accent{fill:#f5c400}
+    .muted{fill:#f2f2ef}.line{stroke:#74777c;stroke-width:3;fill:none;marker-end:url(#arrow)}
+    .dash{stroke:#74777c;stroke-width:3;fill:none;stroke-dasharray:9 9;marker-end:url(#arrow)}
+  </style>
+</defs>
+<rect width="1680" height="1040" fill="#f4f2ea"/>
+<rect width="1680" height="106" class="band"/>
+<rect x="38" y="28" width="50" height="50" rx="8" class="accent"/>
+<text x="104" y="55" font-size="34" font-weight="800" fill="#f4f4f1">Тренировки и питание · как устроено сейчас</text>
+<text x="104" y="87" font-size="21" fill="#b9bbbe">Снимок кода: 2f0b4d9 · 22.12.2026 · личные данные в схему не входят</text>
+
+<!-- Mac -->
+<rect x="40" y="150" width="490" height="390" rx="24" class="card"/>
+<text x="70" y="205" class="h">Мак · локальный режим</text>
+<text x="70" y="241" class="sm">http://127.0.0.1:8765 · только этот компьютер</text>
+<rect x="70" y="270" width="430" height="70" rx="13" fill="#fbf1bc"/>
+<text x="90" y="313" class="b">PWA: index.html + energy.js + inbody.js</text>
+<path d="M285 343V390" class="line"/>
+<rect x="70" y="397" width="430" height="58" rx="13" fill="#eef0eb"/>
+<text x="90" y="434" class="mono">app/server.py + app/sync.py</text>
+<path d="M285 458V505" class="line"/>
+<rect x="70" y="512" width="430" height="58" rx="13" fill="#eef0eb"/>
+<text x="90" y="549" class="mono">data/*.json · settings · photos</text>
+
+<!-- Private GitHub -->
+<rect x="595" y="150" width="490" height="390" rx="24" class="card" stroke="#c6a700" stroke-width="3"/>
+<text x="625" y="205" class="h">Закрытое хранилище GitHub</text>
+<text x="625" y="241" class="sm">trenirovki-data · только владелец</text>
+<rect x="625" y="270" width="430" height="220" rx="13" fill="#fff7d6"/>
+<text x="648" y="310" class="b">data/ · photos/ · device-status/</text>
+<text x="648" y="348" class="sm">Одна запись — один JSON-файл.</text>
+<text x="648" y="383" class="sm">Версия, история и резервная копия —</text>
+<text x="648" y="416" class="sm">обычный git-репозиторий.</text>
+<text x="648" y="466" font-size="22" font-weight="700" fill="#8a6b00">В публичную папку НЕ входит.</text>
+
+<!-- Phone -->
+<rect x="1150" y="150" width="490" height="390" rx="24" class="card"/>
+<text x="1180" y="205" class="h">Телефон · GitHub Pages</text>
+<text x="1180" y="241" class="sm">та же PWA, статические файлы из public-репо</text>
+<rect x="1180" y="270" width="430" height="66" rx="13" fill="#eef0eb"/>
+<text x="1200" y="312" class="b">index.html из открытого репозитория</text>
+<path d="M1395 338V382" class="line"/>
+<rect x="1180" y="389" width="430" height="76" rx="13" fill="#eef0eb"/>
+<text x="1200" y="423" class="b">GitHub Contents API</text>
+<text x="1200" y="450" class="sm">тонкий токен хранится только на устройстве</text>
+<path d="M1395 466V505" class="line"/>
+<rect x="1180" y="512" width="430" height="58" rx="13" fill="#eef0eb"/>
+<text x="1200" y="548" class="sm">очередь правок и слияние по id строк</text>
+
+<!-- Arrows between cards -->
+<path d="M532 345H587" class="line"/>
+<text x="542" y="330" font-size="17" fill="#596068">git</text>
+<path d="M584 395H537" class="line"/>
+<text x="538" y="417" font-size="17" fill="#596068">pull</text>
+<path d="M1087 320H1142" class="line"/>
+<text x="1094" y="305" font-size="17" fill="#596068">API</text>
+<path d="M1141 398H1088" class="line"/>
+<text x="1094" y="420" font-size="17" fill="#596068">JSON</text>
+
+<!-- External -->
+<rect x="40" y="580" width="490" height="230" rx="24" class="card"/>
+<text x="70" y="627" class="h">Внешние сервисы</text>
+<text x="70" y="675" class="b">Open Food Facts — только штрихкод</text>
+<text x="70" y="711" class="sm">Пользователь сверяет упаковку перед записью.</text>
+<text x="70" y="755" class="b">OCR InBody — файлы внутри приложения</text>
+<text x="70" y="790" class="sm">Распознавание идёт локально, фото не уходит.</text>
+
+<!-- Android -->
+<rect x="595" y="580" width="490" height="270" rx="24" class="card"/>
+<text x="625" y="627" class="h">Android-помощник · v1.5</text>
+<text x="625" y="673" class="b">Health Connect → Samsung Health</text>
+<text x="625" y="709" class="sm">Kotlin · только чтение шагов и активных калорий</text>
+<path d="M840 722V760" class="line"/>
+<rect x="625" y="768" width="430" height="54" rx="12" fill="#eef0eb"/>
+<text x="646" y="802" class="mono" font-size="19">?date=…&amp;steps=…&amp;activeKcal=…#food</text>
+<text x="625" y="837" class="sm">Пользователь нажимает «Сохранить».</text>
+
+<!-- Border of transfer -->
+<rect x="1150" y="580" width="490" height="270" rx="24" fill="#141518"/>
+<text x="1180" y="627" font-size="30" font-weight="750" fill="#f4f4f1">Граница передачи</text>
+<text x="1180" y="675" font-size="23" fill="#4fc488">В папке: код, docs, demo, визуалы</text>
+<text x="1180" y="717" font-size="23" fill="#f5c400">Вне папки: личный дневник и токены</text>
+<text x="1180" y="759" font-size="22" fill="#c3c6ca">Доступ к хранилищу не передаётся.</text>
+<text x="1180" y="801" font-size="22" fill="#c3c6ca">Данные из demo-data — вымышленные.</text>
+
+<!-- Bottom rule -->
+<rect x="40" y="888" width="1600" height="106" rx="18" fill="#fff" stroke="#dadbd6" stroke-width="2"/>
+<text x="68" y="927" class="sm">КЛЮЧЕВОЕ ОГРАНИЧЕНИЕ</text>
+<text x="68" y="957" font-size="24" font-weight="650">Сейчас это личный однопользовательский дневник без серверной авторизации.</text><text x="68" y="985" font-size="24" font-weight="650">Кабинет тренера требует отдельного сервиса, ролей и проверки прав.</text>
+</svg>
