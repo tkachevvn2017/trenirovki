@@ -1959,11 +1959,23 @@ const LOCAL=['127.0.0.1','localhost'].includes(location.hostname);
 const API='https://api.github.com/repos/tkachevvn2017/trenirovki-data/';
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem('tren.'+k))}catch(e){return null}},set:(k,v)=>localStorage.setItem('tren.'+k,JSON.stringify(v))};
 let key=LS.get('key'),files=LS.get('files')||{},queue=LS.get('queue')||{},own={},gone={},pics={},treePics={},flushing=false,pulling=false,netErr='',notice='',badFiles=[],seq=Date.now();
+let apiPause=0,apiActive=0;const apiWait=[];
+async function apiSlot(){if(apiActive>=4)await new Promise(r=>apiWait.push(r));else apiActive++}
+function apiRelease(){const next=apiWait.shift();if(next)next();else apiActive--}
 const api=async(path,o={})=>{
+  await apiSlot();
+  try{if(Date.now()<apiPause)throw {status:429,limited:true};return await apiRequest(path,o)}finally{apiRelease()}
+};
+const apiRequest=async(path,o={})=>{
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
   try{
     const r=await fetch(API+path,{cache:'no-cache',...o,signal:ctl.signal,headers:{Authorization:'Bearer '+key,Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
-    if(!r.ok)throw {status:r.status};
+    if(!r.ok){
+      let message='';try{message=(await r.json()).message||''}catch(e){}
+      const limited=r.status===429||(r.status===403&&(r.headers.get('Retry-After')||r.headers.get('X-RateLimit-Remaining')==='0'||/rate limit|abuse/i.test(message)));
+      if(limited)apiPause=Math.max(Date.now()+60000,Date.now()+(+r.headers.get('Retry-After')||0)*1000,r.headers.get('X-RateLimit-Remaining')==='0'?(+r.headers.get('X-RateLimit-Reset')||0)*1000:0);
+      throw {status:r.status,limited};
+    }
     return o.raw?await r.blob():await r.json();
   }finally{clearTimeout(tm)}
 };
@@ -1972,7 +1984,7 @@ const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')
 const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;
 const same=(a,b)=>JSON.stringify(canon(a))===JSON.stringify(canon(b));
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return today()+'T'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())};
-const why=e=>e?.status===401?'Ключ не подходит или истёк. Создайте новый и введите его внизу вкладки «План».':e?.status===403?'GitHub не пускает: проверьте, что у ключа есть право Contents: Read and write.':e?.status===404?'У ключа нет доступа к хранилищу trenirovki-data.':e?.status?'GitHub ответил ошибкой '+e.status+'. Повторю сам.':'Нет связи.';
+const why=e=>e?.name==='QuotaExceededError'?'В телефоне недостаточно места для кэша. Освободите место и повторите обмен.':e?.storage?'Не удалось сохранить кэш на телефоне. Повторю автоматически.':e?.limited?'GitHub временно ограничил запросы. Загрузка продолжится автоматически.':e?.status===401?'Ключ не подходит или истёк. Создайте новый и введите его внизу вкладки «План».':e?.status===403?'GitHub не пускает: проверьте, что у ключа есть право Contents: Read and write.':e?.status===404?'У ключа нет доступа к хранилищу trenirovki-data.':e?.status?'GitHub ответил ошибкой '+e.status+'. Повторю сам.':'Нет связи.';
 /* Статус относится к обмену этого устройства с хранилищем. */
 let syncAt=LOCAL?0:LS.get('syncAt')||0,macState='start',localBad=false;
 let localVersion='',peerAck=null,receiptError=false;
@@ -2002,9 +2014,9 @@ function paintSync(){
   const n=LOCAL?0:Object.keys(queue).length;
   const date=new Date(syncAt),tm=syncAt?date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
   const last=tm&&(date.toDateString()===new Date().toDateString()?'':date.toLocaleDateString('ru-RU')+' ')+tm;
-  const state=LOCAL?(localBad?'bad':pending?'waiting':macState):!key?'off':!navigator.onLine?'offline':badFiles.length?'bad':netErr?'retry':n?'waiting':syncAt?'ok':'start';
+  const state=LOCAL?(localBad?'bad':pending?'waiting':macState):!key?'off':!navigator.onLine?'offline':badFiles.length?'bad':netErr?'retry':(n||catalogPending)?'waiting':syncAt?'ok':'start';
   const captions={ok:'Обмен',waiting:'В очереди',retry:'Повторяем',bad:'Ошибка',start:'Проверка',off:'Отключено',offline:'Нет сети',lost:'Нет связи',unknown:'Нет данных'};
-  const info={ok:'Обмен с хранилищем работает',waiting:LOCAL?'Изменения ожидают отправки':'Ожидают отправки: '+n,retry:'Не удалось завершить обмен. Повторим автоматически.',bad:'Есть ошибки в записях',start:'Ждём первого обмена',off:'Обмен отключён',offline:'Устройство без сети',lost:'Нет связи с приложением на Маке',unknown:'Сервер не сообщил статус'};
+  const info={ok:'Обмен с хранилищем работает',waiting:LOCAL?'Изменения ожидают отправки':catalogPending?'Каталог загружается, осталось товаров: '+catalogPending:'Ожидают отправки: '+n,retry:'Не удалось завершить обмен. Повторим автоматически.',bad:'Есть ошибки в записях',start:'Ждём первого обмена',off:'Обмен отключён',offline:'Устройство без сети',lost:'Нет связи с приложением на Маке',unknown:'Сервер не сообщил статус'};
   const current=state==='ok'&&Date.now()-syncAt>120000?'unknown':state;
   const b=$('#syncState');b.dataset.state=current;b.textContent=current==='ok'?tm:captions[current];
   b.setAttribute('aria-label','Синхронизация. '+info[current]+(last?'. Последний обмен '+last:''));
@@ -2047,6 +2059,7 @@ function bar(){
   const n=Object.keys(queue).length,m=[];
   if(netErr)m.push(esc(netErr)+(n?' Записи сохранены в телефоне и отправятся позже.':''));
   if(notice)m.push(esc(notice));
+  if(catalogPending)m.push('Каталог загружается: осталось '+catalogPending+' товаров. Дневник уже доступен.');
   for(const f of badFiles)m.push('<b>Запись не показана:</b> '+esc(f)+' не читается.');
   $('#errs').innerHTML=m.map(x=>`<div class="warn">${x}</div>`).join('');
 }
@@ -2058,6 +2071,34 @@ function apply(){
   S.wos=col('workouts').sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.startedAt||0)-(a.startedAt||0));
   S.favorites=all['settings/favorites']?.dishes||[];S.plans=col('plans');S.products=col('products');S.days=Object.fromEntries(col('days').map(d=>[d.id,d]));S.body=col('body');S.cfg=all['settings/nutrition']||null;S.goal=all['settings/body']||null;S.profile=all['settings/profile']||null;bar();render();
 }
+/* Большой кэш не помещается в localStorage. Очередь правок остаётся отдельно. */
+let cacheDB;
+function phoneCache(){
+  if(!cacheDB)cacheDB=new Promise((resolve,reject)=>{
+    const r=indexedDB.open('tren-cache',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('state');
+    r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+  }).catch(e=>{cacheDB=null;throw e});
+  return cacheDB;
+}
+async function cacheState(name,value){
+  try{
+    const db=await phoneCache();
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction('state',value===undefined?'readonly':'readwrite'),st=tx.objectStore('state');
+      const r=value===undefined?st.get(name):st.put(value,name);
+      tx.oncomplete=()=>resolve(r.result);tx.onabort=()=>reject(tx.error||r.error);tx.onerror=()=>{};
+    });
+  }catch(e){throw {name:e?.name,storage:true}}
+}
+const saveFiles=()=>cacheState('files',files);
+async function pool(list,fn,n=4){
+  let i=0,error;
+  await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{
+    while(i<list.length&&!error){const item=list[i++];try{await fn(item)}catch(e){error=e}}
+  }));
+  if(error)throw error;
+}
 const ghPut=(path,data,sha,msg)=>api('contents/'+path,{method:'PUT',body:JSON.stringify({message:msg,content:b64(JSON.stringify(data,null,1)+'\n'),branch:'main',...(sha?{sha}:{})})});
 async function send(path){
   if(queue[path].data===null){
@@ -2066,7 +2107,7 @@ async function send(path){
       if(!sha){try{sha=(await api('contents/data/'+path+'.json?ref=main')).sha}catch(y){if(y?.status!==404)throw y;sha=null}}
       if(sha){try{await api('contents/data/'+path+'.json',{method:'DELETE',body:JSON.stringify({message:'Удаление с телефона',sha,branch:'main'})})}
         catch(x){if(x?.status===409||x?.status===422){e.base=null;await new Promise(r=>setTimeout(r,400*(i+1)));continue}if(x?.status!==404)throw x}}
-      if(sha)gone[path]=sha;delete files[path];LS.set('files',files);
+      if(sha)gone[path]=sha;delete files[path];await saveFiles();
       if(queue[path].n===e.n)delete queue[path];else queue[path].base=null;
       LS.set('queue',queue);return;
     }
@@ -2093,7 +2134,7 @@ async function send(path){
         await new Promise(r=>setTimeout(r,400*(i+1)));continue;
       }
     }
-    own[path]=e.base;files[path]={sha,data:e.data};LS.set('files',files);
+    own[path]=e.base;files[path]={sha,data:e.data};await saveFiles();
     if(queue[path].n===e.n)delete queue[path];else{queue[path].base=sha;queue[path].from=e.data}
     LS.set('queue',queue);if(path.startsWith('days/'))apply();return;
   }
@@ -2101,7 +2142,7 @@ async function send(path){
 }
 async function flush(){
   if(flushing||!key)return;flushing=true;
-  try{let p;while((p=Object.keys(queue).sort()[0]))await send(p);netErr=''}
+  try{let p;while((p=Object.keys(queue).sort()[0]))await send(p)}
   catch(e){netErr=why(e)}
   finally{flushing=false;bar()}
 }
@@ -2117,39 +2158,91 @@ const ghDel=path=>{
   apply();flush();return Promise.resolve();
 };
 const ghDb={doc:path=>({delete:()=>ghDel(path),set:d=>ghSave(path,d),update:d=>ghSave(path,{...(queue[path]?.data||files[path]?.data),...d})})};
+function validRecord(p,d){
+  if(!d||typeof d!=='object')return false;
+  const col=p.split('/')[0];
+  return {exercises:()=>d.name,workouts:()=>Array.isArray(d.items),plans:()=>Array.isArray(d.items),days:()=>Array.isArray(d.food)&&Array.isArray(d.sugar),body:()=>d.date,settings:()=>d.targets||d.goal||(p==='settings/profile'&&d.heightCm)||(p==='settings/favorites'&&Array.isArray(d.dishes)),products:()=>typeof d.name==='string'&&['kcal','p','f','c'].every(k=>typeof d[k]==='number')}[col]?.();
+}
+let catalogPending=0;
 async function ghPull(){
   if(pulling||!key)return;pulling=true;
+  let touched=false;
   try{
-    const t=await api('git/trees/main?recursive=1');if(t.truncated)throw Error("Неполный список");const next={},bad=[],ph={};
-    await Promise.all(t.tree.map(async f=>{
-      let m=f.path.match(/^photos\/([\w-]+\.jpg)$/);if(m){ph[m[1]]=f.sha;return}
-      m=f.path.match(/^data\/((exercises|workouts|plans|days|body|settings|products)\/[\w-]+)\.json$/);if(!m)return;
-      const p=m[1],old=files[p];
-      if(old&&(old.sha===f.sha)){next[p]=old;return}
-      const b=await api('git/blobs/'+f.sha);
-      try{const d=JSON.parse(unb64(b.content));if(!{exercises:()=>d.name,workouts:()=>Array.isArray(d.items),plans:()=>Array.isArray(d.items),days:()=>Array.isArray(d.food)&&Array.isArray(d.sugar),body:()=>d.date,settings:()=>d.targets||d.goal||(p==='settings/profile'&&d.heightCm)||(p==='settings/favorites'&&Array.isArray(d.dishes)),products:()=>typeof d.name==='string'&&typeof d.kcal==='number'&&typeof d.p==='number'&&typeof d.f==='number'&&typeof d.c==='number'}[m[2]]())throw 0;next[p]={sha:f.sha,data:d}}catch(e){bad.push(f.path)}
-    }));
-    /* GitHub иногда секунду отдаёт прежний список: только что отправленное не откатываем. */
-    for(const p in gone){if(next[p]&&next[p].sha===gone[p])delete next[p];else delete gone[p]}
-    for(const p in own){if(next[p]?.sha===own[p]||(!next[p]&&!own[p]))next[p]=files[p];else delete own[p]}
-    files=next;badFiles=bad;treePics=ph;if(!Object.keys(queue).length)netErr='';LS.set('files',files);
-    if(!bad.length&&!Object.keys(queue).length){syncAt=Date.now();try{LS.set('syncAt',syncAt)}catch(e){}}
-    apply();loadPics();
-    if(!bad.length&&!Object.keys(queue).length&&key){
-      try{await confirmPhone(t.tree)}catch(e){receiptError=true}
-      paintSync();
+    const t=await api('git/trees/main?recursive=1');if(t.truncated)throw Error('Неполный список');
+    const records={},ph={},bad=[],baseline={...files};
+    for(const f of t.tree){
+      const m=f.path.match(/^data\/((exercises|workouts|plans|days|body|settings|products)\/[\w-]+)\.json$/);
+      if(m)records[m[1]]=f;
+      const pic=f.path.match(/^photos\/([\w-]+\.jpg)$/);if(pic)ph[pic[1]]=f.sha;
     }
-  }catch(e){netErr=why(e);bar();throw e}
-  finally{pulling=false}
+    treePics=ph;await cacheState('photos',ph);loadPics();
+    // Удаления определяются полным деревом, не успехом загрузки отдельных файлов.
+    for(const p in files)if(!records[p]&&!queue[p]&&!Object.hasOwn(own,p)){delete files[p];touched=true}
+    for(const p in gone)if(records[p]?.sha!==gone[p])delete gone[p];
+    for(const p in own)if(records[p]?.sha!==own[p])delete own[p];
+    const accept=(p,entry)=>{
+      if(gone[p]===entry.sha||Object.hasOwn(own,p)||files[p]!==baseline[p])return;
+      files[p]=entry;touched=true;
+    };
+    const needed=p=>records[p].sha!==files[p]?.sha&&gone[p]!==records[p].sha&&!Object.hasOwn(own,p);
+    const read=async p=>{
+      const f=records[p],b=await api('git/blobs/'+f.sha);let d;
+      try{d=JSON.parse(unb64(b.content));if(!validRecord(p,d))throw Error()}catch(e){bad.push(f.path);return}
+      accept(p,{sha:f.sha,data:d});
+    };
+    const checkpoint=async()=>{await saveFiles();touched=false;badFiles=bad;apply()};
+    const core=Object.keys(records).filter(p=>!p.startsWith('products/')&&needed(p));
+    for(let i=0;i<core.length;i+=16){await pool(core.slice(i,i+16),read);await checkpoint()}
+    // Пакеты — производный кэш. Каждая запись принимается только с SHA из текущего дерева.
+    const bundles=t.tree.filter(f=>/^catalog\/products-[0-9a-f]{2}\.json$/.test(f.path));
+    if(Object.keys(records).some(p=>p.startsWith('products/')&&needed(p))){
+      await pool(bundles,async f=>{
+        const cached=await cacheState(f.path);let pack=cached?.sha===f.sha?cached.data:null;
+        if(!pack){const b=await api('git/blobs/'+f.sha);pack=JSON.parse(unb64(b.content));if(pack.version!==1||!pack.files)throw Error('Неверный пакет каталога');await cacheState(f.path,{sha:f.sha,data:pack})}
+        for(const [p,entry] of Object.entries(pack.files))if(p.startsWith('products/')&&records[p]?.sha===entry.sha&&needed(p)&&validRecord(p,entry.data))accept(p,entry);
+      });
+      await checkpoint();
+    }
+    // Старый сервер или свежие правки телефона: небольшой возобновляемый хвост.
+    const tail=Object.keys(records).filter(p=>p.startsWith('products/')&&needed(p));
+    await pool(tail.slice(0,40),read);
+    catalogPending=Object.keys(records).filter(p=>p.startsWith('products/')&&needed(p)).length;
+    await checkpoint();
+    if(!Object.keys(queue).length)netErr='';
+    if(!bad.length&&!catalogPending&&!Object.keys(queue).length){syncAt=Date.now();try{LS.set('syncAt',syncAt)}catch(e){}
+      if(key){try{await confirmPhone(t.tree)}catch(e){receiptError=true}}
+    }
+    bar();
+  }catch(e){
+    if(touched)try{await saveFiles();apply()}catch(storageError){e=storageError}
+    netErr=why(e);bar();throw e;
+  }finally{pulling=false}
 }
+let loadingPics=false;
 async function loadPics(){
-  const c=await caches.open('tren-photos');let n=0;
-  for(const [name,sha] of Object.entries(treePics)){
-    if(pics[name]&&pics[name].endsWith('#'+sha))continue;
-    try{let r=await c.match('/photo/'+sha);if(!r){r=new Response(await api('git/blobs/'+sha,{raw:true}),{headers:{'Content-Type':'image/jpeg'}});await c.put('/photo/'+sha,r.clone())}
-      pics[name]=URL.createObjectURL(await r.blob())+'#'+sha;n++}catch(e){return}
-  }
-  if(n)apply();
+  if(loadingPics)return;loadingPics=true;let changed=false;
+  try{
+    let c;try{c=await caches.open('tren-photos')}catch(e){}
+    // Сначала все сохранённые фото: отсутствие сети не должно скрывать их.
+    const missing=[];
+    const show=async(name,sha,r)=>{
+      const old=pics[name];pics[name]=URL.createObjectURL(await r.blob())+'#'+sha;
+      if(old)URL.revokeObjectURL(old.split('#')[0]);changed=true;
+    };
+    for(const [name,sha] of Object.entries(treePics)){
+      if(pics[name]?.endsWith('#'+sha))continue;
+      let r;try{r=await c?.match('/photo/'+sha)}catch(e){}
+      if(r)await show(name,sha,r);else missing.push([name,sha]);
+    }
+    if(changed){apply();changed=false}
+    await pool(missing,async([name,sha])=>{
+      try{
+        const r=new Response(await api('git/blobs/'+sha,{raw:true}),{headers:{'Content-Type':'image/jpeg'}});
+        try{await c?.put('/photo/'+sha,r.clone())}catch(e){}
+        await show(name,sha,r);apply();changed=false;
+      }catch(e){/* Другие фото и дневник продолжают работать. Повтор — в следующий цикл. */}
+    },2);
+  }catch(e){}finally{loadingPics=false;if(changed)apply()}
 }
 function login(msg){
   S.db=null;$('#sub').textContent='Подключение';
@@ -2162,16 +2255,25 @@ function login(msg){
 document.addEventListener('click',ev=>{
   if(ev.target.id!=='offkey')return;const n=Object.keys(queue).length;
   if(!confirm(n?'Есть неотправленные записи: '+n+'. Они останутся в телефоне. Ввести другой ключ?':'Отключить это устройство? Записи останутся в хранилище.'))return;
-  localStorage.removeItem('tren.syncAt');syncAt=0;localVersion='';peerAck=null;receiptError=false;localStorage.removeItem('tren.key');key=null;paintSync();if(!n){localStorage.removeItem('tren.files');files={};caches.delete('tren-photos')}login();
+  localStorage.removeItem('tren.syncAt');syncAt=0;localVersion='';peerAck=null;receiptError=false;localStorage.removeItem('tren.key');key=null;paintSync();if(!n){localStorage.removeItem('tren.files');files={};treePics={};saveFiles().catch(()=>{});cacheState('photos',{}).catch(()=>{});caches.delete('tren-photos')}login();
 });
 if(LOCAL){pull();setInterval(pull,2000)}
 else{
   clearTimeout(boot);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   const tick=()=>{if(document.hidden||!S.db)return;flush().then(ghPull).catch(()=>{})};
-  if(key){S.db=ghDb;apply();route();
-    const resume=!location.hash&&S.view==='home';
-    flush().then(ghPull).then(()=>{if(resume&&!location.hash&&S.view==='home'&&cur()&&!$('#dlg').open)route()}).catch(()=>{})}else login();
+  (async()=>{
+    try{
+      const saved=await cacheState('files');if(saved)files=saved;
+      else if(Object.keys(files).length)await saveFiles();
+      localStorage.removeItem('tren.files');
+      treePics=await cacheState('photos')||{};
+    }catch(e){netErr=why(e)}
+    if(key){S.db=ghDb;apply();route();loadPics();
+      const resume=!location.hash&&S.view==='home';
+      flush().then(ghPull).then(()=>{if(resume&&!location.hash&&S.view==='home'&&cur()&&!$('#dlg').open)route()}).catch(()=>{});
+    }else login();
+  })();
   setInterval(tick,20000);addEventListener('online',tick);document.addEventListener('visibilitychange',tick);
 }
 }
