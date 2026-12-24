@@ -28,6 +28,9 @@ button{cursor:pointer}
 /* Scoped My Gym catalogue */
 dialog.gym{color:#141518;background:#f4f4f1;border:0;padding:0;width:min(920px,100%);max-width:100%;max-height:94dvh;border-radius:20px;overflow:auto;overscroll-behavior:contain}.gym::backdrop{background:#141518aa}.gym *{box-sizing:border-box;min-width:0}.gym button{cursor:pointer;font:inherit;min-height:44px;color:inherit}.gym button:focus-visible,.gym a:focus-visible{outline:3px solid #b89400;outline-offset:2px}.gym-top{position:sticky;top:0;z-index:2;background:#141518;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}.gym-top button{border:0;background:none;color:white;font-size:26px}.gym-body{padding:20px}.gym h2{font-size:32px;line-height:1.15;margin:8px 0;letter-spacing:-1px}.gym h2 span{color:#b89400}.gym h3{font-size:15px}.gym-eyebrow{font-size:10px;letter-spacing:1.4px;color:#6b6e73}.gym-muted{font-size:12px;color:#6b6e73;line-height:1.5}.gym input{width:100%;padding:14px;background:white;color:#141518;border:1px solid #dcdcd5;border-radius:12px;font:inherit}.gym-filters{display:flex;gap:7px;overflow:auto;padding:12px 0 0}.gym-filters button{flex-shrink:0;white-space:nowrap;border:1px solid #dcdcd5;border-radius:24px;background:transparent;padding:7px 14px;font-size:13px}.gym-filters [aria-pressed=true]{background:#141518;color:white}.gym-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.gym-card{padding:0;text-align:left;background:white;border:1px solid #e3e3de;border-radius:15px;overflow:hidden}.gym-photo{height:160px;display:grid;place-items:center;background:white;padding:10px;color:#777}.gym-photo img{width:100%;height:100%;max-height:140px;object-fit:contain}.gym-photo small{display:block;font-size:11px}.gym-info{padding:12px;border-top:1px solid #f0f0ed}.gym-info>small{font-size:10px;color:#6b6e73}.gym-info h3{font-size:14px;line-height:1.3;min-height:36px;margin:6px 0}.gym-info p{font-size:10px;color:#786a42;display:flex;justify-content:space-between}.gym-own{margin-top:22px;border-radius:15px;padding:16px;background:#eaeae3}.gym-own button,.gym-variant{display:block;width:100%;text-align:left;margin-top:8px;border:1px solid #d9d9d0;border-radius:10px;padding:12px;background:#fafaf7}.gym-body>button{border:1px solid #d9d9d0;border-radius:10px;padding:10px;background:white}.gym-warning{display:inline-block;background:#f8edc9;color:#775b14;padding:6px 9px;border-radius:6px;font-size:12px}.gym-large{height:245px;background:white;display:grid;place-items:center}.gym-large img{height:100%;width:100%;max-height:245px;object-fit:contain;padding:14px}.gym-large small{display:block}.gym details{margin-top:16px;font-size:13px}.gym summary{cursor:pointer;min-height:36px}.gym a{color:#665000}.gym-variant[aria-pressed=true]{background:#fff8d8;border-color:#b89400}.gym-footer{position:sticky;bottom:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:#f4f4f1;border-top:1px solid #ddd}.gym-footer button{width:100%;border:0;border-radius:11px;background:#f5c400;padding:13px;font-weight:700}.gym [hidden]{display:none!important}body:has(.gym[open]){overflow:hidden}@media(max-width:600px){dialog.gym{margin:auto 0 0;width:100%;border-radius:20px 20px 0 0}.gym-body{padding:18px 16px}.gym-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gym-photo{height:140px}.gym-photo img{max-height:120px}.gym-info{padding:10px}}
 
+
+/* Isolated, read-only manufacturer catalogue. */
+.tg-selects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.tg-selects label{font-size:11px;color:#6b6e73}.tg-selects select{display:block;width:100%;min-height:44px;margin-top:4px;padding:6px;border:1px solid #dcdcd5;border-radius:10px;background:white;color:#141518;font:13px system-ui}.tg-card>button{display:block;border:0;background:white;width:100%;padding:0;text-align:left}.tg .gym-info h3{min-height:0}.tg .gym-info p{gap:6px;align-items:center}.tg-pages{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0}.tg-pages button{padding:10px;border:1px solid #dcdcd5;border-radius:10px;background:white}.tg-pages button:disabled{opacity:.4}.tg #tgCount{scroll-margin-top:65px}.tg .gym-large{height:300px}.tg .gym-large img{max-height:300px}.tg .gym-photo span{text-align:center}.tg [data-tg-retry]{font-size:12px;background:#f4f4f1;border:1px solid #ccc;border-radius:8px}.tg details{border-top:1px solid #ddd;padding-top:16px}@media(max-width:420px){.tg-selects{grid-template-columns:repeat(2,minmax(0,1fr))}.tg-selects label:first-child{grid-column:1/-1}.tg h2{font-size:28px}}
 </style>
 </head>
 <body>
@@ -301,6 +304,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 <dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
 <script src="inbody.js"></script>
 <script src="energy.js"></script>
+<script src="technogym.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -340,7 +344,7 @@ const lastOf=(id,skip)=>{
   return null;
 };
 const goalTxt=e=>{if(!e?.next)return '';const n=e.next;return [n.weight!=null&&n.weight!==''?nf(n.weight)+' '+unitOf(e):'',n.sets&&n.reps?n.sets+' × '+n.reps:(n.reps||''),n.note||''].filter(Boolean).join(' · ')};
-const photo=e=>e?.photo?`<button class="ph" data-photo="${esc(e.id)}" aria-label="Фото: ${esc(e.name)}" style="background:url('${esc(e.photo)}') center/cover"></button>`:`<div class="noph"><button data-addph="${esc(e?.id||'')}" aria-label="Сфотографировать: ${esc(e?.name||'')}">+ фото</button></div>`;
+const photo=e=>e?.catalogId?`<button class="ph" data-photo="${esc(e.id)}" data-tg-personal="${esc(e.catalogId)}" aria-label="Фото: ${esc(e.name)}"></button>`:e?.photo?`<button class="ph" data-photo="${esc(e.id)}" aria-label="Фото: ${esc(e.name)}" style="background:url('${esc(e.photo)}') center/cover"></button>`:`<div class="noph"><button data-addph="${esc(e?.id||'')}" aria-label="Сфотографировать: ${esc(e?.name||'')}">+ фото</button></div>`;
 
 const WHO={app:'приложение',claude:'Claude',deepseek:'DeepSeek'};
 const who=d=>WHO[d?.updatedBy]?`<span class="tag">внёс: ${WHO[d.updatedBy]}</span>`:'';
@@ -384,7 +388,7 @@ function dayOverview(d,done){
 }
 function vHome(){
   const d=today();
-  return `<h2>Сегодня, ${esc(dm(d))}</h2>${remindHtml()}${waistHtml()}${dayOverview(d,wosOn(d).filter(w=>w.status==='done'))}`;
+  return `<h2>Сегодня, ${esc(dm(d))}</h2>${remindHtml()}${waistHtml()}${dayOverview(d,wosOn(d).filter(w=>w.status==='done'))}<button class="btn ghost wide" data-tg-open>Каталог Technogym · модели и фото</button>`;
 }
 function vToday(){
   const open=cur();
@@ -392,7 +396,7 @@ function vToday(){
   const t=today();
   const plans=S.plans.filter(p=>!p.done).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const dones=S.wos.filter(w=>w.date===t&&w.status!=='open').reverse();
-  return `<h2>Сегодня, ${esc(dm(t))}</h2>
+  return `<h2>Сегодня, ${esc(dm(t))}</h2><button class="btn ghost wide" data-tg-open style="margin-bottom:12px">Каталог Technogym · модели и фото</button>
   ${dones.map(done=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(done.title||'Тренировка')}</h3><span class="tag">сделано</span></div>
    <div class="row" style="margin:4px 0 6px">${done.trainer?'<span class="tag tr">с тренером</span>':''}${sugTags(done)}${who(done)}</div>
    ${(done.items||[]).map(i=>{const e=S.ex[i.ex]||{id:i.ex,name:i.ex};if(isSplitId(i.ex))return `<div class="ses"><div class="row" style="gap:6px;align-items:center"><b>${esc(e.name)}</b><span class="tag sp">сплит</span></div><div>${esc(fmtSets(i))}</div></div>`;return `<div class="ses ex">${photo(e)}<div><b>${esc(e.name)}</b><div>${esc(fmtSets(i))}</div>${goalTxt(e)?`<div class="mute">Цель на следующий раз: ${esc(goalTxt(e))}</div>`:''}</div></div>`}).join('')||'<div class="mute">Детали не записаны</div>'}
@@ -409,12 +413,12 @@ const gymState={tab:'all',group:'Все',query:''};
 const gymNormalize=s=>String(s||'').toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
 function gymGroup(e){return e.group||(e.kind==='cardio'?'Кардио':e.kind==='split'?'Сплиты':'Другие')}
 function gymTitle(e){return e.catalogName||e.name||e.id}
-function gymMedia(e){return e.photo?`<img src="${esc(e.photo)}" alt="${esc(gymTitle(e))}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Фото пока нет</span>`:`<span>${e.kind==='split'?'⇄':'Ⅱ━Ⅱ'}<small> ${e.kind==='split'?'Упражнения по кругу':'Фото пока нет'}</small></span>`}
+function gymMedia(e){return e.catalogId?`<img data-tg-personal="${esc(e.catalogId)}" alt="${esc(gymTitle(e))}"><span hidden>Фото Technogym недоступно</span>`:e.photo?`<img src="${esc(e.photo)}" alt="${esc(gymTitle(e))}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Фото пока нет</span>`:`<span>${e.kind==='split'?'⇄':'Ⅱ━Ⅱ'}<small> ${e.kind==='split'?'Упражнения по кругу':'Фото пока нет'}</small></span>`}
 function gymSelect(id){if(!S.ex[id]||!cur())return;$('#gym').close();const select=$('#addEx');if(select){select.value=id;select.dispatchEvent(new Event('change',{bubbles:true}))}}
 function openGym(){
  let g=$('#gym');if(!g){g=document.createElement('dialog');g.id='gym';g.className='gym';g.setAttribute('aria-label','Мой зал');document.body.appendChild(g)}
  gymState.tab='all';gymState.group='Все';gymState.query='';
- g.innerHTML=`<div class="gym-top"><b>Ⅱ━Ⅱ &nbsp; Тренировки</b><button data-gym-close aria-label="Закрыть Мой зал">×</button></div><div class="gym-body"><div class="gym-eyebrow">ОБОРУДОВАНИЕ И УПРАЖНЕНИЯ</div><h2>Мой зал<span>.</span></h2><p class="gym-muted">Знакомый тренажёр. Понятное упражнение.</p><input id="gymSearch" type="search" placeholder="Название: жим, Leg Press…" aria-label="Поиск упражнений"><div class="gym-filters" id="gymTabs"></div><div class="gym-filters" id="gymFilters"></div><p id="gymCount" class="gym-muted" aria-live="polite"></p><div id="gymGrid" class="gym-grid"></div><section class="gym-own"><h3>Ваш зал — ваши упражнения</h3><button data-gym-create="normal">＋ Создать своё упражнение</button><button data-gym-create="split">⇄ Создать сплит</button>${S.demo?'<p class="gym-muted">В демо создание отключено, выбор из каталога доступен.</p>':''}</section></div>`;
+ g.innerHTML=`<div class="gym-top"><b>Ⅱ━Ⅱ &nbsp; Тренировки</b><button data-gym-close aria-label="Закрыть Мой зал">×</button></div><div class="gym-body"><div class="gym-eyebrow">ОБОРУДОВАНИЕ И УПРАЖНЕНИЯ</div><h2>Мой зал<span>.</span></h2><p class="gym-muted">Знакомый тренажёр. Понятное упражнение.</p><input id="gymSearch" type="search" placeholder="Название: жим, Leg Press…" aria-label="Поиск упражнений"><div class="gym-filters" id="gymTabs"></div><div class="gym-filters" id="gymFilters"></div><p id="gymCount" class="gym-muted" aria-live="polite"></p><div id="gymGrid" class="gym-grid"></div><section class="gym-own"><h3>Ваш зал — ваши упражнения</h3><button data-tg-open>Каталог Technogym · модели и фото ↗</button><button data-gym-create="normal">＋ Создать своё упражнение</button><button data-gym-create="split">⇄ Создать сплит</button>${S.demo?'<p class="gym-muted">В демо создание отключено, выбор из каталога доступен.</p>':''}</section></div>`;
  g.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;if('gymClose'in d)g.close();if(d.gymTab){gymState.tab=d.gymTab;gymRender()}if(d.gymGroup){gymState.group=d.gymGroup;gymRender()}if(d.gymId)gymDetail(d.gymId);if(d.gymCreate){g.close();newEx(d.gymCreate)}if(d.gymPick)gymSelect(d.gymPick);if('gymBack'in d){g.querySelector('#gymDetail')?.remove();g.querySelector('.gym-body').hidden=false}if('gymReset'in d){gymState.query='';gymState.group='Все';gymState.tab='all';$('#gymSearch').value='';gymRender()}};
  $('#gymSearch').oninput=e=>{gymState.query=e.target.value;gymRender()};gymRender();g.showModal();g.scrollTop=0;
 }
@@ -452,7 +456,7 @@ function vWorkout(w){
    <label><span class="lbl">Сахар после, ммоль/л</span><input class="fld" inputmode="decimal" data-sugar="sugarAfter" value="${esc(nf(w.sugarAfter))}"></label>
   </div>${sugarWarn(w)}${fromFood(w)}</div>`}
   ${(w.items||[]).map((it,ix)=>vItem(w,it,ix)).join('')}
-  <div class="card"><button class="btn acc wide" data-gym-open="1">＋ Мой зал · выбрать упражнение</button><details style="margin-top:10px"><summary class="mute">Выбрать из списка</summary><label><span class="lbl">Добавить упражнение</span><select class="fld" id="addEx">${addExOptions()}</select></label></details></div>
+  <div class="card"><button class="btn acc wide" data-gym-open="1">＋ Мой зал · выбрать упражнение</button><button class="btn ghost wide" data-tg-open style="margin-top:8px">Каталог Technogym · модели и фото</button><details style="margin-top:10px"><summary class="mute">Выбрать из списка</summary><label><span class="lbl">Добавить упражнение</span><select class="fld" id="addEx">${addExOptions()}</select></label></details></div>
   ${w===S.demo?'':`<div class="card"><label><span class="lbl">Заметка к тренировке</span><textarea class="fld" data-note="w">${esc(w.note||'')}</textarea></label></div>`}
   ${w===S.demo?'<button class="btn acc wide" data-demoend="1">Закончить показ</button>':`<button class="btn acc wide" data-finish="1">Завершить тренировку</button>
   <p class="mute" style="text-align:center">Всё сохраняется сразу. Если закроете приложение, тренировка останется открытой.</p>
@@ -500,7 +504,7 @@ function vSplitItem(w,it,ix){
   const comps=parts.map((pid,pi)=>{
     const e=S.ex[pid]||{id:pid,name:pid};const d=dr.parts[pid]||(dr.parts[pid]={w:'',r:10});
     const last=lastOf(pid,w.id);
-    const ph=e.photo?`<button class="sph" data-photo="${esc(pid)}" aria-label="Фото: ${esc(e.name)}" style="background:url('${esc(e.photo)}') center/cover"></button>`:`<div class="sph"></div>`;
+    const ph=e.catalogId?`<button class="sph" data-photo="${esc(pid)}" data-tg-personal="${esc(e.catalogId)}" aria-label="Фото: ${esc(e.name)}"></button>`:e.photo?`<button class="sph" data-photo="${esc(pid)}" aria-label="Фото: ${esc(e.name)}" style="background:url('${esc(e.photo)}') center/cover"></button>`:`<div class="sph"></div>`;
     return `${pi?'<div class="sjoin">↓ сразу, без отдыха</div>':''}<div class="scomp">
       <div class="schead">${ph}<div style="min-width:0"><span class="scname"><span style="color:var(--mute)">${pi+1}</span> ${esc(e.name||pid)}</span>
         ${goalTxt(e)?`<div class="scgoal">Цель: ${esc(goalTxt(e))}</div>`:''}
@@ -1854,7 +1858,7 @@ function newEx(startKind){
   const units=[['кг','кг'],['кг на сторону','кг на сторону'],['кг на ногу','кг на ногу'],['кг каждой рукой','кг каждой рукой'],['кг гантель','кг гантель'],['cardio','кардио (минуты, пульс)']];
   const draw=()=>{
     const avail=Object.values(S.ex).filter(e=>e.kind!=='split'&&e.kind!=='cardio'&&!parts.includes(e.id)).sort((a,b)=>(a.order??99)-(b.order??99)||String(a.name).localeCompare(String(b.name),'ru'));
-    const partRows=parts.map((pid,i)=>{const pe=S.ex[pid]||{id:pid,name:pid};return `<div class="sxrow"><span class="sxnum">${i+1}</span><span class="sxph"${pe.photo?` style="background-image:url('${esc(pe.photo)}')"`:''}></span><span class="sxnm">${esc(pe.name||pid)}</span><button type="button" class="sxrm" data-nxrm="${i}" aria-label="Убрать">×</button></div>`}).join('');
+    const partRows=parts.map((pid,i)=>{const pe=S.ex[pid]||{id:pid,name:pid};return `<div class="sxrow"><span class="sxnum">${i+1}</span><span class="sxph"${pe.catalogId?` data-tg-personal="${esc(pe.catalogId)}"`:pe.photo?` style="background-image:url('${esc(pe.photo)}')"`:''}></span><span class="sxnm">${esc(pe.name||pid)}</span><button type="button" class="sxrm" data-nxrm="${i}" aria-label="Убрать">×</button></div>`}).join('');
     g.innerHTML=`<form class="dl" method="dialog"><h3>Новое упражнение</h3>
       <div class="seg" role="group" style="margin:10px 0 12px"><button type="button" data-nxk="normal" aria-pressed="${kind==='normal'}">Обычное</button><button type="button" data-nxk="split" aria-pressed="${kind==='split'}">Сплит</button></div>
       <label><span class="lbl">Название</span><input class="fld" id="nxName" placeholder="Например: трицепс + молот" value="${esc(name)}" required></label>
@@ -1899,7 +1903,7 @@ function newEx(startKind){
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button,a');if(!b)return;const d=b.dataset;
   if(d.gymOpen){openGym();return}
-  if(d.photo){const e=S.ex[d.photo];const g=$('#dlg');g.innerHTML=`<img src="${esc(e.photo)}" alt=""><div class="dl"><b>${esc(e.name)}</b>${e.tech?`<p class="mute">${esc(e.tech)}</p>`:''}<button class="btn" onclick="this.closest('dialog').close()">Закрыть</button></div>`;g.showModal();return}
+  if(d.photo){const e=S.ex[d.photo];const g=$('#dlg');g.innerHTML=`${e.catalogId?gymMedia(e):`<img src="${esc(e.photo)}" alt="">`}<div class="dl"><b>${esc(e.name)}</b>${e.tech?`<p class="mute">${esc(e.tech)}</p>`:''}<button class="btn" onclick="this.closest('dialog').close()">Закрыть</button></div>`;g.showModal();return}
   if(d.start){const p=S.plans.find(x=>x.id===d.start);startW(p,p?.trainer);return}
   if(d.free){startW(null,d.free==='trainer');return}
   if(d.hm){S.hist=d.hm;S.histEx=null;render();return}
