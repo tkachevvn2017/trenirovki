@@ -304,6 +304,32 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 .sxph{width:38px;height:38px;border-radius:8px;background:var(--line) center/cover}
 .sxnm{font-size:14px;font-weight:650;line-height:1.2}
 .sxrm{border:0;background:none;color:var(--mute);font-size:22px;padding:0;min-height:36px}
+.fxBar,.fxRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fxRow{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px;text-align:left;margin:8px 0}
+.fxRow>:nth-child(2){flex:1;overflow-wrap:anywhere}.fxRow small,.fxRow>:last-child{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.fxNum{display:grid;place-items:center;height:32px;width:32px;flex:none;border-radius:10px;background:var(--line);font-weight:700}
+.fxRow.logged{margin:0;padding:8px 0;border:0;border-radius:0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.fxBar .btn{font-size:14px;flex:1;padding:8px 6px;min-height:44px}
+.fxActive{margin:10px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.fxActive>.card{border:0;padding:0;margin:10px 0 0;box-shadow:none}
+.fxActive strong{font-size:14px}.fxActive i{display:inline-block;border-radius:50%;background:var(--acc);width:9px;height:9px;margin-right:4px}
+.fxActive .ex{margin-bottom:10px}.fxActive .btn.acc{min-height:50px}.fxActive summary,.fxActive .chk{min-height:42px;padding-top:8px}
+.fxActive .step input,.fxActive .sstep input{flex:1;width:0;min-width:0}.fxActive .step button,.fxActive .sstep button{flex-shrink:0}
+.fxNext{margin-top:10px;overflow-wrap:anywhere}
+.fxUndo{padding-top:8px;font-size:14px;color:var(--mute)}.fxUndo .btn{flex:none;padding:8px 14px}
+#exerciseArea{margin:10px 0 16px;scroll-margin-top:10px}
+.restChoices{display:flex;gap:6px;margin-bottom:10px}.restChoices button{background:var(--line);border:0;border-radius:12px;min-height:46px;flex:1;font-weight:700}
+.restChoices [aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.fxActive .ent{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:335px){.fxActive .ent,.fxActive .scinputs{grid-template-columns:1fr}}
+#rest{bottom:calc(45px + env(safe-area-inset-bottom));background:var(--card);pointer-events:auto;border-top:1px solid var(--line)}
+body #rest>div{width:min(100%,720px);max-width:100%;justify-content:space-between;box-shadow:none;border:0;border-radius:0}
+#rest:not(.done)>div{background:var(--card);color:var(--ink)}
+#rest:not(.done) button{background:var(--line)}
+#rest.done button{background:#0001}
+#rest[hidden]{display:none}#rest>div{max-width:96vw;gap:8px;padding:8px 10px;border:1px solid var(--line)}#rest button{min-height:44px;padding:0 10px;font-size:14px}
+body:has(#rest:not([hidden])){padding-bottom:calc(155px + env(safe-area-inset-bottom))}
+@media(max-width:370px){#rest>div{font-size:13px;gap:5px}#rest button{padding:0 6px}#rest b{font-size:19px;min-width:45px}.fxActive .step button{width:37px}}
 </style>
 <dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
 <script src="inbody.js"></script>
@@ -658,15 +684,161 @@ document.addEventListener('click',e=>{
 });
 
 
+
+/* Выбор упражнения относится к экрану устройства, а не к общей записи. */
+let gymCursor=null, lastEntry=null,undoTimeout;
+function cursorFor(w){
+  if(gymCursor?.id!==w.id){
+    const saved=w===S.demo?null:LS0('exercise');
+    gymCursor=saved?.id===w.id?saved:{id:w.id,index:0,prev:-1};
+  }
+  const f=gymCursor;
+  if(!Number.isInteger(f.index)||!w.items[f.index])f.index=0;
+  if(!Number.isInteger(f.prev)||!w.items[f.prev]||f.prev===f.index)f.prev=-1;
+  return f
+}
+function chooseItem(w,index){
+  const f=cursorFor(w);
+  if(index!==f.index){f.prev=f.index;f.index=index}
+  if(w!==S.demo)try{localStorage.setItem('tren.exercise',JSON.stringify(f))}catch{}
+}
+function focusCard(){
+  requestAnimationFrame(()=>$('#exerciseArea')?.scrollIntoView({block:'start'}))
+}
+function entryLabel(it){
+  const n=it.sets?.length||0,c=it.cardio;
+  if(c?.start&&!c.end)return 'Идёт кардио';
+  if(c?.min)return nf(c.min)+' мин';
+  return n?(isSplitId(it.ex)?'Кругов: ':'Подходов: ')+n+' · '+whm(wmark(it.sets[n-1])):'Без записей'
+}
+function itemRow(it,i,caption,action){
+  return `<button class="fxRow" data-${action}="${i}"><span class="fxNum">${i+1}</span><span><b>${esc(exName(it.ex))}</b><small>${esc(entryLabel(it))}</small></span><span>${caption} ›</span></button>`
+}
+function loggedRows(it,ix){
+  return (it.sets||[]).map((s,j)=>`<button class="fxRow logged" data-revise="${ix}:${j}"><small>${whm(wmark(s))}</small><b>${isSplitId(it.ex)?esc(roundTxt(it,s)):(s.warm?'Разм. · ':'')+esc(nf(s.w))+' '+esc(unitOf(S.ex[it.ex]||{}))+' × '+esc(s.r)}</b><span>Изменить ›</span></button>`).join('')
+}
+function focusWorkout(w){
+  const {index:i,prev}=cursorFor(w),it=w.items[i],s=SET.get();
+  if(!it)return '';
+  const n=(it.sets?.length||0)+1;
+  return `<section id="exerciseArea">
+    <div class="fxBar"><button class="btn" data-pick-ex>Список · ${i+1} из ${w.items.length}</button>
+      <button class="btn" data-rest-options>Отдых · ${s.rest?restTime(s.restSec):'выкл.'}</button></div>
+    ${prev>=0?itemRow(w.items[prev],prev,'Открыть','inspect'):''}
+    <div class="fxActive"><div class="fxBar"><strong><i></i> Сейчас</strong><span class="mute">${S.ex[it.ex]?.kind==='cardio'?'Кардио':(isSplitId(it.ex)?'Круг ':'Подход ')+n}</span></div>
+    ${vItem(w,it,i)}
+    ${lastEntry?.id===w.id?'<div class="fxBar fxUndo"><span>Запись добавлена</span><button class="btn" data-revert>Отменить</button></div>':''}
+    </div>
+    ${i+1<w.items.length?`<button class="btn wide fxNext" data-switch="${i+1}">Дальше · ${esc(exName(w.items[i+1].ex))} →</button>`:''}
+  </section>`
+}
+function forgetEntry(){lastEntry=null;clearTimeout(undoTimeout);$('.fxUndo')?.remove()}
+function addEntry(w,ix,s){
+  if(ix!==cursorFor(w).index)return;
+  const j=w.items[ix].sets?.length||0;
+  forgetEntry();lastEntry={id:w.id,ix,j,stamp:JSON.stringify(s)};
+  undoTimeout=setTimeout(forgetEntry,8000);
+  mut(c=>{(c.items[ix].sets??=[]).push(s)});
+  restStart(w.id,wmark(s));
+  requestAnimationFrame(()=>{
+    const target=$('.fxUndo'),floor=$('#rest').hidden?$('nav'):$('#rest');
+    if(target&&floor){const delta=target.getBoundingClientRect().bottom-floor.getBoundingClientRect().top+10;if(delta>0)window.scrollBy(0,delta)}
+  })
+}
+function validSet(s){return s&&Number.isFinite(s.w)&&s.w>=0&&Number.isInteger(s.r)&&s.r>0}
+function workoutAction(w,d){
+  const g=$('#dlg'),f=cursorFor(w);
+  if('pickEx' in d){
+    showDish(dishHead('Упражнения')+w.items.map((it,i)=>itemRow(it,i,i===f.index?'Сейчас':'Открыть','inspect')).join('')+
+      '<button class="btn wide" data-more-ex>＋ Добавить упражнение</button>');return true
+  }
+  if('moreEx' in d){g.close();openGym();return true}
+  if('switch' in d){
+    const ix=+d.switch;if(!w.items[ix])return true;
+    g.close();chooseItem(w,ix);render();focusCard();return true
+  }
+  if('inspect' in d){
+    const ix=+d.inspect,it=w.items[ix];if(!it)return true;
+    showDish(dishHead(exName(it.ex))+`<div class="mute">${esc(entryLabel(it))}</div>`+loggedRows(it,ix)+
+      (it.cardio?`<p>${esc(fmtSets(it))}</p>`:'')+
+      `<button class="btn wide acc fxNext" data-switch="${ix}">${ix===f.index?'К упражнению':it.sets?.length?'Продолжить упражнение':'Перейти к упражнению'}</button>
+      <button class="btn ghost wide fxNext" data-dismiss>Назад к текущему</button>
+      <button class="btn ghost del wide fxNext" data-rm="${ix}">Убрать из тренировки</button>`);return true
+  }
+  if('revise' in d){const [ix,j]=d.revise.split(':').map(Number);reviseEntry(w,ix,j);return true}
+  if('revert' in d&&lastEntry){
+    const {id,ix,j,stamp}=lastEntry;
+    if(w.id!==id||JSON.stringify(w.items[ix]?.sets?.[j])!==stamp){forgetEntry();alertBox('Запись изменилась. Откройте её в списке.');return true}
+    dropEntry(ix,j);return true
+  }
+  if('rm' in d){
+    const ix=+d.rm,it=w.items[ix];if(!it)return true;
+    const snapshot=JSON.stringify(w.items);
+    showDish(dishHead('Убрать упражнение?')+`<p>${esc(exName(it.ex))}. Записи этого упражнения будут удалены из тренировки.</p><button class="btn wide del" id="removeExercise">Убрать упражнение</button><button class="btn wide fxNext" data-dismiss>Отмена</button>`);
+    $('#removeExercise').onclick=()=>{
+      if(cur()?.id!==w.id||JSON.stringify(cur().items)!==snapshot)return alertBox('Список изменился. Проверьте упражнения.');
+      g.close();forgetEntry();
+      if(it.sets?.some(x=>wmark(x)===restMark))restStop();
+      for(let k=ix;k<w.items.length;k++){
+        const key=w.id+'/'+k,next=S.drafts[w.id+'/'+(k+1)];
+        if(next)S.drafts[key]=next;else delete S.drafts[key]
+      }
+      const shiftIndex=k=>k>ix?k-1:k;
+      f.index=Math.max(0,Math.min(shiftIndex(f.index),w.items.length-2));f.prev=f.prev===ix?-1:shiftIndex(f.prev);
+      chooseItem(w,f.index);mut(c=>c.items.splice(ix,1));focusCard()
+    };return true
+  }
+  return false
+}
+function dropEntry(ix,j){
+  const s=cur().items[ix].sets[j];
+  if(restMark&&restMark===wmark(s))restStop();
+  forgetEntry();mut(c=>c.items[ix].sets.splice(j,1))
+}
+function reviseEntry(w,ix,j){
+  const it=w.items[ix],s=it?.sets?.[j];if(!s)return;
+  const split=isSplitId(it.ex),ids=split?splitParts(it):[it.ex],orig=JSON.stringify(s);
+  const g=showDish(dishHead((split?'Круг ':'Подход ')+(j+1))+`<b>${esc(exName(it.ex))}</b><p class="mute">Время записи · ${whm(wmark(s))}</p>`+
+    ids.map((pid,k)=>{
+      const v=split?s[pid]:s;
+      return `${split?'<b>'+esc(exName(pid))+'</b>':''}<div class="two" style="margin:8px 0 14px">
+      <label>Вес, ${esc(unitOf(S.ex[pid]||{}))}<input class="fld" inputmode="decimal" id="revW${k}" value="${esc(nf(v?.w))}"></label>
+      <label>Повторы<input class="fld" inputmode="numeric" id="revR${k}" value="${esc(v?.r)}"></label></div>`
+    }).join('')+(split?'':`<label class="chk"><input id="revWarm" type="checkbox" ${s.warm?'checked':''}> Разминка</label>`)+
+    '<p class="low" id="revErr"></p><button class="btn wide acc" id="revSave">Сохранить исправление</button><button class="btn ghost del wide fxNext" id="revDelete">Удалить запись</button>');
+  const unchanged=()=>cur()?.id===w.id&&cur().items[ix]?.ex===it.ex&&JSON.stringify(cur().items[ix].sets?.[j])===orig;
+  function finish(fn){
+    if(!unchanged())return alertBox('Запись изменилась. Откройте её снова.');
+    g.close();forgetEntry();fn();
+    if(cursorFor(cur()).index!==ix)workoutAction(cur(),{inspect:ix})
+  }
+  $('#revSave').onclick=()=>{
+    const next=JSON.parse(orig);
+    for(const [k,pid] of ids.entries()){
+      const val={w:$('#revW'+k).value.trim(),r:Number($('#revR'+k).value)};
+      val.w=val.w?Number(val.w.replace(',','.')):NaN;
+      if(!validSet(val)){$('#revErr').textContent='Введите вес от нуля и целое число повторов больше нуля.';return}
+      if(split)next[pid]={...next[pid],...val};else Object.assign(next,val)
+    }
+    if(!split){if($('#revWarm').checked)next.warm=true;else delete next.warm}
+    finish(()=>mut(c=>{c.items[ix].sets[j]=next}))
+  };
+  $('#revDelete').onclick=()=>{
+    showDish(dishHead(split?'Удалить круг?':'Удалить подход?')+`<p>${esc(exName(it.ex))} · ${whm(wmark(s))}</p><button class="btn wide del" id="revYes">Удалить</button><button class="btn wide fxNext" data-dismiss>Отмена</button>`);
+    $('#revYes').onclick=()=>finish(()=>dropEntry(ix,j))
+  }
+}
+
+
 function vWorkout(w){
   return `${w===S.demo?'<div class="warn"><b>Пример для показа.</b> Можно добавлять подходы и упражнения — в базу ничего не записывается.</div>':''}<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin-bottom:2px">${esc(w.title||'Тренировка')}</h2><div class="mute">${esc(dm(w.date))} ${w.trainer?'<span class="tag tr">с тренером</span>':''} <span class="tag open">идёт</span></div></div></div>
   ${w===S.demo?'':`<div class="card" style="margin-top:12px"><div class="sugar">
    <label><span class="lbl">Сахар до, ммоль/л</span><input class="fld" inputmode="decimal" data-sugar="sugarBefore" value="${esc(nf(w.sugarBefore))}"></label>
    <label><span class="lbl">Сахар после, ммоль/л</span><input class="fld" inputmode="decimal" data-sugar="sugarAfter" value="${esc(nf(w.sugarAfter))}"></label>
   </div>${sugarWarn(w)}${fromFood(w)}</div>`}
-  <p class="mute">Время запишется при нажатии «+ подход».</p>
-  ${(w.items||[]).map((it,ix)=>vItem(w,it,ix)).join('')}
-  <div class="card"><button class="btn acc wide" data-gym-open="1">＋ Мой зал · выбрать упражнение</button><button class="btn ghost wide" data-tg-open style="margin-top:8px">Каталог Technogym · модели и фото</button><details style="margin-top:10px"><summary class="mute">Выбрать из списка</summary><label><span class="lbl">Добавить упражнение</span><select class="fld" id="addEx">${addExOptions()}</select></label></details></div>
+  ${focusWorkout(w)}
+
+  <div class="card"><button class="btn ${w.items.length?"ghost":"acc"} wide" data-gym-open="1">＋ Мой зал · выбрать упражнение</button><button class="btn ghost wide" data-tg-open style="margin-top:8px">Каталог Technogym · модели и фото</button><details style="margin-top:10px"><summary class="mute">Выбрать из списка</summary><label><span class="lbl">Добавить упражнение</span><select class="fld" id="addEx">${addExOptions()}</select></label></details></div>
   ${w===S.demo?'':`<div class="card"><label><span class="lbl">Заметка к тренировке</span><textarea class="fld" data-note="w">${esc(w.note||'')}</textarea></label></div>`}
   ${w===S.demo?'<button class="btn acc wide" data-demoend="1">Закончить показ</button>':`<button class="btn acc wide" data-finish="1">Завершить тренировку</button>
   <p class="mute" style="text-align:center">Всё сохраняется сразу. Если закроете приложение, тренировка останется открытой.</p>
@@ -682,19 +854,19 @@ function vItem(w,it,ix){
   const head=`<div class="ex">${photo(e)}<div><h3>${esc(e.name)}</h3>
    ${goalTxt(e)?`<div class="goal">Цель: ${esc(goalLine({ex:it.ex,...(it.goal||{})})||goalTxt(e))}</div>`:''}
    ${last?`<div class="mute">Прошлый раз ${esc(dmS(last.w.date))}${last.split?' · сплит':''}: ${esc(last.cardio?fmtSets({cardio:last.cardio}):fmtSetList(last.sets,last.text||''))}</div>`:''}
-   ${e.tech?`<div class="mute">${esc(e.tech)}</div>`:''}</div></div>`;
+   ${e.tech?`<details class="mute"><summary>Техника</summary>${esc(e.tech)}</details>`:''}</div></div>`;
   if(e.kind==='cardio'){const c=it.cardio||{};return `<div class="card">${head}<div class="ent">
    ${['min:Минуты','level:Уровень','hr:Пульс ср.','watts:Мощность, Вт'].map(p=>{const [k,l]=p.split(':');return `<label><span class="lbl">${l}</span><input class="fld" inputmode="decimal" data-cardio="${ix}" data-k="${k}" value="${esc(c[k]??'')}"></label>`}).join('')}
-   </div>${cardioClock(c,ix)}<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" data-rm="${ix}">Убрать</button></div></div>`}
+   </div>${cardioClock(c,ix)}</div>`}
   return `<div class="card">${head}
-   <div class="sets">${(it.sets||[]).map((s,si)=>`<button class="set${s.warm?' w':''}" data-del="${ix}:${si}" aria-label="Удалить подход">${s.warm?'р ':''}${esc(nf(s.w))}×${esc(s.r)}${wstamp(s)}</button>`).join('')||'<span class="mute">Подходов пока нет</span>'}</div>
+   ${loggedRows(it,ix)}
    <div class="ent">
     <div><span class="lbl">Вес, ${esc(unitOf(e))}</span><div class="step"><button data-st="${ix}:w:-">−</button><input inputmode="decimal" data-dw="${ix}" value="${esc(nf(d.w))}" aria-label="Вес"><button data-st="${ix}:w:+">+</button></div></div>
     <div><span class="lbl">Повторы</span><div class="step"><button data-st="${ix}:r:-">−</button><input inputmode="numeric" data-dr="${ix}" value="${esc(d.r)}" aria-label="Повторы"><button data-st="${ix}:r:+">+</button></div></div>
    </div>
    <div class="row" style="margin-top:8px;justify-content:space-between"><label class="chk"><input type="checkbox" data-dwarm="${ix}" ${d.warm?'checked':''}> разминка</label>
-   <div class="row"><button class="btn ghost" data-rm="${ix}">Убрать</button><button class="btn acc" data-add="${ix}">+ подход</button></div></div>
-   <p class="mute" style="margin:6px 0 0">Нажмите на подход, чтобы удалить его.</p></div>`;
+   </div><button class="btn acc wide" data-add="${ix}">＋ Записать подход</button>
+   </div>`;
 }
 function draftFor(e,it){const s=it.sets||[];const l=s[s.length-1];const g=it.goal||{};const w=l?l.w:(g.weight??e?.next?.weight??'');const rr=String(g.reps||e?.next?.reps||'10').match(/\d+/);return {w:w===''?'':+w,r:l?l.r:(rr?+rr[0]:10),warm:false}}
 function splitDraft(w,it,ix){
@@ -710,7 +882,7 @@ function splitDraft(w,it,ix){
 }
 function vSplitItem(w,it,ix){
   const parts=splitParts(it),dr=splitDraft(w,it,ix),rs=it.sets||[];
-  const rounds=rs.map((r,si)=>`<button class="set" data-sdel="${ix}:${si}" aria-label="Удалить подход">${esc(roundTxt(it,r))}${wstamp(r)}</button>`).join('');
+  const rounds=loggedRows(it,ix);
   const comps=parts.map((pid,pi)=>{
     const e=S.ex[pid]||{id:pid,name:pid};const d=dr.parts[pid]||(dr.parts[pid]={w:'',r:10});
     const last=lastOf(pid,w.id);
@@ -730,12 +902,12 @@ function vSplitItem(w,it,ix){
   return `<div class="card">
    <div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><h3>${esc(exName(it.ex))} <span class="tag sp">сплит</span></h3>
    <div class="mute" style="font-size:13px">${parts.length} упр. · один подход — весь круг</div></div>
-   <button class="btn ghost" style="min-height:32px;padding:4px 10px;font-size:14px" data-rm="${ix}">Убрать</button></div>
-   <div class="sets">${rounds||'<span class="mute">Подходов пока нет</span>'}</div>
-   <div class="mute" style="font-weight:700;font-size:13px;margin-top:4px">Подход ${rs.length+1}</div>
+   </div>
+   ${rounds}
+
    ${comps}
-   <button class="btn acc wide" data-sadd="${ix}" style="margin-top:12px">+ подход</button>
-   <p class="mute" style="font-size:12px;margin:6px 0 0;text-align:center">Подход записывается целиком. Потом — отдых.</p>
+   <button class="btn acc wide" data-sadd="${ix}" style="margin-top:12px">＋ Записать круг</button>
+   <p class="mute" style="font-size:12px;margin:6px 0 0;text-align:center">Один круг включает все упражнения сплита.</p>
   </div>`;
 }
 function vHistory(){
@@ -1260,15 +1432,15 @@ function vBody(){
   <div class="card"><h3>Вес и талия с весов</h3>${sc.map(b=>`<div class="ses"><div class="row" style="justify-content:space-between"><b>${[b.weight!=null&&nf(b.weight)+' кг',b.waist!=null&&'талия '+nf(b.waist)+' см'].filter(Boolean).map(esc).join(' · ')}</b><span class="mute">${esc(dm(b.date))}${b.note?' · '+esc(b.note):''}</span></div></div>`).join('')||'<p class="mute">Пока нет.</p>'}</div>`;
 }
 /* ---------- настройки этого телефона или Мака (localStorage) ---------- */
-const SET={get:()=>({rest:false,restSec:90,remind:false,remindAt:'22:30',...(LS0('set')||{})}),put:o=>{try{localStorage.setItem('tren.set',JSON.stringify(o))}catch(e){}}};
+const SET={get:()=>({rest:false,tone:false,buzz:true,restSec:90,remind:false,remindAt:'22:30',...(LS0('set')||{})}),put:o=>{try{localStorage.setItem('tren.set',JSON.stringify(o))}catch(e){}}};
 function LS0(k){try{return JSON.parse(localStorage.getItem('tren.'+k))}catch(e){return null}}
-const notify=async(title,body)=>{try{if(!('Notification' in window)||Notification.permission!=='granted')return false;const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(title,{body,tag:title,icon:'icon-180.png',vibrate:[300,150,300]});return true}new Notification(title,{body});return true}catch(e){return false}};
+const notify=async(title,body,quiet=false)=>{try{if(!('Notification' in window)||Notification.permission!=='granted')return false;const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(title,{body,tag:title,icon:'icon-180.png',...(quiet?{silent:true}:{vibrate:[300,150,300]})});return true}new Notification(title,{body,silent:quiet});return true}catch(e){return false}};
 const askNotify=async()=>{try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}};
 function setDlg(){
   const s=SET.get(),g=$('#dlg'),sel=(id,v,l)=>`<select class="fld" id="${id}">${l.map(([x,t])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`,p=S.profile||{},w=latestWeightEntry();
   g.innerHTML=`<form class="dl" method="dialog"><h3>Настройки</h3><p class="mute" style="margin:4px 0 8px">Таймер и напоминания действуют только на этом устройстве.</p>
-   <label class="setl"><span><b>Таймер отдыха</b><br><span class="mute">Отсчёт после каждого подхода, в конце вибрация</span></span><input type="checkbox" id="sRest" ${s.rest?'checked':''}></label>
-   <label style="display:block;margin:4px 0 10px"><span class="lbl">Время отдыха</span>${sel('sRestSec',s.restSec,[[60,'1 минута'],[90,'1,5 минуты'],[120,'2 минуты'],[180,'3 минуты']])}</label>
+   ${restFields(s)}
+
    <label class="setl"><span><b>Сахар перед сном</b><br><span class="mute">В дни тренировок, если замера «Перед сном» ещё нет</span></span><input type="checkbox" id="sRem" ${s.remind?'checked':''}></label>
    <label style="display:block;margin:4px 0 10px"><span class="lbl">Напомнить в</span><input class="fld" type="time" id="sRemAt" value="${esc(s.remindAt)}"></label>
    <label class="setl"><span><b>Талия раз в неделю</b><br><span class="mute">Напомнить, если талию не мерили 7 дней</span></span><input type="checkbox" id="sWst" ${s.waist?'checked':''}></label>
@@ -1286,25 +1458,98 @@ function setDlg(){
    <p class="mute" style="margin:4px 0 0;font-size:12px">Вес берётся из последнего замера во вкладке «Тело». Основной обмен — по формуле Миффлина — Сан Жеора.</p>
    <p id="serr" class="low"></p>
    <div class="row"><button class="btn" type="button" id="sx">Отмена</button><button class="btn acc" id="so" style="flex:1">Сохранить</button></div></form>`;g.showModal();
+  wireRest();
   $('#sx').onclick=()=>g.close();
   $('#so').onclick=async ev=>{ev.preventDefault();
     const age=val('sAge'),h=val('sHeight');
-    if(age==null||h==null||!(age>=10&&age<120)||!(h>=100&&h<250)){$('#serr').textContent='Проверьте возраст и рост.';return}
+    if((age!=null||h!=null||S.profile)&&(age==null||h==null||!(age>=10&&age<120)||!(h>=100&&h<250))){$('#serr').textContent='Проверьте возраст и рост.';return}
     const sex=$('#sSex').value,oldp=S.profile||{};
-    if(oldp.sex!==sex||Number(oldp.age)!==age||Number(oldp.heightCm)!==h){const np={...oldp,sex,age,heightCm:h};S.profile=np;save('settings/profile',{...np})}
-    const n={rest:$('#sRest').checked,restSec:+$('#sRestSec').value,remind:$('#sRem').checked,remindAt:$('#sRemAt').value||'22:30',waist:$('#sWst').checked};SET.put(n);g.close();if(n.rest||n.remind)await askNotify();remindPlan();render()};
+    if(age!=null&&(oldp.sex!==sex||Number(oldp.age)!==age||Number(oldp.heightCm)!==h)){const np={...oldp,sex,age,heightCm:h};S.profile=np;save('settings/profile',{...np})}
+    const n={...readRest(),remind:$('#sRem').checked,remindAt:$('#sRemAt').value||'22:30',waist:$('#sWst').checked};saveRest(n);g.close();if(n.remind)await askNotify();remindPlan();render()};
 }
 /* Таймер отдыха: полоска над нижним меню. */
-let restT=null,restEnd=0;
-function restStart(){
-  const s=SET.get();if(!s.rest)return;restEnd=Date.now()+s.restSec*1000;const el=$('#rest');el.hidden=false;el.className='';clearInterval(restT);
-  const tick=()=>{const left=Math.ceil((restEnd-Date.now())/1000);
-    if(left>0){el.innerHTML=`<div role="timer" aria-label="Отдых"><span>Отдых</span><b>${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b><button id="rs+">+30 с</button><button id="rsx">Стоп</button></div>`;$('#rs\\+').onclick=()=>{restEnd+=30000;tick()};$('#rsx').onclick=restStop;return}
-    clearInterval(restT);restT=null;el.className='done';el.innerHTML='<div role="status"><span>Пора! Следующий подход</span><button id="rsx">OK</button></div>';$('#rsx').onclick=restStop;
-    try{navigator.vibrate?.([400,150,400,150,400])}catch(e){}if(document.hidden)notify('Отдых закончился','Пора делать следующий подход');setTimeout(()=>{if(!restT)restStop()},8000)};
-  tick();restT=setInterval(tick,500);
+
+let restT=null,restEnd=0,restMark=null,restOwner=null,restDismiss,restAudio;
+const restTime=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function restFields(s){
+  return `<label class="setl"><span><b>Таймер отдыха</b><br><span class="mute">После подхода или полного круга сплита</span></span><input type="checkbox" id="sRest" ${s.rest?'checked':''}></label>
+  <div id="restOptions" ${s.rest?'':'hidden'}>
+  <span class="lbl">Продолжительность</span><div class="restChoices">${[60,90,120,180].map(n=>`<button type="button" data-duration="${n}" aria-pressed="${s.restSec===n}">${restTime(n)}</button>`).join('')}</div>
+  <label class="setl">Звук<input type="checkbox" id="sTone" ${s.tone?'checked':''}></label>
+  <label class="setl">Вибрация<input type="checkbox" id="sBuzz" ${s.buzz?'checked':''}></label>
+  <button type="button" class="btn ghost wide" id="restTest">Проверить сигнал</button>
+  <p class="mute" id="restMsg" role="status">При блокировке экрана сигнал может задержаться. Длительность изменится со следующего подхода.</p></div>`
 }
-function restStop(){clearInterval(restT);restT=null;const el=$('#rest');el.hidden=true;el.innerHTML=''}
+function wireRest(){
+  $('#sRest').onchange=()=>$('#restOptions').hidden=!$('#sRest').checked;
+  for(const b of document.querySelectorAll('#dlg [data-duration]'))b.onclick=()=>{
+    for(const x of document.querySelectorAll('#dlg [data-duration]'))x.setAttribute('aria-pressed',String(x===b))
+  };
+  $('#restTest').onclick=async()=>{
+    const opt=readRest();
+    const msg=$('#restMsg');
+    msg.textContent=!opt.tone&&!opt.buzz?'Включите звук или вибрацию.':await soundRest(opt)||'Проверочный сигнал отправлен.'
+  }
+}
+function readRest(){return {rest:$('#sRest').checked,restSec:Number($('#dlg [data-duration][aria-pressed=true]')?.dataset.duration)||90,tone:$('#sTone').checked,buzz:$('#sBuzz').checked}}
+function saveRest(n){
+  SET.put(n);
+  if(!n.rest)restStop();
+  else if(n.tone)prepareRestAudio()
+}
+function restDialog(){
+  const g=showDish(dishHead('Отдых между подходами')+restFields(SET.get())+'<button class="btn acc wide fxNext" id="saveRest">Готово</button>');
+  wireRest();$('#saveRest').onclick=()=>{saveRest({...SET.get(),...readRest()});g.close();render()}
+}
+function prepareRestAudio(){
+  try{restAudio??=new (window.AudioContext||window.webkitAudioContext)();return restAudio.resume().catch(()=>{})}catch{}
+}
+async function soundRest(s){
+  const errors=[];
+  if(s.buzz)try{if(!navigator.vibrate?.([220,100,220]))errors.push('Вибрация недоступна.')}catch{errors.push('Вибрация недоступна.')}
+  if(s.tone)try{
+    await prepareRestAudio();const a=restAudio;
+    if(a?.state!=='running')throw Error();
+    for(const [offset,hz] of [[0,740],[.55,988],[1.10,988]]){
+      const osc=a.createOscillator(),gain=a.createGain(),t=a.currentTime+offset;
+      osc.frequency.value=hz;
+      gain.gain.setValueAtTime(0,t);
+      gain.gain.linearRampToValueAtTime(.24,t+.025);
+      gain.gain.linearRampToValueAtTime(.18,t+.26);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+.48);
+      osc.connect(gain).connect(a.destination);osc.start(t);osc.stop(t+.49);osc.onended=()=>{osc.disconnect();gain.disconnect()}
+    }
+  }catch{errors.push('Звук недоступен в этом браузере.')}
+  return errors.join(' ')
+}
+function restStart(id,mark){
+  restStop();const s=SET.get();if(!s.rest)return;
+  if(s.tone)prepareRestAudio();
+  restOwner=id;restMark=mark;restEnd=Date.now()+s.restSec*1000;
+  const el=$('#rest');el.hidden=false;el.className='';
+  el.innerHTML='<div><span>Отдых</span><b id="restLeft" role="timer"></b><button id="rsPlus">+15 с</button><button id="rsx">Пропустить</button></div>';
+  $('#rsPlus').onclick=()=>{restEnd+=15000;restTick()};$('#rsx').onclick=restStop;
+  restT=setInterval(restTick,250);restTick()
+}
+function restTick(){
+  if(!restT)return;
+  if(cur()?.id!==restOwner)return restStop();
+  const left=Math.ceil((restEnd-Date.now())/1000);
+  if(left>0){const label=restTime(left);if($('#restLeft').textContent!==label)$('#restLeft').textContent=label;return}
+  clearInterval(restT);restT=null;
+  const el=$('#rest');el.className='done';el.innerHTML='<div role="status">Отдых окончен<button id="rsx">ОК</button></div>';$('#rsx').onclick=restStop;
+  const s=SET.get();if(s.rest&&Date.now()-restEnd<30000){soundRest(s);if(document.hidden)notify('Отдых окончен','Можно записать следующий подход',true)}
+  restDismiss=setTimeout(restStop,8000)
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restTick()});
+function restStop(){
+  clearInterval(restT);clearTimeout(restDismiss);restT=restOwner=restMark=null;
+  const el=$('#rest');el.hidden=true;el.innerHTML=''
+}
+
+
+
+
 /* Сахар перед сном в дни тренировок. */
 const trainDay=d=>S.wos.some(w=>w.date===d&&(w.items||[]).length)||['Силовая','Кардио'].includes(S.days[d]?.type);
 const hasBed=d=>(S.days[d]?.sugar||[]).some(x=>x.when==='Перед сном');
@@ -1941,7 +2186,7 @@ function delWo(id){
   const w=S.wos.find(x=>x.id===id);if(!w)return;const g=$('#dlg'),n=(w.items||[]).length;
   g.innerHTML=`<form class="dl" method="dialog"><h3>Удалить тренировку?</h3><p>«${esc(w.title||'Тренировка')}», ${esc(dm(w.date))}${n?', упражнений: '+n:', без упражнений'}. Вернуть её из приложения будет нельзя.</p><div class="row"><button class="btn" type="button" id="dx" style="flex:1">Отмена</button><button class="btn" id="dy" style="flex:1;background:var(--bad);color:#fff">Удалить</button></div></form>`;g.showModal();
   $('#dx').onclick=()=>g.close();
-  $('#dy').onclick=ev=>{ev.preventDefault();g.close();S.wos=S.wos.filter(x=>x.id!==id);const p=S.plans.find(x=>x.workoutId===id);render();
+  $('#dy').onclick=ev=>{ev.preventDefault();g.close();if(cur()?.id===id){restStop();forgetEntry()}S.wos=S.wos.filter(x=>x.id!==id);const p=S.plans.find(x=>x.workoutId===id);render();
     q[id]=(q[id]||Promise.resolve()).then(()=>S.db.doc('workouts/'+id).delete()).catch(e=>alertBox('Не удалось удалить: '+(e?.code||'приложение на Маке выключено')+'.'));
     if(p){p.done=false;p.workoutId=null;S.db.doc('plans/'+p.id).update({done:false,workoutId:null}).catch(()=>{})}};
 }
@@ -2106,7 +2351,7 @@ document.addEventListener('click',ev=>{
   if(d.bp){S.bp=d.bp;render();return}
   if(d.hf){S.hf=d.hf;render();return}
   if(d.demo){startDemo();return}
-  if(d.demoend){restStop();S.demo=null;for(const k of Object.keys(S.drafts))if(k.startsWith('demo/'))delete S.drafts[k];render();return}
+  if(d.demoend){restStop();gymCursor=null;forgetEntry();S.demo=null;for(const k of Object.keys(S.drafts))if(k.startsWith('demo/'))delete S.drafts[k];render();return}
   if('homeFood' in d){S.day=null;addEventListener('hashchange',()=>{if(S.view==='food')mealPick()},{once:true});location.hash='food';return}
   if(d.suggest!=null){if(S.view==='home')S.day=null;suggestDlg();return}
   if('addph' in d&&d.addph){if(S.demo){alertBox('В примере нельзя менять фото.');return}const i=$('#phIn');i.dataset.ex=d.addph;i.value='';i.click();return}
@@ -2144,6 +2389,7 @@ function render(){
   document.body.classList.toggle('homeview',sc==='h');
   $('nav').hidden=sc==='b'||sc==='h';
   for(const n of document.querySelectorAll('nav a')){n.hidden=SEC(n.dataset.v)!==sc;if(n.dataset.v===S.view)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')}
+  if(restOwner&&cur()?.id!==restOwner)restStop();
   const open=S.wos.find(w=>w.status==='open');
   $('#sub').textContent=open?'Идёт тренировка · '+(open.title||''):S.wos.length?'Тренировок записано: '+S.wos.filter(w=>w.status!=='open').length:'Дневник тренировок';
   if(sc==='h')$('#sub').textContent='Сводка дня';
@@ -2159,7 +2405,14 @@ const q={};
 async function saveW(w){const id=w.id;const body={...w};delete body.id;q[id]=(q[id]||Promise.resolve()).then(()=>S.db.doc('workouts/'+id).set(body)).catch(err=>{alertBox(err?.code==='conflict'?'Эту тренировку только что изменил помощник. Показываю его версию, последнее нажатие повторите.':'Не удалось сохранить: '+(err?.code||'приложение на Маке выключено')+'.')});return q[id]}
 function alertBox(t){const d=$('#dlg');d.innerHTML=`<div class="dl"><p>${esc(t)}</p><button class="btn acc" value="ok" onclick="this.closest('dialog').close()">Понятно</button></div>`;d.showModal()}
 const cur=()=>S.demo||S.wos.find(w=>w.status==='open');
-function mut(fn){const w=cur();if(!w)return;if(w===S.demo){fn(S.demo);render();return}const c=JSON.parse(JSON.stringify(w));fn(c);const i=S.wos.findIndex(x=>x.id===w.id);S.wos[i]=c;render();saveW(c)}
+function mut(fn){
+  const w=cur();if(!w)return;
+  const n=w.items.length,c=w===S.demo?w:JSON.parse(JSON.stringify(w));fn(c);
+  const added=c.items.length>n;
+  if(added){chooseItem(c,c.items.length-1);document.activeElement?.blur()}
+  if(w!==S.demo)S.wos[S.wos.findIndex(x=>x.id===w.id)]=c;
+  render();if(w!==S.demo)saveW(c);if(added)focusCard()
+}
 function startW(plan,trainer){
   if(cur())return;const t=today();const id=t+'-'+Math.random().toString(36).slice(2,7);
   const w={id,date:t,title:plan?plan.title:(trainer?'Тренировка с тренером':'Свободная тренировка'),trainer:!!trainer,status:'open',planId:plan?.id||null,startedAt:Date.now(),
@@ -2227,16 +2480,30 @@ document.addEventListener('click',ev=>{
   if(d.mealtoggle){const k=curDay()+'|'+d.mealtoggle;S.mealsOpen=S.mealsOpen||{};if(S.mealsOpen[k])delete S.mealsOpen[k];else S.mealsOpen[k]=true;render();return}
   if('mealsclose' in d){S.mealsOpen={};render();return}
   const w=cur();
+  if('restOptions' in d){restDialog();return}
+  if(w&&workoutAction(w,d))return;
   if(d.st&&w){const [ix,k,s]=d.st.split(':');const key=w.id+'/'+ix;const dr=S.drafts[key];const e=S.ex[w.items[ix].ex];const stp=k==='w'?(+e?.step||2.5):1;dr[k]=Math.max(0,Math.round(((+dr[k]||0)+(s==='+'?stp:-stp))*100)/100);render();return}
-  if(d.add&&w){const ix=+d.add;const dr=S.drafts[w.id+'/'+ix];if(dr.w===''||!dr.r)return;mut(c=>{c.items[ix].sets=[...(c.items[ix].sets||[]),{w:+dr.w,r:+dr.r,loggedAt:Date.now(),...(dr.warm?{warm:true}:{})}]});dr.warm=false;restStart();return}
-  if(d.del&&w){const [ix,si]=d.del.split(':').map(Number);mut(c=>{c.items[ix].sets.splice(si,1)});return}
+  if(d.add&&w){
+    const ix=+d.add,dr=S.drafts[w.id+'/'+ix];
+    if(!validSet(dr))return alertBox('Введите вес от нуля и целое число повторов больше нуля.');
+    const s={w:dr.w,r:dr.r,loggedAt:Date.now(),...(dr.warm?{warm:true}:{})};
+    dr.warm=false;addEntry(w,ix,s);return
+  }
+
   if(d.sst&&w){const [ix,pid,k,sg]=d.sst.split(':');const it=w.items[+ix];if(!it)return;const dr=splitDraft(w,it,+ix);const e=S.ex[pid];const stp=k==='w'?(+e?.step||2.5):1;const v=dr.parts[pid]||(dr.parts[pid]={w:'',r:10});v[k]=Math.max(0,Math.round(((+v[k]||0)+(sg==='+'?stp:-stp))*100)/100);render();return}
-  if(d.sadd&&w){const ix=+d.sadd;const it=w.items[ix];if(!it)return;const dr=splitDraft(w,it,ix);const round={},loggedAt=Date.now();for(const pid of splitParts(it)){const v=dr.parts[pid]||{};if(v.w===''||v.w==null||!v.r||+v.w<0)return;round[pid]={w:+v.w,r:+v.r,loggedAt}}mut(c=>{c.items[ix].sets=[...(c.items[ix].sets||[]),round]});restStart();return}
-  if(d.sdel&&w){const [ix,si]=d.sdel.split(':').map(Number);mut(c=>{c.items[ix].sets.splice(si,1)});return}
-  if(d.rm&&w){const ix=+d.rm;mut(c=>{c.items.splice(ix,1)});for(const k of Object.keys(S.drafts))if(k.startsWith(w.id+'/'))delete S.drafts[k];return}
+  if(d.sadd&&w){
+    const ix=+d.sadd,it=w.items[ix],dr=splitDraft(w,it,ix),round={},loggedAt=Date.now();
+    for(const pid of splitParts(it)){
+      const v=dr.parts[pid];if(!validSet(v))return alertBox('Проверьте вес и повторы в каждом упражнении сплита.');
+      round[pid]={w:v.w,r:v.r,loggedAt}
+    }
+    addEntry(w,ix,round);return
+  }
+
+
   if(d.finish&&S.demo)return;
   if(d.finish&&w){const g=$('#dlg');g.innerHTML=`<div class="dl"><h3>Завершить тренировку?</h3><p class="mute">${w.items.some(i=>i.cardio?.start&&!i.cardio.end)?'Таймер кардио остановится. ':''}Её можно будет посмотреть в «Истории». Потом приложение предложит цели на следующий раз.</p><div class="row"><button class="btn" id="no">Ещё нет</button><button class="btn acc" id="yes">Завершить</button></div></div>`;g.showModal();
-    $('#no').onclick=()=>g.close();$('#yes').onclick=async()=>{g.close();const pid=w.planId;mut(c=>{c.status='done';c.finishedAt=Date.now();for(const {cardio:x} of c.items)if(x?.start&&!x.end){x.end=c.finishedAt;x.autoEnd=true}});if(pid){const p=S.plans.find(x=>x.id===pid);if(p){try{await S.db.doc('plans/'+pid).update({done:true,workoutId:w.id})}catch(e){}}}S.view='history';S.hist='date';location.hash='history';progressDlg(w.id)};return}
+    $('#no').onclick=()=>g.close();$('#yes').onclick=async()=>{g.close();restStop();forgetEntry();const pid=w.planId;mut(c=>{c.status='done';c.finishedAt=Date.now();for(const {cardio:x} of c.items)if(x?.start&&!x.end){x.end=c.finishedAt;x.autoEnd=true}});if(pid){const p=S.plans.find(x=>x.id===pid);if(p){try{await S.db.doc('plans/'+pid).update({done:true,workoutId:w.id})}catch(e){}}}S.view='history';S.hist='date';location.hash='history';progressDlg(w.id)};return}
 });
 document.addEventListener('change',ev=>{
   const t=ev.target;if(t.id==='hfx'){S.hfx=t.value;render();return}const w=cur();if(!w)return;const d=t.dataset;
