@@ -112,6 +112,45 @@ html:has(.tdBar):has(#rest:not([hidden])){scroll-padding-bottom:calc(var(--dock)
 .tdResult .homeTitle .tdOK,.tdResult .tdOK svg{color:var(--ok)}
 @media(max-width:365px){.tdStats div{min-width:46%}.tdHero .heroActions .btn{font-size:13px}.tdHero .heroActions .acc{font-size:16px}.tdPair .btn{font-size:14px}.tdBar .btn span{font-size:13px}}
 
+
+.bm{font-variant-numeric:tabular-nums}
+.bm .seg button{min-height:42px;padding:5px 2px}
+.bmGrid,.bmFigure{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:center;margin:12px 0}
+.bmGrid .fld{width:100%;padding-inline:6px;font-size:15px}
+.bm .btn,.bmLink,.bmLine,.bmDue{display:flex;align-items:center;justify-content:center;gap:7px}
+.bmLine,.bmDue{justify-content:space-between}
+.bmLine h3{margin:0;overflow-wrap:anywhere}
+.bmLink,.bmDue{border:0;background:transparent;color:light-dark(#805f00,var(--acc));font-size:14px;font-weight:650;min-height:44px;padding:0}
+.bmDue{background:var(--card);padding:10px 14px;border-radius:13px;width:100%;margin:9px 0}
+.bmTile{height:100%;text-align:left;border:none;border-radius:17px;background:var(--card);padding:13px;font-size:14px;font-weight:600}
+.bmTile svg{width:15px;color:var(--mute);flex-shrink:0}
+.bmTile strong{display:block;font-size:clamp(23px,6.5vw,29px);letter-spacing:-.6px;margin:3px 0}
+.bm small,.bmTile b{display:block;font-size:13px;color:var(--mute);font-weight:450}
+.bmTile b{color:var(--ink);font-weight:550;min-height:19px}
+.bmTrack{height:5px;border-radius:5px;background:var(--line);margin:11px 0 8px;overflow:hidden}
+.bmTrack i{height:100%;display:block;background:var(--acc)}
+.bm .wide,.bm .card{margin:12px 0}
+.bm .card>.seg{margin-top:12px}
+.bmHist details{border-top:1px solid var(--line);padding:12px 0}
+.bmHist summary{font-weight:650;cursor:pointer}
+.bmHist summary small{margin:3px 0 0 20px}
+.bmHist .bmLine,.bmFigure+.bmLine,.bmFigure~.bmLine{padding:6px 0;font-size:14px}
+.bmFigure{grid-template-columns:1fr 30% 1fr;text-align:center;gap:5px}
+.bmFigure svg{grid-area:1/2/3/3;width:100%;color:var(--mute)}
+.bmFigure strong{display:block;font-size:18px}
+.bmFigure span{font-size:13px}
+.bm .ib-result{font-size:clamp(12px,3.55vw,15px)}
+.bm .ib-result td:first-child{overflow-wrap:anywhere}
+.bm .tip{display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}
+.bm .tip b{font-size:25px}
+@media(max-width:370px){.bmTile{padding:10px}.bmGrid{gap:7px}.bmGrid .fld{font-size:14px}.bm .btn{padding-inline:7px}.bm .card{padding:11px}.bmTile small{font-size:12px}}
+
+#bmPrev,#bmNext{font-size:27px;min-width:38px}
+#bmPrev:disabled,#bmNext:disabled{color:var(--mute);opacity:.4}
+.bm .tip{height:auto;justify-content:center;font-size:13px}
+.bmGrid label.btn{display:flex;align-items:center;justify-content:center;padding-inline:4px}
+.bm .bmTile .bmLine{flex-wrap:wrap;gap:2px}
+
 </style>
 </head>
 <body>
@@ -647,6 +686,8 @@ const who=d=>WHO[d?.updatedBy]?`<span class="tag">внёс: ${WHO[d.updatedBy]}<
 /* ---------- views ---------- */
 
 const homeIcons={
+ bmCamera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+ bmShare:'M12 15V2M7 7l5-5 5 5M5 11H3v10h18V11h-2',
   walk:'M6 15c-2 0-3-3-2-6s2-4 4-4 3 3 2 6l-1 4zM6 18h3v1a1.5 1.5 0 0 1-3 0zM15 12l-1-4c-1-3 0-6 2-6s4 2 4 5-1 5-2 5zM16 15h3v1a1.5 1.5 0 0 1-3 0z',
   sugar:'M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12ZM9 14q0 3 3 3',
   arrow:'M5 12h14m-6-6 6 6-6 6',chev:'M9 6l6 6-6 6',
@@ -736,7 +777,7 @@ function vHome(){
     </div>
     <section class="card"><div class="homeTitle"><a href="#body" class="homeJump"><h3>Тело ${hi('chev')}</h3></a><button class="homeMeasure" data-bodyadd="1">＋ Вес и талия</button></div>
     <a class="homeJump homeReadings" href="#body">${metrics.join('')}</a></section>
-    ${waistHtml()}
+    ${bodyReminders()}
   </div>`
 }
 
@@ -1773,19 +1814,30 @@ function energyInfoDlg(d){
 function drawLines(){for(const svg of document.querySelectorAll('svg[data-line]')){
   const p=JSON.parse(svg.dataset.pts||'[]'),tip=document.querySelector(`[data-tipfor="${svg.dataset.line}"]`),W=svg.clientWidth||320,H=svg.clientHeight||200,L=34,R=16,T=14,B=26,low=+svg.dataset.low||null;
   if(!p.length){svg.innerHTML='<text x="10" y="40">Пока нет данных</text>';continue}
-  const vs=p.map(q=>q.v).concat(low||[]);let lo=Math.floor(Math.min(...vs)-(low?1.5:.5)),hi=Math.ceil(Math.max(...vs)+.5);
+  const band=JSON.parse(svg.dataset.band||'[]');
+  const vs=p.map(q=>q.v).concat(low||[],band.filter(v=>v!=null));let lo=Math.floor(Math.min(...vs)-(low?1.5:.5)),hi=Math.ceil(Math.max(...vs)+.5);
   const x0=p[0].x,x1=p[p.length-1].x,X=v=>x1===x0?(L+W-R)/2:L+(v-x0)*(W-L-R)/(x1-x0),Y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
-  let s='';for(const f of [0,.5,1]){const v=lo+(hi-lo)*f;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${esc(nf(v))}</text>`}
+  let s='';
+  if(band.length){
+    const top=Y(band[1]??hi),bottom=Y(band[0]??lo);
+    s+=`<rect x="${L}" width="${W-L-R}" y="${top}" height="${bottom-top}" fill="var(--ok)" opacity=".14"/>`;
+    for(const v of new Set(band))if(v!=null)s+=`<path d="M${L} ${Y(v)}H${W-R}" stroke="var(--ok)" stroke-dasharray="5 3"/>`
+  }
+  for(const f of [0,.5,1]){const v=lo+(hi-lo)*f;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${esc(nf(v))}</text>`}
   if(low)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(low)}" y2="${Y(low)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W-R}" y="${Y(low)+14}" text-anchor="end">${esc(svg.dataset.reflabel||'низкий '+nf(low))}</text>`;
   const c='light-dark(#9a7400,#f5c400)';
   if(svg.dataset.line!=='sugar')s+=`<polyline fill="none" stroke-width="2" stroke-linejoin="round" style="stroke:${c}" points="${p.map(q=>X(q.x)+','+Y(q.v)).join(' ')}"/>`;
   s+=p.map(q=>`<circle cx="${X(q.x)}" cy="${Y(q.v)}" r="4" stroke="var(--card)" stroke-width="2" style="fill:${low&&svg.dataset.line==='sugar'&&q.v<low?'var(--bad)':c}"/>`).join('');
   s+=`<text x="${L}" y="${H-6}">${esc(p[0].d)}</text>${p.length>1?`<text x="${W-R}" y="${H-6}" text-anchor="end">${esc(p[p.length-1].d)}</text>`:''}<line class="ch" y1="${T}" y2="${H-B}" stroke="var(--mute)" visibility="hidden"/>`;
   svg.innerHTML=s;svg.style.touchAction='pan-y';svg.tabIndex=0;let at=p.length-1;
-  const show=(i,line)=>{at=i;const q=p[i];tip.textContent='';const b=document.createElement('b');b.textContent=nf(q.v);const m=document.createElement('span');m.className='mute';m.textContent=' '+q.tip;tip.append(b,m);const l=svg.querySelector('.ch');l.setAttribute('x1',X(q.x));l.setAttribute('x2',X(q.x));l.setAttribute('visibility',line?'visible':'hidden')};
+  const show=(i,line)=>{at=i;if(svg.dataset.line==='bm'){$('#bmPrev').disabled=!at;$('#bmNext').disabled=at===p.length-1}const q=p[i];tip.textContent='';const b=document.createElement('b');b.textContent=nf(q.v);const m=document.createElement('span');m.className='mute';m.textContent=' '+q.tip;tip.append(b,m);const l=svg.querySelector('.ch');l.setAttribute('x1',X(q.x));l.setAttribute('x2',X(q.x));l.setAttribute('visibility',line?'visible':'hidden')};
+  if(svg.dataset.line==='bm'){
+    $('#bmPrev').onclick=()=>show(Math.max(0,at-1),true);
+    $('#bmNext').onclick=()=>show(Math.min(p.length-1,at+1),true);
+  }
   show(at,false);
   svg.onpointermove=svg.onpointerdown=e=>{const x=e.clientX-svg.getBoundingClientRect().left;let k=0;p.forEach((q,i)=>{if(Math.abs(X(q.x)-x)<Math.abs(X(p[k].x)-x))k=i});show(k,true)};
-  svg.onpointerleave=()=>show(p.length-1,false);
+  svg.onpointerleave=()=>{if(svg.dataset.line!=='bm')show(p.length-1,false)};
   svg.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();show(Math.max(0,Math.min(p.length-1,at+k)),true)}};
 }}
 /* ---------- питание: запись ---------- */
@@ -2188,43 +2240,198 @@ function sugDlg(id,date){
  }
 }
 
-function bodyDlg(){
-  const g=$('#dlg');g.innerHTML=`<form class="dl" method="dialog"><h3>Вес и талия</h3><div class="two">${inp('bw','Вес, кг','','inputmode="decimal"')}${inp('bt','Талия, см','','inputmode="decimal"')}</div><div style="margin-top:10px">${inp('bd','Дата',today(),'type="date" max="'+today()+'"')}</div><p id="be" class="low"></p><div class="row"><button class="btn" type="button" id="bx">Отмена</button><button class="btn acc" id="bo" style="flex:1">Сохранить</button></div></form>`;g.showModal();
+function bodyDlg(date){
+  
+  const g=$('#dlg');g.innerHTML=`<form class="dl" method="dialog"><h3>Вес и талия</h3><div class="two">${inp('bw','Вес, кг','','inputmode="decimal"')}${inp('bt','Талия, см','','inputmode="decimal"')}</div><div style="margin-top:10px">${inp('bd','Дата',date||today(),'type="date" max="'+today()+'"')}</div><p id="be" class="low"></p><div class="row"><button class="btn" type="button" id="bx">Отмена</button><button class="btn acc" id="bo" style="flex:1">Сохранить</button></div></form>`;g.showModal();
+  const fill=()=>{const r=S.body.find(x=>x.date===$('#bd').value);$('#bw').value=nf(r?.weight);$('#bt').value=nf(r?.waist)};
+  fill();$('#bd').disabled=!!date;$('#bd').onchange=fill;
   $('#bx').onclick=()=>g.close();
-  $('#bo').onclick=ev=>{ev.preventDefault();const w=val('bw'),t=val('bt'),d=$('#bd').value;if(!d||(w==null&&t==null)||(w!=null&&!(w>30&&w<250))||(t!=null&&!(t>40&&t<200))){$('#be').textContent='Проверьте числа.';return}
-    const o=S.body.find(b=>b.date===d),b={source:'Весы',...(o||{}),id:d,date:d,...(w!=null?{weight:w}:{}),...(t!=null?{waist:t}:{})};S.body=[...S.body.filter(x=>x.date!==d),b];g.close();render();save('body/'+d,b)};
+  $('#bo').onclick=ev=>{ev.preventDefault();const w=val('bw'),t=val('bt'),d=$('#bd').value;if(!d||d>today()||(w==null&&t==null)||(w!=null&&!(w>30&&w<250))||(t!=null&&!(t>40&&t<200))){$('#be').textContent='Проверьте числа.';return}
+    const o=S.body.find(b=>b.date===d),b={source:'Весы',...(o||{}),id:d,date:d,...(w!=null?{weight:w}:{}),...(t!=null?{waist:t}:{})};if(o){const diff=['weight','waist'].filter(k=>o[k]!=null&&o[k]!==b[k]).map(k=>bodyNames[k]+' '+nf(o[k])+' → '+nf(b[k]));
+    if(diff.length&&!confirm('Изменить замер '+bodyDate(d)+' · '+(o.source||'Весы')+'?\n'+diff.join('\n')))return}
+    S.body=[...S.body.filter(x=>x.date!==d),b];g.close();render();save('body/'+d,b)};
 }
 /* ---------- тело: вес, талия, InBody и цель (data/settings/body.json) ---------- */
 const SEC=v=>v==='home'?'h':['food','sugar','totals'].includes(v)?'f':v==='body'?'b':'t';
 const gTxt=g=>g==null?'':Array.isArray(g)?(g[0]!=null&&g[1]!=null?nf(g[0])+'–'+nf(g[1]):g[1]!=null?'≤ '+nf(g[1]):g[0]!=null?'≥ '+nf(g[0]):''):'≈ '+nf(g);
-const gOk=(g,v)=>Array.isArray(g)&&v!=null&&(g[0]==null||v>=g[0])&&(g[1]==null||v<=g[1]);
-const gRef=(g,v)=>!Array.isArray(g)?g:g[0]==null?g[1]:g[1]==null||v==null?g[0]:Math.abs(v-g[0])<Math.abs(v-g[1])?g[0]:g[1];
 const r0=v=>v==null?'—':nf(v);
-function vBody(){
-  const all=[...S.body].sort((a,b)=>b.date.localeCompare(a.date)),ib=all.filter(b=>b.source==='InBody'),G=S.goal?.goal||{},li=ib[0]||{},last=k=>all.find(b=>b[k]!=null);
-  const tile=(lbl,v,dt,gs,ok)=>`<div class="bt1"><small>${esc(lbl)}</small><b>${esc(v)}</b>${dt?`<small>${esc(dt)}</small>`:''}${gs?`<small${ok?' style="color:var(--ok);font-weight:700"':''}>цель ${esc(gs)}${ok?' ✓':''}</small>`:''}</div>`;
-  const w=last('weight'),t=last('waist'),ds=b=>dmS(b.date)+'.'+b.date.slice(2,4),tl=[];
-  if(w)tl.push(tile('Вес, кг',nf(w.weight),ds(w),gTxt(G.weight),gOk(G.weight,w.weight)));
-  if(t)tl.push(tile('Талия, см',nf(t.waist),ds(t),gTxt(G.waist),gOk(G.waist,t.waist)));
-  for(const [k,l] of [['fatPct','Жир, %'],['fatKg','Жир, кг'],['muscle','Мышцы, кг'],['visceral','Висцеральный жир'],['score','Баллы InBody']])if(li[k]!=null)tl.push(tile(l,nf(li[k]),ds(li),gTxt(G[k]),gOk(G[k],li[k])));
-  if(li.legR!=null||li.legL!=null)tl.push(tile('Ноги П / Л, %',r0(li.legR)+' / '+r0(li.legL),ds(li),G.legR||G.legL?gTxt(G.legR)+' / '+gTxt(G.legL):'',gOk(G.legR,li.legR)&&gOk(G.legL,li.legL)));
-  if(li.armR!=null||li.armL!=null)tl.push(tile('Руки П / Л, %',r0(li.armR)+' / '+r0(li.armL),ds(li),G.armR||G.armL?gTxt(G.armR)+' / '+gTxt(G.armL):'',gOk(G.armR,li.armR)&&gOk(G.armL,li.armL)));
-  const from=S.bp==='all'?'':shift(today(),S.bp==='3m'?-92:-366);
-  const P=(arr,k)=>[...arr].reverse().filter(b=>b[k]!=null&&b.date>=from).map(b=>({x:new Date(b.date).getTime(),v:b[k],d:ds(b),tip:dm(b.date)+(b.source?' · '+b.source:'')}));
-  const ch=(id,title,arr,k)=>{const pts=P(arr,k),g=G[k],ref=g==null?null:gRef(g,pts.length?pts[pts.length-1].v:null);return `<div class="card"><h3>${esc(title)}</h3><div class="tip" data-tipfor="${id}"></div><svg class="chart" data-line="${id}" ${ref!=null?`data-low="${esc(ref)}" data-reflabel="${esc('цель '+gTxt(g))}"`:''} role="img" aria-label="${esc(title)} по датам, все значения есть в таблице ниже" data-pts='${esc(JSON.stringify(pts))}'></svg></div>`};
-  const sc=all.filter(b=>b.source!=='InBody');
-  const c=(v,f=nf)=>v==null?'—':esc(f(v)),legs=b=>b.legR==null&&b.legL==null?'—':r0(b.legR)+' / '+r0(b.legL);
-  return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(S.goal?.title||'Сейчас')}</h3><button class="btn ghost" data-goaledit="1">Изменить цель</button></div>${tl.length?`<div class="btl">${tl.join('')}</div>`:'<p class="mute">Замеров пока нет.</p>'}</div>
-  <div class="two" style="margin:0 0 12px"><button class="btn acc" data-inbodyadd="1">+ InBody</button><button class="btn ghost" data-bodyadd="1">+ вес и талия</button></div>
-  <button class="btn acc" style="width:100%;margin-bottom:12px" data-ibphoto="1">Загрузить InBody по фото</button>
-  ${waistHtml()}<div class="seg" role="group" aria-label="Период графиков">${[['3m','3 месяца'],['1y','Год'],['all','Всё время']].map(([k,l])=>`<button data-bp="${k}" aria-pressed="${S.bp===k}">${l}</button>`).join('')}</div>
-  ${ch('weight','Вес, кг',all,'weight')}${ch('fat','Жир, %',ib,'fatPct')}${ch('muscle','Мышцы, кг',ib,'muscle')}
-  <div class="card"><h3>Замеры InBody</h3><div class="tw"><table class="bt"><thead><tr><th>Дата</th><th>Вес</th><th>Мышцы</th><th>Жир %</th><th>Жир кг</th><th>Висц.</th><th>Ноги П/Л</th><th>Баллы</th></tr></thead><tbody>
-   ${ib.map(b=>`<tr><td><button class="lnk" data-inbody="${esc(b.date)}" aria-label="Исправить замер ${esc(dm(b.date))}">${esc(ds(b))}</button></td><td>${c(b.weight)}</td><td>${c(b.muscle)}</td><td>${c(b.fatPct)}</td><td>${c(b.fatKg)}</td><td>${c(b.visceral)}</td><td>${legs(b)}</td><td>${c(b.score)}</td></tr>`).join('')}
-   ${Object.keys(G).length?`<tr class="gl"><td>Цель</td><td>${esc(gTxt(G.weight))}</td><td>${esc(gTxt(G.muscle))}</td><td>${esc(gTxt(G.fatPct))}</td><td>${esc(gTxt(G.fatKg))}</td><td>${esc(gTxt(G.visceral))}</td><td>${esc(gTxt(G.legR))} / ${esc(gTxt(G.legL))}</td><td>${esc(gTxt(G.score))}</td></tr>`:''}
-  </tbody></table></div><p class="mute" style="margin:8px 0 0">Нажмите на дату, чтобы посмотреть или исправить замер.</p></div>
-  <div class="card"><h3>Вес и талия с весов</h3>${sc.map(b=>`<div class="ses"><div class="row" style="justify-content:space-between"><b>${[b.weight!=null&&nf(b.weight)+' кг',b.waist!=null&&'талия '+nf(b.waist)+' см'].filter(Boolean).map(esc).join(' · ')}</b><span class="mute">${esc(dm(b.date))}${b.note?' · '+esc(b.note):''}</span></div></div>`).join('')||'<p class="mute">Пока нет.</p>'}</div>`;
+const bodyUI={tab:0,key:'weight',extra:false,first:'',last:'',expanded:new Set()};
+const bodyRows=()=>S.body.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)).sort((a,b)=>a.date.localeCompare(b.date));
+const bodyDate=dm;
+const bodyGoal=k=>S.goal?.goal?.[k];
+const bodyNames={weight:'Вес',waist:'Талия',fatPct:'Жир',muscle:'Мышцы',fatKg:'Масса жира',score:'Баллы InBody',visceral:'Висцеральный жир',armL:'Левая рука',armR:'Правая рука',legL:'Левая нога',legR:'Правая нога'};
+const bodyUnit=k=>GF.find(x=>x[0]===k)[1].split(', ')[1]||'';
+const bodyNum=(k,v)=>v==null?'—':nf(v)+' '+bodyUnit(k);
+const bodyDiff=(a,b)=>a==null||b==null?'—':(b>a?'+':'')+nf(b-a);
+function bodyGap(g,v){
+ if(g==null||v==null)return null;
+ const [lo,hi]=Array.isArray(g)?g:[g,g];
+ return lo!=null&&v<lo?lo-v:hi!=null&&v>hi?hi-v:0
 }
+function bodyChange(k,a,b,unit=false){
+ const trend=b==null?'same':ibTrend(bodyGoal(k),a,b);
+ return `<span class="${'ib-'+trend}">${bodyDiff(a,b)}${unit&&a!=null&&b!=null?' '+(bodyUnit(k)==='%'?'п.п.':bodyUnit(k)):''}</span>`
+}
+function bodyTile(rows,k){
+ const arr=rows.filter(r=>r[k]!=null),r=arr.at(-1),v=r?.[k],g=bodyGoal(k),gap=bodyGap(g,v);
+ const start=arr.find(x=>bodyGap(g,x[k])!==0),base=bodyGap(g,start?.[k]);
+ const progress=gap==null?0:gap===0?100:Math.max(0,100*(1-Math.abs(gap/base)));
+ return `<button class="bmTile" data-bgoal="${k}"><span class="bmLine">${bodyNames[k]}${hi('chev')}</span>
+ <strong>${bodyNum(k,v)}</strong><div class="bmLine">${arr.length>1?bodyChange(k,arr.at(-2)[k],v):'—'}<small>${r?bodyDate(r.date):'Нет замеров'}</small></div>
+ <div class="bmTrack"><i style="width:${progress}%;${gap===0?'background:var(--ok)':''}"></i></div>
+ <small>${g==null?'Задать цель':'Цель '+gTxt(g)}</small><b>${gap==null?'':gap===0?'✓ В цели':(gap>0?'↑ ':'↓ ')+nf(Math.abs(gap))+' '+(bodyUnit(k)==='%'?'п.п.':bodyUnit(k))+' до цели'}</b></button>`
+}
+function bodyHistory(rows){
+ return `<section class="card bmHist"><h3>История замеров</h3>${[...rows].reverse().map(r=>`<details data-bdate="${r.date}" ${bodyUI.expanded.has(r.date)?'open':''}><summary>${bodyDate(r.date)} · ${r.source==='InBody'?'InBody':'Вес и талия'}<small>${['weight','waist','muscle'].filter(k=>r[k]!=null).map(k=>bodyNames[k]+' '+bodyNum(k,r[k])).join(' · ')}</small></summary>
+ ${GF.filter(([k])=>r[k]!=null).map(([k])=>`<div class="bmLine">${bodyNames[k]}<b>${bodyNum(k,r[k])}</b></div>`).join('')}
+ ${r.note?`<p class="mute" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.note)}</p>`:''}
+ <button class="btn wide" data-bedit="${r.date}">Исправить замер</button>
+ ${r.source==='InBody'?`<button class="btn ghost wide" data-bscale="${r.date}">Вес и талия</button>`:''}</details>`).join('')||'<p class="mute">Здесь появятся сохранённые замеры.</p>'}</section>`
+}
+document.addEventListener('toggle',e=>{
+ const d=e.target.dataset?.bdate;if(d&&e.target.isConnected)bodyUI.expanded[e.target.open?'add':'delete'](d)
+},true);
+function bodyPeriod(rows){
+ const n={'1m':1,'3m':3,'1y':12}[S.bp];
+ if(!n)return rows;
+ const d=new Date(today()+'T12:00:00'),day=d.getDate();
+ d.setDate(1);d.setMonth(d.getMonth()-n);
+ d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));
+ return rows.filter(r=>new Date(r.date+'T12:00:00')>=d)
+}
+function bodyGraph(rows){
+ const k=bodyUI.key,g=bodyGoal(k),arr=bodyPeriod(rows).filter(r=>r[k]!=null);
+ const pts=arr.map(r=>({v:r[k],x:Date.parse(r.date),tip:bodyDate(r.date)+' · '+(r.source||'Весы'),d:bodyDate(r.date)}));
+ const range=g==null?[]:Array.isArray(g)?g:[g,g];
+ return `<section class="card"><select class="fld" aria-label="Показатель графика" id="bmMetric">${GF.map(([id,l])=>`<option value="${id}" ${id===k?'selected':''}>${l}</option>`).join('')}</select>
+ <div class="seg">${[['1m','Месяц'],['3m','3 мес.'],['1y','Год'],['all','Всё']].map(([id,l])=>`<button data-bp="${id}" aria-pressed="${S.bp===id}">${l}</button>`).join('')}</div>
+ ${arr.length?`<div class="bmLine"><button class="bmLink" aria-label="Предыдущий замер" id="bmPrev">‹</button><div class="tip" data-tipfor="bm"></div><button class="bmLink" aria-label="Следующий замер" id="bmNext">›</button></div><svg class="chart" data-line="bm" data-band="${esc(JSON.stringify(range))}" data-pts="${esc(JSON.stringify(pts))}" role="img" aria-label="Динамика, ${bodyNames[k]}"></svg>
+ <div class="bmLine">За период <b>${arr.length>1?bodyChange(k,arr[0][k],arr.at(-1)[k],true):'Один замер'}</b></div>
+ <button class="bmLink" data-bgoal="${k}">${g==null?'Задать цель':'Цель '+gTxt(g)+' '+bodyUnit(k)} ${hi('chev')}</button>
+ <small>Нажми на график для выбора даты. ${bodyUnit(k)==='%'?'Изменение в процентных пунктах.':''}</small>`:'<p>За этот период замеров нет. Выбери другой период или показатель.</p>'}</section>
+ ${bodyHistory(arr)}`
+}
+function bodyBalance(a,b){
+ const side=(part,s)=>{const k=part+s;return `<div><small>${bodyNames[k]}</small><strong>${bodyNum(k,b[k])}</strong>${bodyChange(k,a?.[k],b[k],true)}</div>`};
+ return `<section class="card"><h3>Баланс тела</h3><small>${bodyDate(b.date)} · вид спереди</small>
+ <div class="bmFigure">${side('arm','R')}<svg viewBox="0 0 100 210" aria-hidden="true" fill="currentColor">
+ <ellipse cx="50" cy="18" rx="13" ry="16"/><path d="M42 34Q40 39 24 42L32 77Q36 87 31 100L30 110Q50 118 70 110L69 100Q64 87 68 77L76 42Q60 39 58 34Q50 40 42 34"/>
+ <g fill="var(--acc)">${['','translate(100 0) scale(-1 1)'].map(t=>`<g transform="${t}"><path d="M21 43Q13 45 13 58L9 79 4 109Q0 126 9 121L14 109 23 81 28 72Z"/><path d="M30 114Q27 131 33 157Q30 170 37 195L31 202Q28 207 45 205L46 157 49 118Z"/></g>`).join('')}</g></svg>${side('arm','L')}${side('leg','R')}${side('leg','L')}</div>
+ ${['arm','leg'].map(p=>`<div class="bmLine">${p==='arm'?'Разница рук':'Разница ног'}<b>${b[p+'L']==null||b[p+'R']==null?'—':nf(Math.abs(b[p+'L']-b[p+'R']))+' п.п.'}</b></div>`).join('')}
+ <small>${a?'Под значениями — изменение с '+bodyDate(a.date)+' в процентных пунктах.':'Для сравнения нужен ещё один замер.'}</small></section>`
+}
+function bodyCompare(ib){
+ const b=ib.find(r=>r.date===bodyUI.last)||ib.at(-1);
+ if(!b)return '<div class="card">Добавь первый InBody, чтобы увидеть состав тела.</div>';
+ const a=ib.find(r=>r.date===bodyUI.first&&r.date<b.date)||ib[ib.indexOf(b)-1];
+ const sel=(id,title,list,r)=>`<label><span class="lbl">${title}</span><select class="fld" id="${id}">${list.map(x=>`<option value="${x.date}" ${r===x?'selected':''}>${bodyDate(x.date)}</option>`).join('')}</select></label>`;
+ return `<section class="card"><h3>Сравнение InBody</h3>${a?`<div class="bmGrid">${sel('bmFrom','Было',ib.slice(0,ib.indexOf(b)),a)}${sel('bmTo','Стало',ib.slice(1),b)}</div>
+ <table class="ib-result"><thead><tr><th>Показатель</th><th>Было</th><th>Стало</th><th>Разница</th></tr></thead><tbody>
+ ${GF.filter(([k])=>a[k]!=null||b[k]!=null).map(([k,l])=>`<tr><td>${k==='visceral'?'Висц. жир':l}</td><td>${r0(a[k])}</td><td>${r0(b[k])}</td><td>${bodyChange(k,a[k],b[k])}</td></tr>`).join('')}</tbody></table>
+ <div class="ib-key"><span class="ib-near">● Ближе к цели</span><span class="ib-far">● Дальше от цели</span></div><small>Для процентов разница указана в п.п.</small>`:'<p>Для сравнения нужен второй замер.</p>'}</section>${bodyBalance(a,b)}${bodyHistory(ib)}`
+}
+function vBody(){
+ const rows=bodyRows(),ib=rows.filter(r=>r.source==='InBody'),u=bodyUI;
+ return `<div class="bm"><div class="seg">${['Обзор','Динамика','InBody'].map((l,i)=>`<button data-btab="${i}" aria-pressed="${i===u.tab}">${l}</button>`).join('')}</div>
+ <div class="bmGrid"><button class="btn acc" data-bodyadd="1">${hi('plus')} Замер</button><button class="btn" data-ibphoto="1">${hi('bmCamera')} InBody</button></div>
+ ${u.tab===0?`<div class="bmLine"><h3>${esc(S.goal?.title||'Мои цели')}</h3><button class="bmLink" data-goaledit="1">Изменить</button></div>
+ <div class="bmGrid">${[...['weight','waist','fatPct','muscle'],...(u.extra?['fatKg','visceral','score','armL','armR','legL','legR']:[])].map(k=>bodyTile(rows,k)).join('')}</div>
+ <button class="btn ghost wide" data-bmore="1">${u.extra?'Свернуть':'Все показатели'}</button>
+ <small>Изменения с прошлого замера. Шкала — прогресс от первого замера вне цели.</small>
+ ${bodyReminders()}`:u.tab===1?bodyGraph(rows):bodyCompare(ib)}
+ <button class="btn wide" data-bshare="1">${hi('bmShare')} Поделиться прогрессом</button>
+ ${u.tab===0?bodyHistory(rows):''}</div>`
+}
+function bodyShare(){
+ const rows=bodyRows(),g=$('#dlg');
+ if(!rows.length)return alertBox('Сначала добавь замер.');
+ const dates=(id,name,d)=>`<label><span class="lbl">${name}</span><select class="fld" id="${id}">${rows.map(r=>`<option value="${r.date}" ${d===r.date?'selected':''}>${bodyDate(r.date)}</option>`).join('')}</select></label>`;
+ const ib=rows.filter(r=>r.source==='InBody'),last=ib.find(r=>r.date===bodyUI.last)||ib.at(-1),prev=ib.find(r=>r.date===bodyUI.first&&r.date<last.date)||ib[ib.indexOf(last)-1];
+ const pair=bodyUI.tab===2&&last?[prev||last,last]:bodyUI.tab===1?bodyPeriod(rows):rows;
+ g.innerHTML=`<div class="dl"><h3>Поделиться прогрессом</h3>
+ <div class="bmGrid">${dates('bmA','С',pair[0]?.date||rows[0].date)}${dates('bmB','По',pair.at(-1)?.date||rows.at(-1).date)}</div>
+ <p class="mute">Только выбранные показатели. Для каждого берём первый и последний замеры за период.</p>
+ <div id="bmChecks"></div><p id="bmMsg" role="status"></p>
+ <div class="bmGrid"><button class="btn" id="bmCancel">Отмена</button><button class="btn acc" id="bmPreview">Просмотр</button></div></div>`;
+ g.showModal();
+ const choices=new Set(['weight','waist','fatPct','muscle']);
+ let list=[];
+ function update(){
+  const arr=rows.filter(r=>r.date>=$('#bmA').value&&r.date<=$('#bmB').value);
+  list=GF.map(([k,l])=>({k,l,pts:arr.filter(r=>r[k]!=null)})).filter(x=>x.pts.length);
+  $('#bmChecks').innerHTML=list.map(({k,l,pts})=>`<label class="setl">${l} · ${nf(pts.at(-1)[k])}<input type="checkbox" value="${k}" ${choices.has(k)?'checked':''}></label>`).join('');
+  $('#bmMsg').textContent=!arr.length?'Проверь порядок дат.':!list.some(x=>choices.has(x.k))?'Выбери хотя бы один показатель.':'';
+  $('#bmPreview').disabled=!!$('#bmMsg').textContent
+ }
+ $('#bmA').onchange=$('#bmB').onchange=update;
+ $('#bmChecks').onchange=e=>{choices[e.target.checked?'add':'delete'](e.target.value);update()};
+ $('#bmCancel').onclick=()=>g.close();update();
+ $('#bmPreview').onclick=()=>{
+  const selected=list.filter(x=>choices.has(x.k));if(!selected.length)return;
+  const canvas=document.createElement('canvas');canvas.width=960;canvas.height=230+selected.length*156;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#151618';ctx.fillRect(0,0,960,canvas.height);
+  function print(t,x,y,size,color='#fff',align='left'){
+   ctx.fillStyle=color;ctx.font='600 '+size+'px system-ui';ctx.textAlign=align;ctx.fillText(t,x,y)
+  }
+  print('МОЙ ПРОГРЕСС',50,78,46,'#f5c400');print(bodyDate($('#bmA').value)+' — '+bodyDate($('#bmB').value),50,135,34);
+  selected.forEach(({k,l,pts},i)=>{
+   const a=pts[0],b=pts.at(-1),y=183+i*156;
+   ctx.fillStyle='#25272a';ctx.beginPath();ctx.roundRect(36,y,888,140,24);ctx.fill();
+   print(l,64,y+53,35);print(a===b?bodyDate(a.date):bodyDate(a.date)+' → '+bodyDate(b.date),64,y+103,25,'#babdc3');
+   print(a===b?nf(b[k]):nf(a[k])+' → '+nf(b[k]),890,y+53,38,'#fff','right');
+   if(a!==b)print(bodyDiff(a[k],b[k])+' '+(bodyUnit(k)==='%'?'п.п.':bodyUnit(k)),890,y+104,31,'#f5c400','right')
+  });
+  canvas.toBlob(blob=>{
+   if(!g.open||!$('#bmPreview'))return;
+   if(!blob){$('#bmMsg').textContent='Не удалось создать картинку.';return}
+   const file=new File([blob],'progress.png',{type:'image/png'}),url=URL.createObjectURL(blob);
+   const panel=g.firstElementChild;panel.hidden=true;
+   const box=document.createElement('div');box.className='dl';g.append(box);
+   box.innerHTML=`<img style="width:100%;border-radius:14px" alt="Предпросмотр прогресса" src="${url}"><div class="bmGrid"><button id="bmBack" class="btn">Назад</button><a class="btn acc" download="progress.png" href="${url}">Сохранить</a></div>${navigator.canShare?.({files:[file]})?'<button class="btn wide acc" id="bmSend">Отправить</button>':''}<button class="btn ghost wide" id="bmClose">Закрыть</button>`;
+   g.scrollTop=0;
+   $('#bmBack').onclick=()=>{box.remove();panel.hidden=false;URL.revokeObjectURL(url)};
+   $('#bmClose').onclick=()=>g.close();
+   g.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
+   if($('#bmSend'))$('#bmSend').onclick=()=>navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')alert('Сохрани картинку и отправь вручную.')})
+  })
+ }
+}
+function bodyReminders(){
+ const s=SET.get(),rows=bodyRows();
+ return [['weigh','Вес',1,r=>r.weight!=null],['waist','Талия',7,r=>r.waist!=null],['inbody','InBody',30,r=>r.source==='InBody']].map(([k,l,n,match])=>{
+  if(!s[k])return '';
+  const r=rows.filter(match).at(-1),days=r?Math.round((Date.parse(today())-Date.parse(r.date))/864e5):null;
+  if(days!=null&&days<(s[k+'Days']||n))return '';
+  return `<button class="bmDue" ${k==='inbody'?'data-ibphoto':'data-bodyadd'}="1">${hi('plan')}<span>${l} · ${r?'прошло '+days+' дн.':'добавь первый замер'}</span>${hi('plus')}</button>`
+ }).join('')
+}
+function bodyReminderFields(s){
+ return `<h3>Напоминания о замерах</h3><small class="mute">Появятся на главной и в разделе «Тело» на этом устройстве.</small>`+
+ [['weigh','Вес',1],['waist','Талия',7],['inbody','InBody',30]].map(([k,l,n])=>`<div class="bmGrid"><label class="setl">${l}<input type="checkbox" id="bm-${k}" ${s[k]?'checked':''}></label><select class="fld" aria-label="${l}, интервал" id="bm-${k}Days">${[1,3,7,14,30,60,90].map(v=>`<option value="${v}" ${(s[k+'Days']||n)===v?'selected':''}>${v===1?'Каждый день':'Раз в '+v+' дн.'}</option>`).join('')}</select></div>`).join('')
+}
+function bodyReminderValues(){
+ const out={};for(const k of ['weigh','waist','inbody']){out[k]=$('#bm-'+k).checked;out[k+'Days']=+$('#bm-'+k+'Days').value}return out
+}
+document.addEventListener('click',e=>{
+ const d=e.target.closest('button')?.dataset;if(!d||S.view!=='body')return;
+ if(d.btab!=null){bodyUI.tab=+d.btab;render();scrollTo(0,0)}
+ if(d.bmore){bodyUI.extra=!bodyUI.extra;render()}
+ if(d.bgoal)goalDlg(d.bgoal);
+ if(d.bshare)bodyShare();
+ if(d.bscale)bodyDlg(d.bscale);
+ if(d.bedit){
+  const r=S.body.find(x=>x.date===d.bedit);
+  if(r?.source==='InBody')inbodyDlg(r.date);else if(r)bodyDlg(r.date)
+ }
+});
+document.addEventListener('change',e=>{
+ const prop={bmFrom:'first',bmTo:'last',bmMetric:'key'}[e.target.id];if(typeof prop!=='string'||S.view!=='body')return;
+ bodyUI[prop]=e.target.value;
+ if(prop==='last'&&bodyUI.first>=bodyUI.last)bodyUI.first='';
+ e.target.blur();render()
+});
+
 /* ---------- настройки этого телефона или Мака (localStorage) ---------- */
 const SET={get:()=>({rest:false,tone:false,buzz:true,restSec:90,remind:false,remindAt:'22:30',...(LS0('set')||{})}),put:o=>{try{localStorage.setItem('tren.set',JSON.stringify(o))}catch(e){}}};
 function LS0(k){try{return JSON.parse(localStorage.getItem('tren.'+k))}catch(e){return null}}
@@ -2237,8 +2444,8 @@ function setDlg(){
 
    <label class="setl"><span><b>Сахар перед сном</b><br><span class="mute">В дни тренировок, если замера «Перед сном» ещё нет</span></span><input type="checkbox" id="sRem" ${s.remind?'checked':''}></label>
    <label style="display:block;margin:4px 0 10px"><span class="lbl">Напомнить в</span><input class="fld" type="time" id="sRemAt" value="${esc(s.remindAt)}"></label>
-   <label class="setl"><span><b>Талия раз в неделю</b><br><span class="mute">Напомнить, если талию не мерили 7 дней</span></span><input type="checkbox" id="sWst" ${s.waist?'checked':''}></label>
-   <p class="mute" style="margin:0 0 10px">Уведомление приходит, пока приложение открыто или свёрнуто. Если его закрыть совсем, напоминание появится плашкой при следующем открытии.</p>
+   <p class="mute">При закрытом приложении напоминание о сахаре появится при следующем открытии.</p>
+   ${bodyReminderFields(s)}
    <h3 style="margin-top:16px">Профиль для расчёта</h3>
    <p class="mute" style="margin:4px 0 8px">Общий для Мака и телефона. Нужен для расчёта основного обмена.</p>
    <div class="two">
@@ -2259,7 +2466,7 @@ function setDlg(){
     if((age!=null||h!=null||S.profile)&&(age==null||h==null||!(age>=10&&age<120)||!(h>=100&&h<250))){$('#serr').textContent='Проверьте возраст и рост.';return}
     const sex=$('#sSex').value,oldp=S.profile||{};
     if(age!=null&&(oldp.sex!==sex||Number(oldp.age)!==age||Number(oldp.heightCm)!==h)){const np={...oldp,sex,age,heightCm:h};S.profile=np;save('settings/profile',{...np})}
-    const n={...readRest(),remind:$('#sRem').checked,remindAt:$('#sRemAt').value||'22:30',waist:$('#sWst').checked};saveRest(n);g.close();if(n.remind)await askNotify();remindPlan();render()};
+    const n={...readRest(),remind:$('#sRem').checked,remindAt:$('#sRemAt').value||'22:30',...bodyReminderValues()};saveRest(n);g.close();if(n.remind)await askNotify();remindPlan();render()};
 }
 /* Таймер отдыха: полоска над нижним меню. */
 
@@ -2420,8 +2627,7 @@ function weekHtml(){
   return fold('week',`Эта неделя<b>${logCount(a.n,['тренировка','тренировки','тренировок'])}</b>`,`<div class="wk"><div><span class="mute">Тренировок</span><b>${a.n}</b>${dlt(a.n,b.n)}</div><div><span class="mute">Объём, кг</span><b>${n0(a.vol)}</b>${dlt(a.vol,b.vol)}</div><div><span class="mute">Кардио, мин</span><b>${n0(a.mins)}</b>${dlt(a.mins,b.mins)}</div></div>
    ${ups.length?`<p style="margin:10px 0 0"><b>Выше рабочий вес, кг</b> ${ups.map(x=>esc(exName(x.id))+' '+esc(nf(x.was))+' → '+esc(nf(x.now))).join(', ')}</p>`:''}<p class="mute" style="margin:6px 0 0">Объём — сумма «вес × повторы» рабочих подходов. ${b.n?'За те же дни прошлой недели ('+dmS(m1)+'–'+dmS(shift(today(),-7))+').':'За те же дни прошлой недели нет тренировок для сравнения.'}</p>`,'card logWeek');
 }
-function waistHtml(){if(!SET.get().waist)return '';const l=[...S.body].filter(b=>b.waist!=null).sort((a,b)=>b.date.localeCompare(a.date))[0];const days=l?Math.round((new Date(today())-new Date(l.date))/864e5):null;
-  if(l&&days<7)return '';return `<div class="warn row" style="justify-content:space-between"><span>${l?'Талию не мерили '+days+' дн. Последний замер '+esc(nf(l.waist))+' см.':'Талия ещё не записана.'}</span><button class="btn acc" data-bodyadd="1">+ талия</button></div>`}
+
 function startDemo(){if(cur())return;const ids=Object.values(S.ex).filter(e=>e.kind!=='cardio'&&e.photo).sort((a,b)=>(a.order??99)-(b.order??99)).slice(0,3).map(e=>e.id);
   S.demo={id:'demo',date:today(),title:'Пример тренировки',trainer:false,status:'open',startedAt:Date.now(),items:ids.map(ex=>({ex,sets:[]}))};S.view='today';location.hash='today';render();window.scrollTo(0,0)}
 /* ---------- «Что съесть?»: варианты из того, что вы уже ели, под остаток дня ---------- */
@@ -3080,17 +3286,17 @@ async function shareWo(id){
   if(can)$('#shs').onclick=()=>navigator.share({files:[file],title:w.title||'Тренировка'}).catch(()=>{});
 }
 const GF=[['weight','Вес, кг'],['waist','Талия, см'],['fatPct','Жир, %'],['fatKg','Жир, кг'],['muscle','Мышцы, кг'],['visceral','Висцеральный жир'],['score','Баллы InBody'],['legR','Правая нога, %'],['legL','Левая нога, %'],['armR','Правая рука, %'],['armL','Левая рука, %']];
-function goalDlg(){
+function goalDlg(key){
   const G=S.goal?.goal||{},g=$('#dlg'),lo=k=>Array.isArray(G[k])?G[k][0]:G[k],hi=k=>Array.isArray(G[k])?G[k][1]:G[k];
-  g.innerHTML=`<form class="dl" method="dialog"><h3>Цель</h3><div style="margin-top:10px">${inp('gt','Название',S.goal?.title||'Цель')}</div>
+  g.innerHTML=`<form class="dl" method="dialog"><h3>${key?bodyNames[key]+' · цель':'Цели'}</h3><div ${key?'hidden':''} style="margin-top:10px">${inp('gt','Название',S.goal?.title||'Цель')}</div>
    <div class="gr"><span class="lbl">Показатель</span><span class="lbl" style="text-align:center">от</span><span class="lbl" style="text-align:center">до</span>
-   ${GF.map(([k,l])=>`<span>${esc(l)}</span><input class="fld" id="go-${k}" inputmode="decimal" value="${esc(nf(lo(k)))}" aria-label="${esc(l)}, от"><input class="fld" id="gd-${k}" inputmode="decimal" value="${esc(nf(hi(k)))}" aria-label="${esc(l)}, до">`).join('')}</div>
+   ${GF.filter(([k])=>!key||key===k).map(([k,l])=>`<span>${esc(l)}</span><input class="fld" id="go-${k}" inputmode="decimal" value="${esc(nf(lo(k)))}" aria-label="${esc(l)}, от"><input class="fld" id="gd-${k}" inputmode="decimal" value="${esc(nf(hi(k)))}" aria-label="${esc(l)}, до">`).join('')}</div>
    <p class="mute" style="margin:10px 0 0">Только «до» — не больше. Только «от» — не меньше. Одно число в обоих — «примерно». Пусто — без цели.</p>
    <p id="ge" class="low"></p><div class="row"><button class="btn" type="button" id="gx">Отмена</button><button class="btn acc" id="go" style="flex:1">Сохранить</button></div></form>`;g.showModal();
   $('#gx').onclick=()=>g.close();
-  $('#go').onclick=ev=>{ev.preventDefault();const out={};
-    for(const [k,l] of GF){const a=val('go-'+k),b=val('gd-'+k);
-      if((a!=null&&!(a>=0&&a<1000))||(b!=null&&!(b>=0&&b<1000))||(a!=null&&b!=null&&a>b)){$('#ge').textContent='Проверьте: '+l+'.';return}
+  $('#go').onclick=ev=>{ev.preventDefault();const out={...G};
+    for(const [k,l] of GF){if(key&&k!==key)continue;delete out[k];const a=val('go-'+k),b=val('gd-'+k);
+      if((a!=null&&!(a>0&&a<1000))||(b!=null&&!(b>0&&b<1000))||(a!=null&&b!=null&&a>b)){$('#ge').textContent='Проверьте: '+l+'.';return}
       if(a==null&&b==null)continue;out[k]=a!=null&&a===b?a:[a,b]}
     const n={...(S.goal||{}),title:$('#gt').value.trim()||'Цель',goal:out};delete n.id;S.goal=n;g.close();render();save('settings/body',{...n})};
 }
@@ -3103,15 +3309,17 @@ function photoInBody(){
   const g=$('#dlg');
   g.innerHTML=`<div class="dl"><h3>Загрузить InBody</h3>
   <p>Снимите весь лист InBody 570 прямо сверху. Фото обрабатывается на устройстве и не сохраняется.</p>
-  <label class="btn acc">Выбрать фото<input type="file" accept="image/*" hidden></label>
-  <label class="btn">Камера<input type="file" accept="image/*" capture="environment" hidden></label>
-  <p id="ibStatus" role="status"></p><button class="btn" id="ibCancel">Отмена</button></div>`;
+  <button class="btn wide" id="ibManual" style="margin-bottom:10px">Ввести вручную</button>
+  <div class="bmGrid"><label class="btn acc">Из галереи<input type="file" accept="image/*" hidden></label>
+  <label class="btn">Камера<input type="file" accept="image/*" capture="environment" hidden></label></div>
+  <p id="ibStatus" role="status"></p><button class="btn ghost wide" id="ibCancel">Отмена</button></div>`;
   const status=$('#ibStatus');
+  $('#ibManual').onclick=()=>inbodyDlg();
   $('#ibCancel').onclick=()=>g.close();
   g.showModal();
   for(const input of g.querySelectorAll('input'))input.onchange=async()=>{
     const file=input.files[0];if(!file)return;
-    for(const el of g.querySelectorAll('input'))el.disabled=true;
+    $('#ibManual').disabled=true;for(const el of g.querySelectorAll('input'))el.disabled=true;
     status.textContent='Распознаю цифры…';
     let data={},timer;
     try{
@@ -3151,13 +3359,13 @@ function inbodyDlg(date,photo){
    ${photo?`<details open><summary>Дополнительно · в заметку</summary><div class="two">${IBextra.map(([k,l])=>inp('ib-'+k,l,nf(o[k]),'inputmode="decimal"')).join('')}</div></details>`:''}
    <label style="display:block;margin-top:10px"><span class="lbl">Заметка</span><textarea class="fld" id="ibn">${esc(o?.note||'')}</textarea></label>
    <p id="ibe" class="low"></p><div class="row"><button class="btn" type="button" id="ibx">Отмена</button><button class="btn acc" id="ibo" style="flex:1">Сохранить</button></div></form>`;if(!g.open)g.showModal();g.scrollTop=0;
-  $('#ibx').onclick=()=>g.close();
+  $('#ibd').disabled=!!date&&!photo;$('#ibx').onclick=()=>g.close();
   $('#ibo').onclick=ev=>{ev.preventDefault();const d=$('#ibd').value,v={};
     for(const [k,l,lo,hi] of IBF){v[k]=val('ib-'+k);if(v[k]!=null&&!(v[k]>=lo&&v[k]<=hi)){$('#ibe').textContent='Проверьте: '+l+'.';return}}
     if(!d||d>today()){$('#ibe').textContent='Укажите дату.';return}
     if(v.weight==null){$('#ibe').textContent='Укажите вес.';return}
     const old=S.body.find(b=>b.date===d),b={...(old||{}),id:d,date:d,source:'InBody'},n=$('#ibn').value.trim();
-    for(const k in v){if(v[k]==null){if(!photo)delete b[k]}else b[k]=v[k]}
+    for(const k in v){if(v[k]!=null)b[k]=v[k]}
     if(photo){
       const notes=[old?.note,n];
       for(const [k,l] of IBextra){
@@ -3170,7 +3378,14 @@ function inbodyDlg(date,photo){
         if(!confirm('За '+dm(d)+' уже есть замер. Дополнить его?'+(changes.length?'\nБудут заменены\n'+changes.join('\n'):'')))return;
       }
       const note=notes.filter(Boolean).join('\n');if(note)b.note=note
-    }else if(n)b.note=n;else delete b.note;
+    }else{
+      if(n)b.note=n;
+      if(old){
+        const changes=IBF.filter(([k])=>old[k]!=null&&old[k]!==b[k]).map(([k,l])=>l+' '+nf(old[k])+' → '+nf(b[k]));
+        if(old.note&&old.note!==b.note)changes.push('Заменить заметку');
+        if(!confirm('Обновить замер за '+bodyDate(d)+'?'+(changes.length?'\n'+changes.join('\n'):'')))return
+      }
+    }
     S.body=[...S.body.filter(x=>x.date!==d),b];g.close();render();save('body/'+d,b).then(()=>{if(photo)reportProgress(b)})};
 }
 document.addEventListener('click',ev=>{
