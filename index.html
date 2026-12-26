@@ -634,8 +634,55 @@ main:has(.rv){padding-top:12px}
 #rvPreview{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--bg);padding:12px;border-radius:12px;max-height:44vh;overflow:auto;font-size:14px}
 @media(max-width:370px){.rvTabs button,.rvIntake .seg button{font-size:12px}.rvFilters button{padding:4px 7px}.rvPair{grid-template-columns:minmax(0,1fr) 34px 42px 54px;font-size:13px}}
 
+
+.touchHandle{display:none}
+@media(max-width:760px){
+ #dlg{margin:auto auto 0;width:100%;max-width:560px;max-height:91dvh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);overscroll-behavior:contain}
+ #dlg .dl{padding:8px 18px 19px}
+ #dlg .touchHandle{display:grid;place-items:center;position:sticky;top:0;z-index:9;background:var(--card);height:28px;touch-action:none;cursor:grab}
+ #dlg .touchHandle:before{content:'';height:5px;width:46px;background:var(--mute);border-radius:8px;opacity:.65}
+ #dlg .touchHandle+.dl h3{margin-top:0}
+ @media(prefers-reduced-motion:no-preference){#dlg[open]{animation:sheetEnter .18s ease-out}}
+}
+@keyframes sheetEnter{from{transform:translateY(22px);opacity:.5}}
+body.touchOn :is(.nutNav,.rvNav,.fxActive,.foodrow,.mfrow,.ideaMain){touch-action:pan-y pinch-zoom}
+body.touchOn :is(.fxActive,.foodrow,.mfrow,.nutNav,.rvNav,.touchGrip,[data-minc],[data-mdec]){user-select:none;-webkit-user-select:none}
+body.touchOn :is([data-st],[data-sst],[data-minc],[data-mdec],.touchGrip){touch-action:none}
+body.touchOn :is(.fxActive,.mfrow) input{user-select:text;-webkit-user-select:text}
+body.touchOn header{touch-action:pan-down pinch-zoom}
+.touchActions{display:grid;gap:9px}
+.touchGuide p{font-size:14px;color:var(--mute);margin:0;padding:10px 0;border-top:1px solid var(--line)}
+.touchGuide b{color:var(--ink);font-size:15px}
+.touchHelp summary{padding:12px 0;cursor:pointer;font-weight:650}
+.touchHelp{margin-bottom:14px}
+.touchOrderRow{display:grid;grid-template-columns:38px 1fr 44px 44px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.touchOrderRow small{display:block;color:light-dark(#805f00,var(--acc))}
+.touchOrderRow button{border:0;background:transparent;height:46px;font-size:22px}
+.touchOrderRow button:disabled{opacity:.25}
+.touchGrip{display:grid;align-items:center;height:48px;font-size:26px;color:var(--mute);cursor:grab;user-select:none}
+.touchOrderRow.moving{opacity:.55}
+.touchOrderRow.target{box-shadow:inset 0 -3px var(--acc);background:var(--line)}
+#touchNote,#pullHint{position:fixed;z-index:21;left:50%;transform:translateX(-50%);width:min(92%,455px);background:#292c30;border:1px solid #484b50;border-radius:15px;color:#fff;font-size:14px;font-weight:600;box-shadow:0 5px 18px #0003}
+#touchNote:not([hidden]){display:flex;align-items:center;justify-content:space-between;padding:5px 8px 5px 15px;bottom:calc(var(--dock) + 11px);gap:6px;min-height:48px}
+#touchNote button{background:transparent;color:#f5c400;border:none;min-height:44px;font-weight:750;padding:0 9px}
+#pullHint{top:calc(env(safe-area-inset-top) + 12px);width:auto;max-width:95%;padding:10px 18px;text-align:center;pointer-events:none}
+body:has(#rest:not([hidden])) #touchNote:not([hidden]){bottom:calc(var(--dock) + 80px)}
+body:has(.tdBar) #touchNote:not([hidden]){top:calc(env(safe-area-inset-top) + 10px);bottom:auto}
+
+body.mealview .mealbar{position:fixed;bottom:0;left:0;right:0;padding:10px max(16px,calc((100% - 720px)/2)) calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+body.mealview:has(#touchNote:not([hidden])) [data-undo-food]{display:none}
+body.mealview:has(#touchNote:not([hidden])) main{padding-bottom:180px}
+#dlg input[type=checkbox]{accent-color:var(--acc)}
+body:not(.touchOn) #dlg .touchHandle{display:none}
+
+#pullHint.ready{color:var(--acc);border-color:#f5c40077}
+#pullHint{width:max-content;max-width:88%;overflow-wrap:anywhere}
+
+#touchNote:not([hidden]):has(+ #pullHint:not([hidden])){visibility:hidden}
+
+
 </style>
-<dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
+<div id="touchNote" role="status" hidden></div><div id="pullHint" role="status" hidden></div><dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
 <script src="inbody.js"></script>
 <script src="energy.js"></script>
 <script src="technogym.js"></script>
@@ -1158,7 +1205,7 @@ function addEntry(w,ix,s){
   forgetEntry();lastEntry={id:w.id,ix,j,stamp:JSON.stringify(s)};
   undoTimeout=setTimeout(forgetEntry,8000);
   mut(c=>{(c.items[ix].sets??=[]).push(s)});
-  restStart(w.id,wmark(s));
+  tapFeedback();restStart(w.id,wmark(s));
   requestAnimationFrame(()=>{
     const target=$('.fxUndo'),floor=$('.tdBar')||($('#rest').hidden?$('#sections'):$('#rest'));
     if(target&&floor){const delta=target.getBoundingClientRect().bottom-floor.getBoundingClientRect().top+10;if(delta>0)window.scrollBy(0,delta)}
@@ -1167,14 +1214,15 @@ function addEntry(w,ix,s){
 function validSet(s){return s&&Number.isFinite(s.w)&&s.w>=0&&Number.isInteger(s.r)&&s.r>0}
 function workoutAction(w,d){
   const g=$('#dlg'),f=cursorFor(w);
+  if('reorderEx' in d){exerciseOrder();return true}
   if('pickEx' in d){
-    showDish(dishHead('Упражнения')+w.items.map((it,i)=>itemRow(it,i,i===f.index?'Сейчас':'Открыть','inspect')).join('')+
+    showDish(dishHead('Упражнения')+(w.items.length>1?'<button class="btn wide" data-reorder-ex>Изменить порядок</button>':'')+w.items.map((it,i)=>itemRow(it,i,i===f.index?'Сейчас':'Открыть','inspect')).join('')+
       '<button class="btn wide" data-more-ex>＋ Добавить упражнение</button>');return true
   }
   if('moreEx' in d){g.close();openGym();return true}
   if('switch' in d){
     const ix=+d.switch;if(!w.items[ix])return true;
-    g.close();chooseItem(w,ix);render();focusCard();return true
+    if(ix!==f.index)tapFeedback();g.close();chooseItem(w,ix);render();focusCard();return true
   }
   if('inspect' in d){
     const ix=+d.inspect,it=w.items[ix];if(!it)return true;
@@ -1711,7 +1759,7 @@ document.addEventListener('click',ev=>{
   p.end=end>=today()?null:end;if(p.start)p.start=shift(p.end||today(),1-dates.length);review.month=null
  }
  else if(d.rfilter)review.filter=d.rfilter;
- else if(d.rtab)review.tab=d.rtab;
+ else if(d.rtab){subPage('reportView',review.tab||'Обзор',d.rtab);review.tab=d.rtab}
  else if(d.rmonth)review.month=d.rmonth;
  else if('rinclude' in d)review.include=d.rinclude==='1';
  else return;
@@ -1843,13 +1891,19 @@ function drawLines(){for(const svg of document.querySelectorAll('svg[data-line]'
 /* ---------- питание: запись ---------- */
 const qd={};
 const save=(path,o)=>{const b={...o};delete b.id;qd[path]=(qd[path]||Promise.resolve()).then(()=>S.db.doc(path).set(b)).catch(e=>alertBox('Не удалось сохранить: '+(e?.code||'приложение на Маке выключено')+'.'));return qd[path]};
-function mutDay(date,fn){const d=JSON.parse(JSON.stringify(S.days[date]||{date,food:[],sugar:[]}));fn(d);if(d.foodComplete&&!same(d.food,S.days[date]?.food))d.foodComplete=false;S.days[date]=d;render();save('days/'+date,d)}
+function mutDay(date,fn,undo=false){
+ const before=S.days[date]||{date,food:[],sugar:[]},d=JSON.parse(JSON.stringify(before));
+ fn(d);
+ if(!undo&&d.foodComplete&&!same(d.food,before.food))d.foodComplete=false;
+ S.days[date]=d;render();save('days/'+date,d);
+ if(!undo)journalChange(before,d)
+}
 const inp=(id,l,v,o='')=>`<label><span class="lbl">${l}</span><input class="fld" id="${id}" value="${esc(v??'')}" ${o}></label>`;
 const opt=(l,v)=>(l.includes(v)||!v?l:[v,...l]).map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
 const val=id=>{const t=$('#'+id).value.replace(',','.').replace(/\s/g,'');return t===''?null:+t};
 const library=()=>{const m=new Map();for(const d of Object.keys(S.days).sort())for(const f of S.days[d].food){const k=f.name.toLowerCase(),o=m.get(k);m.set(k,{f,n:(o?.n||0)+1,d})}return [...m.values()].sort((a,b)=>b.n-a.n||b.d.localeCompare(a.d))};
 const mealNow=()=>{const h=new Date().getHours();return S.lastMeal&&Date.now()-S.lastMeal.t<18e5?S.lastMeal.m:h<11?'Завтрак':h<16?'Обед':h<18?'Перекус':'Ужин'};
-const mWord=n=>n===1?'продукт':n<5?'продукта':'продуктов';
+const mWord=n=>n%100>=11&&n%100<=14?'продуктов':n%10===1?'продукт':n%10>=2&&n%10<=4?'продукта':'продуктов';
 function productQty(p){const q=Number(p.portion);return Number.isFinite(q)&&q>0?q:(p.unit==='шт'||p.unit==='порц'?1:(Number(p.per)||100))}
 function productFood(p){
   const q=productQty(p),k=q/(Number(p.per)||100),r=v=>v==null?null:Math.round(v*k*10)/10;
@@ -2003,13 +2057,14 @@ function mealQtySet(id,v){
   const k=v/oldq;
   mutDay(d,x=>{const y=(x.food||[]).find(z=>z.id===id);if(!y)return;y.qty=Math.round(v*10)/10;for(const key of ['kcal','p','f','c','fiber','alc'])if(y[key]!=null)y[key]=Math.round((+y[key]||0)*k*10)/10});
 }
-function openMeal(m){
+function openMeal(m,fromHistory=false){
   if(!m)return;
   const g=$('#dlg');if(g.open)g.close();
   blurMealInput();
-  S.meal=m;S.shelf='recent';S.mealQuery='';render();window.scrollTo(0,0);
+  S.meal=m;if(!fromHistory)mealHistory();S.shelf='recent';S.mealQuery='';render();window.scrollTo(0,0);
 }
-function closeMeal(){
+function closeMeal(fromHistory=false){
+  if(!fromHistory&&history.state?.mealPanel){history.back();return}
   const m=S.meal;if(!m)return;
   const d=curDay();blurMealInput();S.meal=null;S.mealQuery='';S.mealsOpen=S.mealsOpen||{};S.mealsOpen[d+'|'+m]=true;render();
   setTimeout(()=>{const el=[...document.querySelectorAll('.mealcard')].find(x=>x.dataset.mealcard===m);if(el)el.scrollIntoView({block:'start'})},0);
@@ -2386,7 +2441,7 @@ function bodyShare(){
    if(!g.open||!$('#bmPreview'))return;
    if(!blob){$('#bmMsg').textContent='Не удалось создать картинку.';return}
    const file=new File([blob],'progress.png',{type:'image/png'}),url=URL.createObjectURL(blob);
-   const panel=g.firstElementChild;panel.hidden=true;
+   const panel=g.querySelector('.dl');panel.hidden=true;
    const box=document.createElement('div');box.className='dl';g.append(box);
    box.innerHTML=`<img style="width:100%;border-radius:14px" alt="Предпросмотр прогресса" src="${url}"><div class="bmGrid"><button id="bmBack" class="btn">Назад</button><a class="btn acc" download="progress.png" href="${url}">Сохранить</a></div>${navigator.canShare?.({files:[file]})?'<button class="btn wide acc" id="bmSend">Отправить</button>':''}<button class="btn ghost wide" id="bmClose">Закрыть</button>`;
    g.scrollTop=0;
@@ -2415,7 +2470,7 @@ function bodyReminderValues(){
 }
 document.addEventListener('click',e=>{
  const d=e.target.closest('button')?.dataset;if(!d||S.view!=='body')return;
- if(d.btab!=null){bodyUI.tab=+d.btab;render();scrollTo(0,0)}
+ if(d.btab!=null){subPage('bodyView',bodyUI.tab,+d.btab);bodyUI.tab=+d.btab;render();scrollTo(0,0)}
  if(d.bmore){bodyUI.extra=!bodyUI.extra;render()}
  if(d.bgoal)goalDlg(d.bgoal);
  if(d.bshare)bodyShare();
@@ -2440,6 +2495,7 @@ const askNotify=async()=>{try{if('Notification' in window&&Notification.permissi
 function setDlg(){
   const s=SET.get(),g=$('#dlg'),sel=(id,v,l)=>`<select class="fld" id="${id}">${l.map(([x,t])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`,p=S.profile||{},w=latestWeightEntry();
   g.innerHTML=`<form class="dl" method="dialog"><h3>Настройки</h3><p class="mute" style="margin:4px 0 8px">Таймер и напоминания действуют только на этом устройстве.</p>
+   ${touchControls(s)}
    ${restFields(s)}
 
    <label class="setl"><span><b>Сахар перед сном</b><br><span class="mute">В дни тренировок, если замера «Перед сном» ещё нет</span></span><input type="checkbox" id="sRem" ${s.remind?'checked':''}></label>
@@ -2466,7 +2522,7 @@ function setDlg(){
     if((age!=null||h!=null||S.profile)&&(age==null||h==null||!(age>=10&&age<120)||!(h>=100&&h<250))){$('#serr').textContent='Проверьте возраст и рост.';return}
     const sex=$('#sSex').value,oldp=S.profile||{};
     if(age!=null&&(oldp.sex!==sex||Number(oldp.age)!==age||Number(oldp.heightCm)!==h)){const np={...oldp,sex,age,heightCm:h};S.profile=np;save('settings/profile',{...np})}
-    const n={...readRest(),remind:$('#sRem').checked,remindAt:$('#sRemAt').value||'22:30',...bodyReminderValues()};saveRest(n);g.close();if(n.remind)await askNotify();remindPlan();render()};
+    const n={...readRest(),gestures:$('#touchEnabled').checked,haptic:$('#touchBuzz').checked,remind:$('#sRem').checked,remindAt:$('#sRemAt').value||'22:30',...bodyReminderValues()};saveRest(n);g.close();if(n.remind)await askNotify();remindPlan();render()};
 }
 /* Таймер отдыха: полоска над нижним меню. */
 
@@ -3000,7 +3056,7 @@ function repeatDish(date,title,items,meal,fromFav=false){
   const sel=$('#dishMeal'),read=bindPortions(g,items,$('#repeatOk'));
   sel.onchange=()=>{$('#repeatNote').textContent=mealRows(date,sel.value).length?'В этом приёме уже есть записи. Понадобится подтверждение.':''};sel.onchange();
   $('#repeatBack').onclick=()=>fromFav?favoritesDlg(date):g.close();
-  $('#repeatOk').onclick=()=>{const chosen=read();if(chosen.length){const changed=S.meal&&S.meal!==sel.value;if(changed)S.meal=sel.value;recordDish(date,sel.value,chosen);if(changed&&g.open)S.meal=meal}};
+  $('#repeatOk').onclick=()=>{const chosen=read();if(chosen.length){const changed=S.meal&&S.meal!==sel.value;if(changed){S.meal=sel.value;mealHistory()}recordDish(date,sel.value,chosen);if(changed&&g.open)S.meal=meal}};
 }
 function setFavorites(dishes){
   S.favorites=dishes;render();save('settings/favorites',{dishes});
@@ -3219,9 +3275,9 @@ function suggestDlg(meal0,extra=false){
     if(!o)return;
     const cycle=delta=>{at=(at+delta+options.length)%options.length;draw()};
     if($('#sgn'))$('#sgn').onclick=()=>cycle(1);
-    let x0;const card=g.querySelector('.ideaMain');
-    card.ontouchstart=e=>x0=e.touches[0].clientX;
-    card.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>65)cycle(dx<0?1:-1)};
+    let x0,y0;const card=g.querySelector('.ideaMain');
+    card.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+    card.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0;if(touchPrefs()&&x0>24&&x0<innerWidth-24&&Math.abs(dx)>65&&Math.abs(dx)>1.7*Math.abs(e.changedTouches[0].clientY-y0))cycle(dx<0?1:-1)};
     $('#sgEdit').onclick=()=>repeatDish(d,meal,o.items,meal);
     $('#sgo').onclick=()=>recordDish(d,meal,o.items);
     $('#ideaSave').onclick=()=>{const fav=favMatch(o.items);if(fav)addFavorite(d,fav.meal,fav.items,fav);else addFavorite(d,meal,o.items)};
@@ -3402,7 +3458,7 @@ document.addEventListener('click',ev=>{
   if('undoFood' in d){
     const u=S.undoFood;if(!u||u.d!==curDay()||u.m!==S.meal)return;
     S.undoFood=null;
-    if(mealRows(u.d,u.m).some(f=>f.id===u.id&&JSON.stringify(canon(f))===u.snapshot))mutDay(u.d,x=>x.food=x.food.filter(f=>f.id!==u.id));return
+    if(mealRows(u.d,u.m).some(f=>f.id===u.id&&JSON.stringify(canon(f))===u.snapshot)){mutDay(u.d,x=>x.food=x.food.filter(f=>f.id!==u.id),true);feedback('Добавление отменено')}return
   }
 
   if('dayplan' in d){dailyPlan(curDay());return}
@@ -3478,6 +3534,7 @@ function render(){
   if(!S.db)return;
   const a=document.activeElement;if(a&&a.matches('#app input, #app textarea, #app select')){S.dirty=true;return}
   S.dirty=false;
+  document.body.classList.toggle('touchOn',touchPrefs());
   const sc=SEC(S.view),fd=sc==='f';
   document.body.classList.toggle('mealview',S.view==='food'&&!!S.meal);$('#h1').textContent=document.title={h:'Сегодня',f:'Питание',b:'Тело',t:'Тренировки'}[sc];
   $('#sections').hidden=false;
@@ -3591,9 +3648,9 @@ document.addEventListener('click',ev=>{
   if(d.result){showSession(d.result);S.logJump=d.result;return}
   if('logfilter' in d){S.logFilter=!S.logFilter;render();return}
   if('logclear' in d){S.hfx='';S.hf='all';S.logFilter=false;render();return}
-  if(d.hm){S.hist=d.hm;S.histEx=null;render();return}
+  if(d.hm){historyPage(d.hm,null);return}
   if(d.metric){S.logPower=d.metric==='watts';render();return}
-  if('hx' in d){S.logPower=false;S.histEx=d.hx||null;render();window.scrollTo(0,0);return}
+  if('hx' in d){S.logPower=false;historyPage('ex',d.hx||null);return}
   if(d.mealtoggle){const k=curDay()+'|'+d.mealtoggle;S.mealsOpen=S.mealsOpen||{};if(S.mealsOpen[k])delete S.mealsOpen[k];else S.mealsOpen[k]=true;render();return}
   if('mealsclose' in d){S.mealsOpen={};render();return}
   const w=cur();
@@ -3670,13 +3727,291 @@ function takeIncoming(){
   try{localStorage.setItem('tren.sec','f')}catch(e){}
   requestAnimationFrame(()=>$('#energyDay')?.scrollIntoView({block:'center'}));
 }
+// Управление на телефоне
+const touchPrefs=()=>SET.get().gestures!==false;
+function tapFeedback(){
+ if(SET.get().haptic&&document.visibilityState==='visible')try{navigator.vibrate?.(18)}catch{}
+}
+function gestureGuide(){return `<div class="touchGuide">
+ ${[['Дата или период','Листай влево и вправо для смены даты.'],['Карточка упражнения','Смахни влево к следующему, вправо к предыдущему. Подход не запишется.'],['Вес, повторы и порция','Удерживай «+» или «−», чтобы менять число быстрее.'],['Продукт','Удерживай или смахни влево для действий. Вправо — повторить с проверкой.'],['Порядок упражнений','Открой «Список» → «Изменить порядок». Перетащи за ручку.'],['Обновление','Потяни верхнюю шапку вниз в начале страницы.'],['Окна','Потяни вниз за ручку, чтобы закрыть.'],['Начало раздела','Ещё раз нажми на активную вкладку.']].map(([t,s])=>`<p><b>${t}</b><br>${s}</p>`).join('')}</div>`;
+}
+function touchControls(s){
+ return `<h3>Управление</h3>
+ <label class="setl">Жесты и удержание<input type="checkbox" id="touchEnabled" ${s.gestures!==false?'checked':''}></label>
+ <label class="setl"><span>Короткая вибрация<br><small class="mute">${navigator.vibrate?'При записи и смене упражнения':'На этом устройстве недоступна'}</small></span><input type="checkbox" id="touchBuzz" ${s.haptic?'checked':''} ${navigator.vibrate?'':'disabled'}></label>
+ <details class="touchHelp"><summary>Как пользоваться жестами</summary>${gestureGuide()}</details>`
+}
+let feedbackTimer;
+function feedback(text,undo){
+ const box=$('#touchNote');clearTimeout(feedbackTimer);box.replaceChildren();box.hidden=false;
+ const label=document.createElement('span');label.textContent=text;box.append(label);
+ if(undo){
+  const b=document.createElement('button');b.textContent='Отменить';box.append(b);
+  b.onclick=()=>{box.hidden=true;clearTimeout(feedbackTimer);undo()}
+ }
+ feedbackTimer=setTimeout(()=>{box.hidden=true},undo?8000:3000)
+}
+function journalChange(before,after){
+ const k=['food','sugar'].find(k=>!same(before[k]||[],after[k]||[]));if(!k)return;
+ const d=after.date,rows=before[k]||[],next=after[k]||[],closed=before.foodComplete;
+ const title=k==='food'?(next.length>rows.length?'Еда добавлена':next.length<rows.length?'Продукт удалён':'Запись изменена'):(next.length>rows.length?'Замер записан':next.length<rows.length?'Замер удалён':'Замер изменён');
+ tapFeedback();
+ feedback(title+' · '+dmS(d),()=>{
+  const now=S.days[d];
+  if(!now||!same(now[k]||[],next)||k==='food'&&now.foodComplete!==after.foodComplete)return feedback('Запись уже изменилась. Проверь дневник.');
+  if(k==='food')S.undoFood=null;
+  mutDay(d,x=>{
+   x[k]=rows;
+   if(k==='food'){if(closed==null)delete x.foodComplete;else x.foodComplete=closed}
+  },true);
+  feedback('Действие отменено')
+ })
+}
+function foodActions(id,repeat=false){
+ const d=curDay(),row=S.days[d]?.food.find(x=>x.id===id);if(!row)return;
+ const g=showDish(dishHead(repeat?'Повторить порцию?':row.name)+`<p class="mute">${repeat?esc(row.name)+' · ':''}${esc(row.meal)} · ${esc(qtyTxt(row))} · ${n0(row.kcal)} ккал</p>
+ <div class="touchActions">${repeat?'':`<button class="btn" id="taEdit">Изменить</button>`}
+ <button class="btn acc" id="taRepeat">${repeat?'Добавить ещё одну порцию':'Повторить…'}</button>
+ <button class="btn ghost" data-dismiss>Отмена</button></div>`);
+ if(!repeat)$('#taEdit').onclick=()=>{g.close();foodDlg(id)};
+ $('#taRepeat').onclick=()=>{
+  if(curDay()!==d||!same(row,S.days[d]?.food.find(x=>x.id===id))){g.close();return feedback('Запись изменилась. Открой её снова.')}
+  if(!repeat)return foodActions(id,true);
+  const f={...row,id:uid('f'),by:'app'};delete f.swapFor;
+  g.close();trackFood(d,f);mutDay(d,x=>x.food.push(f))
+ }
+}
+function exerciseOrder(){
+ const w=cur();if(!w)return;
+ const snapshot=JSON.stringify(w.items),order=w.items.map((_,i)=>i);
+ const g=showDish(dishHead('Порядок упражнений')+`<p class="mute">Перетащи за ручку или нажми на стрелки. Записанные подходы останутся у своих упражнений.</p><div id="touchOrder"></div>
+ <div class="dishfoot"><button class="btn" data-dismiss>Отмена</button><button class="btn acc" id="touchApply">Применить</button></div>`);
+ const list=$('#touchOrder'),apply=$('#touchApply');
+ function paint(){
+  list.innerHTML=order.map((ix,j)=>`<div class="touchOrderRow"><span class="touchGrip" aria-hidden="true">⠿</span><span>${esc(exName(w.items[ix].ex))}${cursorFor(w).index===ix?'<small>Сейчас</small>':''}</span><button aria-label="Выше" data-moveby="-1" ${j?'':'disabled'}>↑</button><button aria-label="Ниже" data-moveby="1" ${j===order.length-1?'disabled':''}>↓</button></div>`).join('');
+  apply.disabled=order.every((v,i)=>v===i)
+ }
+ function move(i,j){order.splice(j,0,order.splice(i,1)[0]);paint()}
+ paint();
+ list.onclick=e=>{const b=e.target.closest('[data-moveby]');if(!b)return;const i=[...list.children].indexOf(b.parentElement);move(i,i+Number(b.dataset.moveby))};
+ list.onpointerdown=e=>{
+  if(!e.target.matches('.touchGrip')||!touchPrefs()||!e.isPrimary)return;
+  const row=e.target.parentElement,i=[...list.children].indexOf(row);let j=i;
+  list.setPointerCapture(e.pointerId);row.classList.add('moving');
+  list.onpointermove=ev=>{
+   if(ev.pointerId!==e.pointerId)return;
+   const y=ev.clientY;if(y<95||y>innerHeight-100)g.scrollTop+=y<95?-14:14;
+   const positions=[...list.children].map(el=>Math.abs(el.getBoundingClientRect().top+el.offsetHeight/2-y));
+   list.children[j].classList.remove('target');j=positions.indexOf(Math.min(...positions));list.children[j].classList.add('target')
+  };
+  list.onlostpointercapture=()=>{list.onpointermove=null;paint()};
+  list.onpointerup=ev=>{if(ev.pointerId===e.pointerId)move(i,j)}
+ };
+ apply.onclick=()=>{
+  const live=cur();
+  if(!live||live.id!==w.id||JSON.stringify(live.items)!==snapshot){g.close();return feedback('Список изменился. Открой его заново.')}
+  const f=cursorFor(live),key=i=>w.id+'/'+i,drafts=order.map(i=>S.drafts[key(i)]);
+  drafts.forEach((dr,i)=>{if(dr)S.drafts[key(i)]=dr;else delete S.drafts[key(i)]});
+  if(lastEntry?.id===w.id)lastEntry.ix=order.indexOf(lastEntry.ix);
+  f.prev=order.indexOf(f.prev);f.index=order.indexOf(f.index);chooseItem(live,f.index);
+  g.close();mut(c=>c.items=order.map(i=>c.items[i]));focusCard();feedback('Порядок сохранён')
+ }
+}
+// Native <dialog> processes Back. The grip is separate from scrollable content.
+const sheet=$('#dlg');
+let sheetDirty=false;
+sheet.addEventListener('input',e=>{
+ if(e.target.type!=='search'&&e.target.closest('form,.rvForm'))sheetDirty=true
+});
+sheet.addEventListener('cancel',e=>{
+ if(sheetDirty&&!confirm('Закрыть без сохранения изменений?'))e.preventDefault()
+});
+const sheetObserver=new MutationObserver(()=>{
+ if(!sheet.open||sheet.querySelector('.touchHandle'))return;
+ sheetDirty=false;
+ const handle=document.createElement('div');handle.className='touchHandle';handle.setAttribute('aria-hidden','true');sheet.prepend(handle);
+ sheet.scrollTop=0;
+ let y;
+ handle.onpointerdown=e=>{
+  if(!e.isPrimary||!touchPrefs()||innerWidth>760)return;
+  y=e.clientY;handle.setPointerCapture(e.pointerId)
+ };
+ handle.onpointermove=e=>{
+  if(handle.hasPointerCapture(e.pointerId))sheet.style.translate='0 '+Math.max(0,e.clientY-y)+'px'
+ };
+ handle.onlostpointercapture=()=>{sheet.style.translate=''};
+ handle.onpointerup=e=>{
+  if(!handle.hasPointerCapture(e.pointerId))return;
+  sheet.style.translate='';
+  if(e.clientY-y>86){
+   if(sheet.requestClose)sheet.requestClose();
+   else if(sheet.dispatchEvent(new Event('cancel',{cancelable:true})))sheet.close()
+  }
+ }
+});
+sheetObserver.observe(sheet,{attributes:true,attributeFilter:['open'],childList:true});
+sheet.addEventListener('close',()=>{sheet.style.translate=''});
+function mealHistory(){
+ if(S.view!=='food'||location.hash!=='#food')return;
+ const h={mealPanel:S.meal,day:S.day};
+ if(!history.state?.mealPanel)history.replaceState({day:S.day},'');
+ if(history.state?.mealPanel)history.replaceState(h,'');else history.pushState(h,'')
+}
+addEventListener('popstate',ev=>{
+ if(location.hash!=='#food'||S.view!=='food')return;
+ if(ev.state?.mealPanel&&MEALS.includes(ev.state.mealPanel)){
+  S.day=ev.state.day;openMeal(ev.state.mealPanel,true)
+ }else if(S.meal){S.day=ev.state?.day||null;closeMeal(true)}
+});
+let suppressTap=null,gesture=null;
+const stepButtons='[data-st],[data-sst],[data-minc],[data-mdec]';
+const touchRows='.mfrow,.foodrow[data-food]';
+function startRepeat(t){
+ const b=t.el,d=b.dataset,input=b.parentElement.querySelector('input');
+ if(!input||!b.isConnected)return;
+ const f=d.minc||d.mdec,w=cur(),row=f&&S.days[curDay()]?.food.find(x=>x.id===f);
+ if(f&&!(row?.qty>0))return;
+ const parts=(d.st||d.sst||'').split(':');
+ const ex=d.sst?parts[1]:w?.items[+parts[0]]?.ex;
+ const amount=f?(/^(г|мл)$/.test(row.unit)?10:1):parts.at(-2)==='w'?(+S.ex[ex]?.step||2.5):1;
+ const sign=d.mdec||parts.at(-1)==='-'?-1:1;
+ const initial=input.value;let n=Number(initial.replace(',','.'))||0;
+ function tick(){
+  if(!input.isConnected||gesture!==t)return;
+  const next=Math.round((n+amount*sign)*100)/100;
+  if(next>100000||next<(f?0.1:0))return;
+  n=next;input.value=nf(n);
+  t.timer=setTimeout(tick,155)
+ }
+ t.finish=ok=>{
+  if(!ok){input.value=initial;return}
+  if(!input.isConnected)return;
+  if(f){
+   if(same(row,S.days[curDay()]?.food.find(x=>x.id===f)))mealQtySet(f,n);else render()
+  }else input.dispatchEvent(new Event('input',{bubbles:true}))
+ };
+ t.used=true;tick()
+}
+function endTouch(cancel=false){
+ const t=gesture;if(!t)return;
+ gesture=null;clearTimeout(t.timer);
+ $('#pullHint').hidden=true;$('#pullHint').classList.remove('ready');
+ if(t.used)suppressTap={until:performance.now()+450,x:t.x,y:t.y};
+ t.finish?.(!cancel)
+}
+document.addEventListener('click',e=>{
+ if(!suppressTap||!e.isTrusted||!e.detail)return;
+ const {until,x,y}=suppressTap;suppressTap=null;
+ if(performance.now()<until&&Math.hypot(e.clientX-x,e.clientY-y)<45){e.preventDefault();e.stopImmediatePropagation()}
+},true);
+document.addEventListener('contextmenu',e=>{
+ if(touchPrefs()&&e.target.closest(stepButtons+','+touchRows+',.touchGrip')&&!e.target.closest('input'))e.preventDefault()
+});
+document.addEventListener('pointerdown',e=>{
+ suppressTap=null;
+ if(gesture)endTouch(true);
+ if(!e.isPrimary||e.button!==0||!S.db||!touchPrefs()||e.target.closest('dialog,input,textarea,select,label,a,[contenteditable]'))return;
+ const el=e.target.closest(stepButtons+','+touchRows+',.fxActive,.nutNav,.rvNav,header');
+ if(!el)return;
+ const step=el.matches(stepButtons),product=el.matches(touchRows),pull=el.matches('header');
+ if(!step&&!product&&e.target.closest('button')&&!el.matches('.rvNav,.nutNav'))return;
+ if(pull&&(scrollY>0||S.meal||e.target.closest('nav')))return;
+ if(!step&&(e.clientX<24||e.clientX>innerWidth-24))return;
+ const t=gesture={el,id:e.pointerId,x:e.clientX,y:e.clientY,pull,step,product};
+ if(step)t.timer=setTimeout(()=>startRepeat(t),400);
+ if(product){
+  t.food=(el.matches('[data-food]')?el:el.querySelector('[data-food]'))?.dataset.food;
+  t.timer=setTimeout(()=>{if(el.isConnected&&t.food){t.used=true;foodActions(t.food)}},520)
+ }
+},true);
+document.addEventListener('pointermove',e=>{
+ const t=gesture;if(!t||t.id!==e.pointerId)return;
+ const x=Math.abs(e.clientX-t.x),dy=e.clientY-t.y,y=Math.abs(dy);
+ if(x+y>10&&!t.used)clearTimeout(t.timer);
+ if(t.step&&x+y>45){t.x=e.clientX;t.y=e.clientY;t.used=true;return endTouch(true)}
+ if(!t.step&&!t.pull&&!t.used&&t.el.isConnected){
+  const hint=$('#pullHint'),dir=e.clientX<t.x?1:-1;
+  let label='';
+  if(x>28&&x>1.7*y){
+   if(t.el.matches('.fxActive')){
+    const w=cur(),it=w?.items[cursorFor(w).index+dir];
+    label=it?exName(it.ex):dir<0?'Первое упражнение':'Последнее упражнение'
+   }else if(t.product)label=dir<0?'Повторить порцию…':'Действия с продуктом';
+   else label=(dir<0?'Предыдущий':'Следующий')+(t.el.matches('.rvNav')?' период':' день')
+  }
+  hint.hidden=!label;hint.textContent=(dir<0?'← ':'')+label+(dir>0?' →':'');
+  hint.classList.toggle('ready',x>58)
+ }
+ if(t.pull&&dy>15&&dy>x*1.5&&scrollY<=0){
+  const hint=$('#pullHint');hint.hidden=false;hint.textContent=dy>85?'Отпусти для обновления':'↓ Потяни для обновления'
+ }
+},true);
+document.addEventListener('pointerup',e=>{
+ const t=gesture;if(!t||t.id!==e.pointerId)return;
+ const {el}=t,dx=e.clientX-t.x,dy=e.clientY-t.y,dir=dx<0?1:-1;
+ if(!el.isConnected)return endTouch(true);
+ if(!t.used&&t.pull&&dy>85&&dy>1.5*Math.abs(dx)&&scrollY<=0){
+  t.used=true;touchRefresh()
+ }else if(!t.used&&!t.step&&!t.pull&&Math.abs(dx)>58&&Math.abs(dx)>1.7*Math.abs(dy)){
+  t.used=true;
+  if(t.product&&t.food)foodActions(t.food,dx>0);
+  else if(el.matches('.fxActive')){
+   const w=cur();if(w){const ix=cursorFor(w).index+dir;
+    if(w.items[ix])workoutAction(w,{switch:String(ix)});else feedback(dir<0?'Первое упражнение':'Последнее упражнение')}
+  }else {
+   const button=el.querySelector(`[data-day="${dir}"],[data-rmove="${dir}"]`);
+   if(button&&!button.disabled)button.click()
+  }
+ }
+ if(t.used&&Math.abs(dx)+Math.abs(dy)>12)e.preventDefault();
+ if(t.used){t.x=e.clientX;t.y=e.clientY}
+ endTouch()
+},true);
+document.addEventListener('pointercancel',()=>endTouch(true),true);
+addEventListener('blur',()=>endTouch(true));
+let touchRefreshing=false;
+async function touchRefresh(){
+ if(touchRefreshing)return;
+ touchRefreshing=true;feedback('Обновляем…');
+ try{feedback(await syncManually())}catch{feedback('Не удалось обновить. Проверь связь.')}
+ finally{touchRefreshing=false}
+}
+
+function subPage(key,old,next){
+ if(old===next)return;
+ const state=history.state||{};
+ history.replaceState({...state,[key]:old},'');
+ history.pushState({...state,[key]:next},'')
+}
+function restoreSubPage(){
+ const state=history.state||{};
+ if(S.view==='history'&&state.exerciseView){
+  S.hist=state.exerciseView.mode;S.histEx=state.exerciseView.ex
+ }
+ if(S.view==='totals'&&state.reportView)review.tab=state.reportView;
+ if(S.view==='body'&&state.bodyView!=null)bodyUI.tab=state.bodyView
+}
+function historyPage(mode,ex){
+ if(S.hist===mode&&S.histEx===ex)return;
+ if(!ex&&mode==='ex'&&S.histEx&&history.state?.exerciseView?.ex){history.back();return}
+ subPage('exerciseView',{mode:S.hist,ex:S.histEx},{mode,ex});
+ S.hist=mode;S.histEx=ex;render();scrollTo(0,0)
+}
+addEventListener('popstate',()=>{
+ if(location.hash!=='#'+S.view||!['history','totals','body'].includes(S.view))return;
+ restoreSubPage();render()
+});
+
+
 function route(){
   let h=location.hash.slice(1);
   if(h.startsWith('watch=')){receiveWatch(h.slice(6));h='history'}
   else {watchSeq++;wp=null}
   if(h==='sugar'&&S.view==='food'){review.sugar={size:S.day?1:14,end:S.day||null};review.filter='Все'}
   S.view=['home','today','history','plan','food','sugar','totals','body'].includes(h)?h:cur()?'today':'home';
-  S.meal=null;S.mealQuery='';takeIncoming();render();window.scrollTo(0,0)
+  S.meal=null;S.mealQuery='';takeIncoming();restoreSubPage();
+  if(S.view==='food'&&MEALS.includes(history.state?.mealPanel)){S.day=history.state.day;S.meal=history.state.mealPanel}
+  render();window.scrollTo(0,0)
 }
 addEventListener('hashchange',route);
 new ResizeObserver(()=>{drawChart();drawLines()}).observe(document.body);
@@ -3803,6 +4138,18 @@ function paintSync(){
   <p class="${match?'onpoint':'mute'}">${receiptError?'Не удалось сверить версии записей.':!ok?'Совпадение пока не проверено.':match?'Оба устройства подтвердили одну версию записей.':hasPeer?'Версии записей различаются. Ожидаем обмена.':'Второе устройство ещё не подтвердило получение записей.'}</p>
   ${n&&current!=='waiting'?'<p>Не отправлено: '+n+'</p>':''}`;
 }
+async function syncManually(){
+      if(LOCAL){
+        const res=await fetch('/api/refresh',{method:'POST',headers:{'X-Tren':'1'}});
+        if(!res.ok)throw Error();
+        const result=await res.json();await pull();
+        return !result.complete?'Обмен ещё идёт':result.ok?'Проверка завершена':'Повторим обмен автоматически';
+      }else{
+        if(pulling||flushing){return 'Обмен уже идёт'}
+        await flush();await ghPull();
+        return Object.keys(queue).length||netErr?'Остались неотправленные записи':'Проверка завершена';
+      }
+}
 $('#syncState').onclick=()=>{
   showDish(dishHead('Синхронизация')+`<div id="syncInfo" class="planstats"></div>
     <p class="mute">Для этого устройства показан последний обмен, для второго — получение версии дневника. Фотографии не сверяются.</p>
@@ -3813,16 +4160,7 @@ $('#syncState').onclick=()=>{
   btn.onclick=async()=>{
     btn.disabled=true;btn.textContent='Обновляем…';msg.textContent='';
     try{
-      if(LOCAL){
-        const res=await fetch('/api/refresh',{method:'POST',headers:{'X-Tren':'1'}});
-        if(!res.ok)throw Error();
-        const result=await res.json();await pull();
-        msg.textContent=!result.complete?'Обмен ещё идёт':result.ok?'Проверка завершена':'Повторим обмен автоматически';
-      }else{
-        if(pulling||flushing){msg.textContent='Обмен уже идёт';return}
-        await flush();await ghPull();
-        msg.textContent=Object.keys(queue).length||netErr?'Остались неотправленные записи':'Проверка завершена';
-      }
+      msg.textContent=await syncManually();
     }catch(e){msg.textContent='Не удалось обновить. Проверьте связь.'}
     finally{btn.disabled=false;btn.textContent='Обновить сейчас';paintSync()}
   };
