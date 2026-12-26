@@ -647,29 +647,31 @@ function energyInfo(d){
   return {e,w,a};
 }
 function energyCard(d){
-  const {e,w}=energyInfo(d);
+  const {e,w,a}=energyInfo(d);
   const prevSteps=S.days[shift(d,-1)]?.activity?.steps;
   const inc=S.incomingSteps&&S.incomingSteps.date===d?S.incomingSteps:null;
   const sv=inc&&inc.steps!=null?String(inc.steps):(e.steps!=null?String(e.steps):'');
   const av=inc&&inc.activeKcal!=null?String(inc.activeKcal):(e.activeKcal!=null?String(e.activeKcal):'');
   const infoBtn=`<button class="btn ghost" data-energyinfo="${esc(d)}" aria-label="Как считается" title="Как считается" style="width:32px;height:32px;min-height:0;padding:0;border-radius:50%;font-size:18px;font-weight:700;line-height:1">ⓘ</button>`;
   const head=`<div style="display:flex;justify-content:space-between;align-items:center"><h3>Расход и баланс</h3>${infoBtn}</div>`;
-  if(!S.profile||e.bmr==null)
-    return `<div class="card">${head}<p class="mute" style="margin:4px 0 0">Чтобы считать, заполните пол, возраст и рост в ⚙ Настройки → «Профиль для расчёта».</p></div>`;
+  const summary=inc?(inc.source==='Samsung Health'?inc:null):a?.samsung;
+  const extra=summary?'<div class="planstats" style="margin:12px 0"><b>Samsung Health · '+dmS(d)+'</b>'+
+    [['Всего сожжено','totalKcal','ккал'],['Время активности','activeMinutes','мин'],['Расстояние','distanceM','км']].filter(([,key])=>summary[key]!=null).map(([name,key,unit])=>'<div class="dishline">'+name+'<b>'+nf(key==='distanceM'?Math.round(summary[key]/10)/100:summary[key])+' '+unit+'</b></div>').join('')+
+    '<small>Общий расход Samsung показан отдельно. В баланс входит расчёт дневника.</small></div>':'';
   const inp=`<div style="margin-top:12px"><label style="display:block"><span class="lbl">Шаги за день</span><input class="fld" id="stepsDay" inputmode="numeric" placeholder="Например, 8000" value="${esc(sv)}"></label><label style="display:block;margin-top:8px"><span class="lbl">Активные калории за день</span><input class="fld" id="activeDay" inputmode="decimal" placeholder="Из Health Connect или часов" value="${esc(av)}"></label><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn acc" data-stepssave="${esc(d)}">Сохранить</button></div></div>${prevSteps!=null?`<div class="mute" style="font-size:12px;margin-top:4px">Вчера: ${n0(prevSteps)} шагов</div>`:''}`;
   const hasExp=e.expenditure!=null,hasBal=hasExp&&e.intake>0;
   const balLabel=!hasBal?'Дефицит':e.deficit>0?'Дефицит':e.deficit<0?'Профицит':'Баланс';
   const balVal=hasBal?n0(Math.abs(e.deficit)):'—';
   const wk=`<div class="wk" style="margin-top:8px">
-    <div><span class="mute">Расход</span><b>${hasExp?n0(e.expenditure):'—'}</b><span class="mute" style="font-size:12px">ккал</span></div>
+    <div><span class="mute">Расчёт</span><b>${hasExp?n0(e.expenditure):'—'}</b><span class="mute" style="font-size:12px">ккал</span></div>
     <div><span class="mute">Съедено</span><b>${n0(e.intake)}</b><span class="mute" style="font-size:12px">ккал</span></div>
     <div><span class="mute">${balLabel}</span><b>${balVal}</b><span class="mute" style="font-size:12px">ккал</span></div></div>`;
   let msg='';
-  if(inc){const bits=[];if(inc.steps!=null)bits.push(`${n0(inc.steps)} шагов`);if(inc.activeKcal!=null)bits.push(`${n0(inc.activeKcal)} активных ккал`);msg=`<p class="mute" style="margin:6px 0 0;color:var(--acc)">Из Samsung Health: ${bits.join(' · ')}. Проверьте и нажмите «Сохранить».</p>`}
+  if(inc)msg='<p class="mute">Из '+inc.source+' · '+dm(d)+'. Проверьте данные перед сохранением. '+(inc.steps==null||inc.activeKcal==null?'Часть данных не пришла. Проверьте прежние значения в полях.':'')+'</p><button class="chip" data-dropactivity>Отменить импорт</button>';
   else if(e.activeSrc==='active')msg=`<p class="mute" style="margin:6px 0 0">Расход по активным калориям: шаги и тренировки уже внутри.</p>`;
   else if(!hasExp)msg=`<p class="mute" style="margin:6px 0 0">Впишите шаги или активные калории за день — посчитаю расход и дефицит.</p>`;
   else if(!hasBal)msg=`<p class="mute" style="margin:6px 0 0">Пища за день не записана — баланс не считаю.</p>`;
-  return `<div class="card">${head}${wk}${inp}${msg}<p class="mute" style="margin:7px 0 0;font-size:12px">Как получился расчёт — за значком ⓘ</p></div>`;
+  return `<div class="card" id="energyDay">${head}${inc?'':wk}${extra}${msg}${inp}${!S.profile||e.bmr==null?'<p class="mute">Для расчёта расхода заполните профиль и вес.</p>':''}<p class="mute" style="margin:7px 0 0;font-size:12px">Как получился расчёт — за значком ⓘ</p></div>`;
 }
 function energyInfoDlg(d){
   const {e,w}=energyInfo(d),g=$('#dlg'),p=S.profile||{};
@@ -679,7 +681,7 @@ function energyInfoDlg(d){
   }else{
     h+=`<div class="ses"><b>Основной обмен — ${n0(e.bmr)} ккал</b><div class="mute" style="font-size:13px">Формула Миффлина — Сан Жеора: вес ${w?esc(nf(w.weight))+' кг':'—'}, возраст ${esc(p.age)} лет, рост ${esc(p.heightCm)} см${w?`, вес от ${esc(dmS(w.date))}`:''}.</div></div>`;
     if(e.activeSrc==='active'){
-      h+=`<div class="ses"><b>Активные калории — ${n0(e.active)} ккал</b><div class="mute" style="font-size:13px">Из Health Connect. Уже включают шаги, тренировки и другую активность — шаги отдельно не прибавляю.</div></div>`;
+      h+=`<div class="ses"><b>Активные калории — ${n0(e.active)} ккал</b><div class="mute" style="font-size:13px">${S.days[d]?.activity?.source?esc(S.days[d].activity.source)+". ":""}Уже включают шаги, тренировки и другую активность — шаги отдельно не прибавляю.</div></div>`;
       if(e.steps!=null)h+=`<div class="ses"><b>Шаги — ${n0(e.steps)}</b><div class="mute" style="font-size:13px">Справочно: в расход уже вошли активные калории.</div></div>`;
     } else if(e.steps!=null)h+=`<div class="ses"><b>Шаги — ${n0(e.steps)} → ${n0(e.active)} ккал</b><div class="mute" style="font-size:13px">0,0005 × вес × шаги. Очень грубая оценка. Активные калории из Health Connect не переданы.</div></div>`;
     else h+=`<div class="ses"><b>Шаги и активные калории не вписаны</b><div class="mute" style="font-size:13px">Впишите их в карточке или передайте из Health Connect — посчитаю расход.</div></div>`;
@@ -1866,7 +1868,24 @@ document.addEventListener('click',ev=>{
   if(d.inbodyadd){inbodyDlg();return}
   if(d.goaledit){goalDlg();return}
   if(d.energyinfo){energyInfoDlg(d.energyinfo);return}
-  if('stepssave' in d){const dd=d.stepssave,rv=id=>{const el=$('#'+id);return el?el.value.replace(/\s/g,'').replace(',','.').trim():''},sr=rv('stepsDay'),ar=rv('activeDay');let sv=null,av=null;if(sr!==''){sv=+sr;if(!Number.isFinite(sv)||sv<0){alertBox('Шаги — число не меньше нуля.');return}sv=Math.round(sv)}if(ar!==''){av=+ar;if(!Number.isFinite(av)||av<0){alertBox('Активные калории — число не меньше нуля.');return}av=Math.round(av)}if(sv===null&&av===null){S.incomingSteps=null;if(S.days[dd]?.activity)mutDay(dd,x=>{delete x.activity});return}S.incomingSteps=null;mutDay(dd,x=>{const a={...(x.activity||{})};if(sv===null)delete a.steps;else a.steps=sv;if(av===null){delete a.activeKcal;delete a.source}else{a.activeKcal=av;a.source='Health Connect'}x.activity=a});return}
+  if('dropactivity' in d){S.incomingSteps=null;render();return}
+  if('stepssave' in d){const dd=d.stepssave,rv=id=>{const el=$('#'+id);return el?el.value.replace(/\s/g,'').replace(',','.').trim():''},sr=rv('stepsDay'),ar=rv('activeDay');let sv=null,av=null;if(sr!==''){sv=+sr;if(!Number.isFinite(sv)||sv<0){alertBox('Шаги — число не меньше нуля.');return}sv=Math.round(sv)}if(ar!==''){av=+ar;if(!Number.isFinite(av)||av<0){alertBox('Активные калории — число не меньше нуля.');return}av=Math.round(av)}
+    const inc=S.incomingSteps?.date===dd?S.incomingSteps:null;
+    if(inc)S.incomingSteps=null;
+    mutDay(dd,x=>{
+      const a={...x.activity},eOldSteps=a.steps??null,eOldActive=a.activeKcal??null;
+      if(sv==null)delete a.steps;else a.steps=sv;
+      if(av==null)delete a.activeKcal;else a.activeKcal=av;
+      if(inc?.source==='Samsung Health'){
+        const {date,source,steps,activeKcal,...details}=inc;
+        if(Object.keys(details).length)a.samsung={...a.samsung,...details};
+      }
+      if(inc&&((av!=null&&av===inc.activeKcal)||(av==null&&sv!=null&&sv===inc.steps))){
+        a.source=inc.source;
+      }else if(sv!==eOldSteps||av!==eOldActive)delete a.source;
+      if(!Object.keys(a).length)delete x.activity;else x.activity=a;
+    });return}
+
   if(d.mealback||d.mealdone){closeMeal();return}
   if(d.mealadd){openMeal(d.mealadd);return}
   if(d.mdec||d.minc){const f=(S.days[curDay()]?.food||[]).find(x=>x.id===(d.mdec||d.minc));if(!f||f.qty==null)return;const step=/^(г|мл)$/.test(f.unit||'')?10:1;const nq=Math.round(((+f.qty)+(d.minc?step:-step))*10)/10;if(nq>0)mealQtySet(f.id,nq);return}
@@ -2029,8 +2048,27 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.data
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='msearch'){const a=mealMatches(S.mealQuery);if(a.length){ev.preventDefault();mealQuickAdd(a[0].f.name)}}});
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[href="#food"]');if(a&&S.meal){ev.preventDefault();closeMeal()}});
 $('#dlg').addEventListener('close',()=>{bcSession++;barcodeStop()});
-let INCOMING_STEPS=(()=>{try{const q=new URLSearchParams(location.search),d=q.get('date'),sn=q.get('steps'),an=q.get('activeKcal');if(d==null||!/^\d{4}-\d\d-\d\d$/.test(d))return null;let steps=null,activeKcal=null;if(sn!=null){const v=Number(sn);if(Number.isFinite(v)&&v>=0&&v<=500000)steps=Math.round(v)}if(an!=null){const v=Number(an);if(Number.isFinite(v)&&v>=0&&v<=100000)activeKcal=Math.round(v)}if(steps===null&&activeKcal===null)return null;return {date:d,steps,activeKcal}}catch(e){return null}})();
-function takeIncoming(){if(!INCOMING_STEPS||!S.db)return;const inc=INCOMING_STEPS;INCOMING_STEPS=null;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}S.day=inc.date===today()?null:inc.date;S.view='food';S.incomingSteps=inc;try{localStorage.setItem('tren.sec','f')}catch(e){}}
+function activityLink(){
+  const fragment=location.hash.startsWith('#food?');
+  const q=new URLSearchParams(fragment?location.hash.slice(6):location.search);
+  const date=q.get('date');
+  if(!date||!/^\d{4}-\d\d-\d\d$/.test(date)||shift(date,0)!==date)return null;
+  const source=fragment&&q.get('provider')==='samsung'?'Samsung Health':'Health Connect';
+  const inc={date,source};
+  for(const [key,max] of Object.entries({steps:500000,activeKcal:100000,...(source==='Samsung Health'?{totalKcal:100000,activeMinutes:1500,distanceM:1000000}:{})})){
+    const raw=q.get(key);
+    if(raw&&/^\d+$/.test(raw)&&Number(raw)<=max)inc[key]=Number(raw);
+  }
+  return Object.keys(inc).length>2?inc:null;
+}
+function takeIncoming(){
+  if(!S.db)return;
+  const inc=activityLink();if(!inc)return;
+  history.replaceState(null,'',location.pathname+'#food');
+  S.day=inc.date===today()?null:inc.date;S.view='food';S.incomingSteps=inc;
+  try{localStorage.setItem('tren.sec','f')}catch(e){}
+  requestAnimationFrame(()=>$('#energyDay')?.scrollIntoView({block:'center'}));
+}
 function route(){
   const h=location.hash.slice(1);
   S.view=['home','today','history','plan','food','sugar','totals','body'].includes(h)?h:cur()?'today':'home';
