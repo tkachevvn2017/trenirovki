@@ -67,6 +67,51 @@ dialog.gym{color:#141518;background:#f4f4f1;border:0;padding:0;width:min(920px,1
 .logArchive{border-bottom:1px solid var(--line)}
 .logFold .ex>div{min-width:0;overflow-wrap:anywhere}
 
+.tdHero,.tdAgain{margin-bottom:14px}
+.tdHero .heroActions .btn{flex:1;padding:8px 4px;font-size:14px}
+.tdHero .heroActions .acc{font-size:16px}
+.tdPlan h3{margin:12px 0 4px;font-size:21px}
+.tdPlan a{color:var(--ink);text-decoration:none;font-weight:650;min-height:44px;display:flex;align-items:center}
+.tdPlan .homeTitle{font-size:14px}
+.tdPair,.tdStats{display:flex;gap:8px;margin:14px 0 0}
+.tdPair>*{flex:1;min-width:0;padding-inline:4px}
+.tdStats{margin:14px 0;flex-wrap:wrap;gap:12px 0}
+.tdStats div{flex:1;min-width:68px;text-align:center}
+.tdStats b,.tdStats small{display:block}
+.tdStats b{font-size:19px;letter-spacing:-.5px}
+.tdStats small{color:var(--mute);font-size:12px;margin-top:4px}
+.tdResult h2{margin:0}
+.tdResult{padding-top:5px}
+.tdOK{color:var(--ok);font-weight:700;font-size:14px}
+.tdDots{border:none;background:none;color:var(--ink);font-size:25px;min-width:44px;height:44px;margin-right:-10px}
+.tdRun .homeTitle b{font-size:18px;flex:1;overflow-wrap:anywhere}
+.tdRun time{font-weight:700;font-variant-numeric:tabular-nums}
+.tdProgress{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--mute)}
+.tdProgress progress{flex:1;min-width:0;height:9px;accent-color:var(--acc)}
+.tdSugar,.tdSets{font-size:14px;color:var(--mute)}
+.tdSugar[open],.tdSets[open]{padding-bottom:10px}
+.tdSets{border-block:1px solid var(--line)}
+.tdSets>summary{padding-block:0;min-height:44px}
+main:has(.tdRun){padding-top:3px}
+.tdBar{position:fixed;left:0;right:0;bottom:var(--dock);z-index:5;padding:7px max(12px,calc((100% - 728px)/2));background:var(--card);border-top:1px solid var(--line)}
+body:has(#rest:not([hidden])) .tdBar{bottom:calc(var(--dock) + 62px)}
+main:has(.tdBar){padding-bottom:88px}
+html:has(.tdBar){scroll-padding-bottom:calc(var(--dock) + 84px)}
+html:has(.tdBar):has(#rest:not([hidden])){scroll-padding-bottom:calc(var(--dock) + 146px)}
+.tdBar{display:flex;gap:8px}
+.tdBar .btn{display:grid;flex:1.55;min-width:0;grid-template-columns:minmax(0,1fr);justify-items:center;padding:5px;height:52px;align-content:center;gap:1px}
+.tdBar .btn[data-switch]{flex:1}
+.tdBar small{width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:12px;font-weight:500}
+.tdBar .btn span{white-space:nowrap;font-size:15px}
+.tdPlan .homeTitle>a{justify-content:flex-end}
+.tdPlan.card{padding-top:6px}
+.tdPreview{display:flex;align-items:center;border:0;background:none;color:var(--ink);text-align:left;gap:10px;font-size:14px;padding:8px 0 16px;width:100%}
+.tdPreview>svg{flex:none;margin-left:auto}
+.tdPics{display:flex;flex:none;padding-left:7px}
+.tdPics .logImg{border-radius:50%;width:38px;height:38px;border:2px solid var(--card);margin-left:-7px}
+.tdResult .homeTitle .tdOK,.tdResult .tdOK svg{color:var(--ok)}
+@media(max-width:365px){.tdStats div{min-width:46%}.tdHero .heroActions .btn{font-size:13px}.tdHero .heroActions .acc{font-size:16px}.tdPair .btn{font-size:14px}.tdBar .btn span{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -503,21 +548,22 @@ function homeWorkout(d,done){
     ${finished?`<button class="btn" data-choose-workout aria-label="Выбрать ещё одну тренировку">${hi('plus')} Ещё</button>`:''}</div>
   </section>`
 }
-function chooseWorkout(){
+function chooseWorkout(plansOnly=false,preview=null){
   if(cur()){location.hash='today';return}
   const plans=S.plans.filter(p=>!p.done).sort((a,b)=>Number(b.date===today())-Number(a.date===today()));
   const row=(icon,title,sub,attr)=>`<button class="homeChoice" ${attr}>${hi(icon)}<span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${hi('chev')}</button>`;
-  const dlg=showDish(dishHead('Выберите тренировку')+
+  const dlg=showDish(dishHead(plansOnly?'Выберите план':'Выберите тренировку')+
     plans.map(p=>row('plan',p.title||'По плану',(p.date===today()?'Сегодня':p.date?dm(p.date):'На любой день')+' · упражнений: '+(p.items?.length||0),`data-open-plan="${esc(p.id)}"`)).join('')+
-    row('gym','Свободная тренировка','Начать без плана','data-free="self"')+row('coach','С тренером','Начать занятие с тренером','data-free="trainer"'));
+    (plansOnly?(plans.length?'':'<p>Доступных планов пока нет.</p><a class="btn wide" data-dismiss href="#plan">Открыть планы</a>'):row('gym','Свободная тренировка','Начать без плана','data-free="self"')+row('coach','С тренером','Начать занятие с тренером','data-free="trainer"')));
   dlg.querySelectorAll('[data-free]').forEach(b=>b.onclick=()=>dlg.close());
   dlg.querySelectorAll('[data-open-plan]').forEach(b=>b.onclick=()=>{
     const p=S.plans.find(x=>x.id===b.dataset.openPlan&&!x.done);if(!p)return chooseWorkout();
     showDish(dishHead(p.title||'Тренировка')+`<ol class="pl">${(p.items||[]).map(i=>`<li>${esc(exName(i.ex))} <span class="mute">${esc(goalLine(i))}</span></li>`).join('')}</ol>${p.note?`<p class="mute">${esc(p.note)}</p>`:''}
     <button class="btn acc wide" id="homeStartPlan">Начать тренировку</button><button class="btn wide ghost fxNext" id="chooseAgain">Другой вариант</button>`);
-    $('#chooseAgain').onclick=chooseWorkout;
+    $('#chooseAgain').onclick=()=>chooseWorkout(plansOnly);
     $('#homeStartPlan').onclick=()=>{const current=S.plans.find(x=>x.id===p.id&&!x.done);if(!current||cur()){dlg.close();render();return}dlg.close();startW(current,current.trainer)}
   })
+  if(preview)[...dlg.querySelectorAll('[data-open-plan]')].find(b=>b.dataset.openPlan===preview)?.click()
 }
 function vHome(){
   const d=today(),a=S.days[d]?.activity||{},s=sum(S.days[d]?.food),t=target(d);
@@ -560,23 +606,69 @@ document.addEventListener('click',ev=>{
   if(a.closest('#sections,#subtabs')&&a.hash===location.hash){ev.preventDefault();window.scrollTo(0,0)}
 });
 
-function vToday(){
-  const open=cur();
-  if(open)return vWorkout(open);
-  const t=today();
-  const plans=S.plans.filter(p=>!p.done).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  const dones=S.wos.filter(w=>w.date===t&&w.status!=='open').reverse();
-  return `<h2>Сегодня, ${esc(dm(t))}</h2><button class="btn ghost wide" data-tg-open style="margin-bottom:12px">Каталог Technogym · модели и фото</button>
-  ${dones.map(done=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(done.title||'Тренировка')}</h3><span class="tag">сделано</span></div>
-   <div class="row" style="margin:4px 0 6px">${done.trainer?'<span class="tag tr">с тренером</span>':''}${sugTags(done)}${who(done)}</div>
-   ${(done.items||[]).map(i=>{const e=S.ex[i.ex]||{id:i.ex,name:i.ex};if(isSplitId(i.ex))return `<div class="ses"><div class="row" style="gap:6px;align-items:center"><b>${esc(e.name)}</b><span class="tag sp">сплит</span></div><div>${esc(fmtSets(i))}</div></div>`;return `<div class="ses ex">${photo(e)}<div><b>${esc(e.name)}</b><div>${esc(fmtSets(i))}</div>${goalTxt(e)?`<div class="mute">Цель на следующий раз: ${esc(goalTxt(e))}</div>`:''}</div></div>`}).join('')||'<div class="mute">Детали не записаны</div>'}
-   ${wsummary(done)}${done.note?`<p class="mute">${esc(done.note)}</p>`:''}<div class="row" style="margin-top:10px"><button class="btn ghost" data-share="${esc(done.id)}" style="flex:1">Поделиться</button><button class="btn ghost del" data-wdel="${esc(done.id)}">Удалить</button></div></div>`).join('')}
-  ${dones.length&&!plans.length?'':plans.length?plans.map(p=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(p.title)}</h3><span class="mute">${esc(dm(p.date))}</span></div>${who(p)}
-    <ul class="pl">${(p.items||[]).map(i=>`<li>${esc(exName(i.ex))} <span class="mute">${esc(goalLine(i))}</span></li>`).join('')}</ul>
-    <button class="btn acc wide" data-start="${esc(p.id)}">Начать эту тренировку</button></div>`).join(''):`<div class="card"><h3>Плана на сегодня нет</h3><p class="mute">Начните свободную тренировку или тренировку с тренером — упражнения добавите по ходу.</p></div>`}
-  <div class="row"><button class="btn" data-free="self" style="flex:1">Свободная тренировка</button><button class="btn" data-free="trainer" style="flex:1">С тренером</button></div>
-  <button class="btn ghost wide" data-demo="1" style="margin-top:10px">Пример тренировки для показа</button>`;
+
+function todayMore(){
+  return fold('todayMore','Дополнительно',`<button class="btn ghost wide" data-tg-open>Каталог Technogym · модели и фото</button>
+    <button class="btn ghost wide fxNext" data-demo="1">Пример тренировки для показа</button>`,'card')
 }
+function todayMenu(w){
+  return `<button class="tdDots" data-wo-menu="${esc(w.id)}" aria-label="Действия с тренировкой">⋮</button>`
+}
+function todayResult(w){
+  const items=w.items||[],sets=items.reduce((a,it)=>a+(it.sets||[]).filter(s=>!s.warm).length,0);
+  const duration=w.startedAt&&w.finishedAt>w.startedAt?(w.finishedAt-w.startedAt<60000?'<1 мин':Math.round((w.finishedAt-w.startedAt)/60000)+' мин'):'';
+  const pulse=wstats(w.watch?.points||[])?.avg||w.hr;
+  const stats=[[duration,'Время'],[items.length,'Упражнений'],[sets,'Подходов'],[pulse,'Ср. пульс']].filter(([v])=>v||v===0);
+  const key='today-'+w.id;
+  return `<section class="card tdResult">
+    <div class="homeTitle"><span class="tdOK">${hi('check')} Завершено ${w.finishedAt?'· '+whm(w.finishedAt):''}</span>${todayMenu(w)}</div>
+    <h2>${esc(w.title||'Тренировка')}</h2>
+    <div class="tdStats">${stats.map(([v,l])=>`<div><b>${esc(v)}</b><small>${l}</small></div>`).join('')}</div>
+    <div class="row">${w.trainer?'<span class="tag tr">С тренером</span>':''}${sugTags(w)}</div>
+    ${sugarWarn({...w,sugarBefore:null})}
+    <div class="tdPair"><button class="btn acc" data-summary="${esc(w.id)}" aria-expanded="${sessionFolders.has(key)}">${sessionFolders.has(key)?'Свернуть':'Результаты'}</button><button class="btn" data-share="${esc(w.id)}">Поделиться</button></div>
+    ${sessionFolders.has(key)?todayDetails(w):''}
+  </section>`
+}
+function vToday(){
+  const open=cur();if(open)return vWorkout(open);
+  const t=today(),done=S.wos.filter(w=>w.date===t&&w.status!=='open').sort((a,b)=>(b.finishedAt||0)-(a.finishedAt||0));
+  if(done.length)return `<h2>Сегодня, ${dmS(t)}</h2>${done.map(todayResult).join('')}<button class="btn wide tdAgain" data-choose-workout>＋ Ещё одна тренировка</button>${todayMore()}`;
+  const p=S.plans.find(p=>!p.done&&p.date===t)||S.plans.find(p=>!p.done&&!p.date)||
+    S.plans.filter(p=>!p.done&&p.date>t).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const items=p?.items||[];
+  return `<section class="homeHero tdHero">${dumbbellArt()}<div class="heroText"><span class="heroLabel">${hi('plan')} Сегодня, ${dmS(t)}</span>
+  <h2>${p&&(!p.date||p.date===t)?esc(p.title):'Занятие на сегодня'}</h2><div class="heroSub">${p&&(!p.date||p.date===t)?logCount(items.length,logNames)+' · '+(p.date?'По плану':'На любой день'):'Выберите формат занятия'}</div></div>
+  <div class="heroActions"><button class="btn acc" ${p&&(!p.date||p.date===t)?`data-start="${esc(p.id)}"`:'data-choose-workout'}>Начать тренировку ${hi('arrow')}</button></div>
+  <div class="heroActions"><button class="btn" data-free="self">Самостоятельно</button><button class="btn" data-free="trainer">${hi('coach')} С тренером</button></div></section>
+  ${p?`<section class="card tdPlan"><div class="homeTitle"><b>${p.date&&p.date!==t?'План на '+dm(p.date):'Состав тренировки'}</b><a href="#plan">Все планы ›</a></div>
+    ${p.date&&p.date!==t?`<h3>${esc(p.title)}</h3>`:''}
+    <button class="tdPreview" data-preview-plan="${esc(p.id)}"><span class="tdPics">${items.slice(0,3).map(i=>logThumb(i.ex)).join('')}</span><span>${esc(items.slice(0,2).map(i=>exName(i.ex)).join(' · ')||'Показать план')}${items.length>2?' и ещё '+(items.length-2):''}</span>${hi('chev')}</button>
+    <button class="btn wide" data-today-plans>Выбрать план</button></section>`:'<p class="mute">На сегодня плана нет. Можно начать без плана.</p>'}
+  ${todayMore()}`
+}
+function setHistory(w,it,ix){
+  const n=it.sets?.length;
+  return n?fold('sets-'+w.id+'-'+ix,(isSplitId(it.ex)?'Круги':'Подходы')+' · '+n,loggedRows(it,ix),'tdSets'):''
+}
+function workoutTime(ms){
+  const sec=Math.max(0,Math.floor(ms/1000));
+  return [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,'0')).join(':')
+}
+setInterval(()=>{const el=$('#tdTime');if(el)el.textContent=workoutTime(Date.now()-Number(el.dataset.startTime))},1000);
+function workoutTop(w){
+  const n=w.items.length,logged=w.items.filter(i=>i.sets?.length||i.cardio?.min||i.cardio?.end||i.text).length;
+  return `<div class="tdRun">
+    <div class="homeTitle"><b>${esc(w.title||'Тренировка')}</b>${w.startedAt?`<time id="tdTime" data-start-time="${esc(w.startedAt)}">${workoutTime(Date.now()-w.startedAt)}</time>`:''}${w===S.demo?'':todayMenu(w)}</div>
+    ${w.date!==today()?`<div class="mute">Начата ${dm(w.date)}</div>`:''}
+    ${n?`<div class="tdProgress"><progress value="${logged}" max="${n}" aria-label="Упражнения с записями"></progress>Записано ${logged} из ${n}</div>`:''}
+    ${w===S.demo?'':fold('before-'+w.id,'Сахар до тренировки · '+(w.sugarBefore?nf(w.sugarBefore)+' ммоль/л':'внести'),`<label><span class="lbl">Сахар до, ммоль/л</span><input class="fld" inputmode="decimal" data-sugar="sugarBefore" value="${esc(nf(w.sugarBefore))}"></label>${fromFood(w)}`,'tdSugar')+sugarWarn(w)}
+  </div>`
+}
+
+
+function todayDetails(done){return `<div style="margin-top:14px">${(done.items||[]).map(i=>{const e=S.ex[i.ex]||{id:i.ex,name:i.ex};if(isSplitId(i.ex))return `<div class="ses"><div class="row" style="gap:6px;align-items:center"><b>${esc(e.name)}</b><span class="tag sp">сплит</span></div><div>${esc(fmtSets(i))}</div></div>`;return `<div class="ses ex">${photo(e)}<div><b>${esc(e.name)}</b><div>${esc(fmtSets(i))}</div>${goalTxt(e)?`<div class="mute">Цель на следующий раз: ${esc(goalTxt(e))}</div>`:''}</div></div>`}).join('')||'<div class="mute">Детали не записаны</div>'}
+   ${wsummary(done)}${done.note?`<p class="mute">${esc(done.note)}</p>`:''}</div>`}
 const goalLine=i=>{const e=S.ex[i.ex];const w=i.weight!=null&&i.weight!==''?i.weight:e?.next?.weight;const sets=i.sets||e?.next?.sets,reps=i.reps||e?.next?.reps;return [w!=null&&w!==''?nf(w)+' '+unitOf(e):'',sets&&reps?sets+' × '+reps:(reps||''),i.note||''].filter(Boolean).join(' · ')};
 /* My gym: presentation only; selection uses the existing workout mutation path. */
 const gymState={tab:'all',group:'Все',query:''};
@@ -857,6 +949,11 @@ function itemRow(it,i,caption,action){
 function loggedRows(it,ix){
   return (it.sets||[]).map((s,j)=>`<button class="fxRow logged" data-revise="${ix}:${j}"><small>${whm(wmark(s))}</small><b>${isSplitId(it.ex)?esc(roundTxt(it,s)):(s.warm?'Разм. · ':'')+esc(nf(s.w))+' '+esc(unitOf(S.ex[it.ex]||{}))+' × '+esc(s.r)}</b><span>Изменить ›</span></button>`).join('')
 }
+function recordBar(w,ix,split=false){
+  const next=w.items[ix+1];
+  return `<div class="tdBar"><button class="btn acc" data-${split?'sadd':'add'}="${ix}"><span>＋ Записать ${split?'круг':'подход'}</span><small>${esc(exName(w.items[ix].ex))}</small></button>
+  ${next?`<button class="btn" data-switch="${ix+1}"><span>Дальше →</span><small>${esc(exName(next.ex))}</small></button>`:''}</div>`
+}
 function focusWorkout(w){
   const {index:i,prev}=cursorFor(w),it=w.items[i],s=SET.get();
   if(!it)return '';
@@ -869,7 +966,7 @@ function focusWorkout(w){
     ${vItem(w,it,i)}
     ${lastEntry?.id===w.id?'<div class="fxBar fxUndo"><span>Запись добавлена</span><button class="btn" data-revert>Отменить</button></div>':''}
     </div>
-    ${i+1<w.items.length?`<button class="btn wide fxNext" data-switch="${i+1}">Дальше · ${esc(exName(w.items[i+1].ex))} →</button>`:''}
+    ${S.ex[it.ex]?.kind==='cardio'&&i+1<w.items.length?`<button class="btn wide fxNext" data-switch="${i+1}">Дальше · ${esc(exName(w.items[i+1].ex))} →</button>`:''}
   </section>`
 }
 function forgetEntry(){lastEntry=null;clearTimeout(undoTimeout);$('.fxUndo')?.remove()}
@@ -881,7 +978,7 @@ function addEntry(w,ix,s){
   mut(c=>{(c.items[ix].sets??=[]).push(s)});
   restStart(w.id,wmark(s));
   requestAnimationFrame(()=>{
-    const target=$('.fxUndo'),floor=$('#rest').hidden?$('nav'):$('#rest');
+    const target=$('.fxUndo'),floor=$('.tdBar')||($('#rest').hidden?$('#sections'):$('#rest'));
     if(target&&floor){const delta=target.getBoundingClientRect().bottom-floor.getBoundingClientRect().top+10;if(delta>0)window.scrollBy(0,delta)}
   })
 }
@@ -971,18 +1068,14 @@ function reviseEntry(w,ix,j){
 
 
 function vWorkout(w){
-  return `${w===S.demo?'<div class="warn"><b>Пример для показа.</b> Можно добавлять подходы и упражнения — в базу ничего не записывается.</div>':''}<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin-bottom:2px">${esc(w.title||'Тренировка')}</h2><div class="mute">${esc(dm(w.date))} ${w.trainer?'<span class="tag tr">с тренером</span>':''} <span class="tag open">идёт</span></div></div></div>
-  ${w===S.demo?'':`<div class="card" style="margin-top:12px"><div class="sugar">
-   <label><span class="lbl">Сахар до, ммоль/л</span><input class="fld" inputmode="decimal" data-sugar="sugarBefore" value="${esc(nf(w.sugarBefore))}"></label>
-   <label><span class="lbl">Сахар после, ммоль/л</span><input class="fld" inputmode="decimal" data-sugar="sugarAfter" value="${esc(nf(w.sugarAfter))}"></label>
-  </div>${sugarWarn(w)}${fromFood(w)}</div>`}
+  return `${w===S.demo?'<div class="warn"><b>Пример для показа.</b> Можно добавлять подходы и упражнения — в базу ничего не записывается.</div>':''}${workoutTop(w)}
   ${focusWorkout(w)}
 
-  <div class="card"><button class="btn ${w.items.length?"ghost":"acc"} wide" data-gym-open="1">＋ Мой зал · выбрать упражнение</button><button class="btn ghost wide" data-tg-open style="margin-top:8px">Каталог Technogym · модели и фото</button><details style="margin-top:10px"><summary class="mute">Выбрать из списка</summary><label><span class="lbl">Добавить упражнение</span><select class="fld" id="addEx">${addExOptions()}</select></label></details></div>
+  <div class="card"><button class="btn ${w.items.length?"ghost":"acc"} wide" data-gym-open="1">＋ Мой зал · выбрать упражнение</button><details style="margin-top:10px"><summary class="mute">Дополнительно</summary><button class="btn ghost wide" data-tg-open style="margin-top:8px">Каталог Technogym · модели и фото</button><label><span class="lbl">Добавить упражнение</span><select class="fld" id="addEx">${addExOptions()}</select></label></details></div>
   ${w===S.demo?'':`<div class="card"><label><span class="lbl">Заметка к тренировке</span><textarea class="fld" data-note="w">${esc(w.note||'')}</textarea></label></div>`}
   ${w===S.demo?'<button class="btn acc wide" data-demoend="1">Закончить показ</button>':`<button class="btn acc wide" data-finish="1">Завершить тренировку</button>
   <p class="mute" style="text-align:center">Всё сохраняется сразу. Если закроете приложение, тренировка останется открытой.</p>
-  <button class="btn ghost wide del" data-wdel="${esc(w.id)}">Удалить тренировку</button>`}`;
+  `}`;
 }
 const sugarWarn=w=>{const b=+w.sugarBefore;if(w.sugarBefore&&b<5.5)return `<div class="warn" style="margin:10px 0 0">Сахар ниже 5,5: съешьте 15–20 г быстрых углеводов и перемерьте через 15 минут.</div>`;if(w.sugarBefore&&b>13)return `<div class="warn" style="margin:10px 0 0">Сахар выше 13: при плохом самочувствии не тренируйтесь.</div>`;
   const a=+w.sugarAfter;if(w.sugarAfter&&a<LOW)return `<div class="warn" style="margin:10px 0 0">Сахар после ниже ${nf(LOW)}: съешьте 15–20 г быстрых углеводов и перемерьте через 15 минут.</div>`;
@@ -999,13 +1092,13 @@ function vItem(w,it,ix){
    ${['min:Минуты','level:Уровень','hr:Пульс ср.','watts:Мощность, Вт'].map(p=>{const [k,l]=p.split(':');return `<label><span class="lbl">${l}</span><input class="fld" inputmode="decimal" data-cardio="${ix}" data-k="${k}" value="${esc(c[k]??'')}"></label>`}).join('')}
    </div>${cardioClock(c,ix)}</div>`}
   return `<div class="card">${head}
-   ${loggedRows(it,ix)}
+   ${setHistory(w,it,ix)}
    <div class="ent">
     <div><span class="lbl">Вес, ${esc(unitOf(e))}</span><div class="step"><button data-st="${ix}:w:-">−</button><input inputmode="decimal" data-dw="${ix}" value="${esc(nf(d.w))}" aria-label="Вес"><button data-st="${ix}:w:+">+</button></div></div>
     <div><span class="lbl">Повторы</span><div class="step"><button data-st="${ix}:r:-">−</button><input inputmode="numeric" data-dr="${ix}" value="${esc(d.r)}" aria-label="Повторы"><button data-st="${ix}:r:+">+</button></div></div>
    </div>
    <div class="row" style="margin-top:8px;justify-content:space-between"><label class="chk"><input type="checkbox" data-dwarm="${ix}" ${d.warm?'checked':''}> разминка</label>
-   </div><button class="btn acc wide" data-add="${ix}">＋ Записать подход</button>
+   </div>${recordBar(w,ix)}
    </div>`;
 }
 function draftFor(e,it){const s=it.sets||[];const l=s[s.length-1];const g=it.goal||{};const w=l?l.w:(g.weight??e?.next?.weight??'');const rr=String(g.reps||e?.next?.reps||'10').match(/\d+/);return {w:w===''?'':+w,r:l?l.r:(rr?+rr[0]:10),warm:false}}
@@ -1022,7 +1115,7 @@ function splitDraft(w,it,ix){
 }
 function vSplitItem(w,it,ix){
   const parts=splitParts(it),dr=splitDraft(w,it,ix),rs=it.sets||[];
-  const rounds=loggedRows(it,ix);
+  const rounds=setHistory(w,it,ix);
   const comps=parts.map((pid,pi)=>{
     const e=S.ex[pid]||{id:pid,name:pid};const d=dr.parts[pid]||(dr.parts[pid]={w:'',r:10});
     const last=lastOf(pid,w.id);
@@ -1046,7 +1139,7 @@ function vSplitItem(w,it,ix){
    ${rounds}
 
    ${comps}
-   <button class="btn acc wide" data-sadd="${ix}" style="margin-top:12px">＋ Записать круг</button>
+   ${recordBar(w,ix,true)}
    <p class="mute" style="font-size:12px;margin:6px 0 0;text-align:center">Один круг включает все упражнения сплита.</p>
   </div>`;
 }
@@ -2694,6 +2787,13 @@ function newEx(startKind){
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button,a');if(!b)return;const d=b.dataset;
+  if('todayPlans' in d||d.previewPlan){chooseWorkout(true,d.previewPlan);return}
+  if(d.summary){const k='today-'+d.summary;if(sessionFolders.has(k))sessionFolders.delete(k);else sessionFolders.add(k);render();return}
+  if(d.woMenu){
+    const row=S.wos.find(x=>x.id===d.woMenu);if(!row)return;
+    const menu=showDish(dishHead(esc(row.title||'Тренировка'))+'<button id="tdDelete" class="btn ghost wide del">Удалить тренировку</button>');
+    $('#tdDelete').onclick=()=>{menu.close();delWo(row.id)};return
+  }
   if(d.gymOpen){openGym();return}
   if(d.photo){const e=S.ex[d.photo];const g=$('#dlg');g.innerHTML=`${e.catalogId?gymMedia(e):`<img src="${esc(e.photo)}" alt="">`}<div class="dl"><b>${esc(e.name)}</b>${e.tech?`<p class="mute">${esc(e.tech)}</p>`:''}<button class="btn" onclick="this.closest('dialog').close()">Закрыть</button></div>`;g.showModal();return}
   if(d.start){const p=S.plans.find(x=>x.id===d.start);startW(p,p?.trainer);return}
@@ -2729,8 +2829,15 @@ document.addEventListener('click',ev=>{
 
 
   if(d.finish&&S.demo)return;
-  if(d.finish&&w){const g=$('#dlg');g.innerHTML=`<div class="dl"><h3>Завершить тренировку?</h3><p class="mute">${w.items.some(i=>i.cardio?.start&&!i.cardio.end)?'Таймер кардио остановится. ':''}Её можно будет посмотреть в «Истории». Потом приложение предложит цели на следующий раз.</p><div class="row"><button class="btn" id="no">Ещё нет</button><button class="btn acc" id="yes">Завершить</button></div></div>`;g.showModal();
-    $('#no').onclick=()=>g.close();$('#yes').onclick=async()=>{g.close();restStop();forgetEntry();const pid=w.planId;mut(c=>{c.status='done';c.finishedAt=Date.now();for(const {cardio:x} of c.items)if(x?.start&&!x.end){x.end=c.finishedAt;x.autoEnd=true}});if(pid){const p=S.plans.find(x=>x.id===pid);if(p){try{await S.db.doc('plans/'+pid).update({done:true,workoutId:w.id})}catch(e){}}}S.view='history';showSession(w.id);location.hash='history';progressDlg(w.id)};return}
+  if(d.finish&&w){const g=$('#dlg');g.innerHTML=`<div class="dl"><h3>Завершить тренировку?</h3><p class="mute">${w.items.some(i=>i.cardio?.start&&!i.cardio.end)?'Таймер кардио остановится. ':''}Результаты появятся в «Сегодня» и «Истории».</p>
+  <label><span class="lbl">Сахар после тренировки, ммоль/л</span><input class="fld" id="tdAfter" inputmode="decimal" placeholder="Необязательно" value="${esc(nf(w.sugarAfter))}"></label>
+  <div id="tdCheck" aria-live="polite" style="margin-bottom:16px"></div><div class="tdPair"><button class="btn" id="no">Ещё нет</button><button class="btn acc" id="yes">Завершить</button></div></div>`;g.showModal();
+    const after=$('#tdAfter'),readAfter=()=>after.value.trim().replace(',','.');
+    after.oninput=()=>{const v=readAfter(),bad=v!==''&&(!/^\d+(?:\.\d+)?$/.test(v)||!Number.isFinite(+v)||+v<=0);
+      $('#yes').disabled=bad;$('#tdCheck').innerHTML=bad?'Введите число больше нуля':sugarWarn({sugarAfter:+v})};
+    after.oninput();
+    $('#no').onclick=()=>g.close();$('#yes').onclick=async()=>{if(cur()?.id!==w.id){g.close();return}
+      const v=readAfter();g.close();restStop();forgetEntry();const pid=w.planId;mut(c=>{if(v)c.sugarAfter=+v;else if(c.sugarAfter!=null)c.sugarAfter=null;c.status='done';c.finishedAt=Date.now();for(const {cardio:x} of c.items)if(x?.start&&!x.end){x.end=c.finishedAt;x.autoEnd=true}});if(pid){const p=S.plans.find(x=>x.id===pid);if(p){try{await S.db.doc('plans/'+pid).update({done:true,workoutId:w.id})}catch(e){}}}if(S.view==='today'){if(w.date!==today()){showSession(w.id);location.hash='history'}else{render();window.scrollTo(0,0)}if(!g.open)progressDlg(w.id)}};return}
 });
 document.addEventListener('change',ev=>{
   const t=ev.target;if(t.id==='hfx'){S.hfx=t.value;render();return}const w=cur();if(!w)return;const d=t.dataset;
