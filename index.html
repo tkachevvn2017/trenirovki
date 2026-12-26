@@ -512,6 +512,89 @@ body.mealview:has(#rest:not([hidden])) .mealbar{bottom:calc(70px + env(safe-area
 .ideas .dishfoot{margin-top:6px}
 @media(max-width:370px){.nutGrid{grid-template-columns:1fr 1fr}.nutNav{gap:0}.nutNav button{padding:2px}.nutNav button svg{display:none}.nutTools button,.nutShelf button{font-size:13px}.nutDay .tdPair .btn{font-size:13px}.ideas .seg button{font-size:12px}.mfrow{grid-template-columns:minmax(0,1fr) auto 36px}.mqty button{width:34px}}
 
+.rv{font-size:15px;--rc:#60bb91}
+.rvTabs button{font-size:14px;min-height:44px;padding:0 3px}
+.rvNav,.rvTools,.rvHero,.rvFilters,.rvStats,.rvMeasure,.rvBars,.rvLegend{display:flex;align-items:center;gap:8px}
+.rvNav,.rvTools,.rvHero,.rvStats{justify-content:space-between}
+.rvNav{margin:-6px 0 8px}
+.rvNav button,.rvLog .homeTitle button,.rvTools button,.rvMeasure,.rvBars button,.rvCal button{background:none;border:0;min-height:44px;color:var(--ink);font-weight:650}
+.rvNav button,.rvTools button{display:flex;align-items:center;justify-content:center;gap:6px}
+.rvNav button{min-width:44px;font-size:15px;padding:0}
+.rvNav button:not([data-rpick]),.rvLog .homeTitle button{font-size:24px}
+.rv button:disabled{opacity:.33}
+.rvHero b,.rvKcal b{font-size:31px;letter-spacing:-1px}
+.rv small,.rv .mute,.rvKcal{color:var(--mute);font-size:13px}
+.rvHero .btn{flex:none}
+.rvFilters{display:grid;grid-template-columns:1.18fr 1.11fr 1fr 1.1fr;gap:5px;margin:4px 0 10px}
+.rv .rvFilters button{font-size:12px;padding:3px 1px;letter-spacing:-.25px}
+.rvChart .tip{white-space:normal}
+.rv .rvHero{padding-block:10px}
+main:has(.rv){padding-top:12px}
+.rv .rvHero small{font-size:12px}
+.rv .rvHero .btn{padding-inline:11px}
+.rv .rvHero b{font-size:28px}
+.rv .rvChart{padding-block:10px}
+.rvFilters button,.rvWhen button,.rvTools button{border:1px solid var(--line);border-radius:11px;min-height:40px;font-size:13px;color:var(--ink);background:var(--card);padding:4px 10px;font-weight:600}
+.rvFilters [aria-pressed=true],.rvWhen [aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.rvChart .chart{height:143px}
+.rvChart .tip{margin-top:8px;font-size:14px}
+.rvStats{font-size:12px;text-align:center;color:var(--mute);margin:10px 0 2px}
+.rvStats>div{flex:1}
+.rvStats b{display:block;font-size:19px;color:var(--ink);margin-top:4px}
+.rv .homeTitle{margin-bottom:6px}
+.rvLog{padding-block:5px}
+.rvMeasure{width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.rvMeasure span{flex:1;overflow-wrap:anywhere}
+.rvMeasure strong{font-size:19px;min-width:38px}
+.rvMeasure svg{width:16px;color:var(--mute)}
+.rvMeasure small,.rvPair small,.rvSession small,.rvTable small,.rvDay small{display:block;font-weight:400}
+.rvPair,.rvTable{display:grid;grid-template-columns:minmax(0,1fr) 40px 48px 60px;gap:4px;width:100%;align-items:center;text-align:right;font-size:14px}
+.rvPair>:first-child,.rvTable>:first-child{text-align:left;overflow-wrap:anywhere}
+.rv>.rvPair{padding:0 44px 10px 12px}
+.rvSession summary{min-height:68px;gap:4px}
+.rvSession small{font-size:12px}
+.rvTools{margin:-2px 0 12px}
+.rvTools button{flex:1;min-height:44px;font-size:14px}
+.rvTable{grid-template-columns:1.4fr 1fr 1fr;padding:7px 0;border-bottom:1px solid var(--line)}
+.rvIntake .seg{margin-bottom:0;font-size:14px}
+.rvKcal b{color:var(--ink)}
+.rvNutrients{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.rvNutrients>div{font-weight:600;font-size:14px}
+.rvNutrients span{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:4px}
+.rvNutrients b{font-size:17px;color:var(--ink)}
+.rvBars{overflow-x:auto;align-items:end;gap:0}
+.rvBars button{flex:1 0 14.28%;min-width:39px;font-size:11px;padding:0;font-weight:500}
+.rvBars button span{height:114px;display:flex;gap:3px;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line);margin-bottom:6px}
+.rvBars i{display:block;width:10px;border-radius:4px 4px 0 0}
+.rv .rcDone,.rv .rcPart{background:var(--rc);color:#101411}
+.rv .rcPart{background:var(--acc)}
+.rvLegend{font-size:13px;flex-wrap:wrap}
+.rvLegend i{width:11px;height:11px;border-radius:3px}
+.rvCal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 3px;text-align:center}
+.rvCal button{position:relative;min-height:42px;border-radius:10px;font-size:15px;background:var(--bg)}
+.rvCal button{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:46px;padding:2px 0;line-height:19px}
+.rcIcons{height:17px;display:flex;align-items:center;justify-content:center;width:100%;pointer-events:none}
+.rcIcons svg,.rcKey svg{width:16px;height:16px;stroke-width:2.4;min-width:0}
+.rcIcons:empty{display:none}
+.rcKey{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px 0;margin-top:12px;border-block:1px solid var(--line);font-size:13px}
+.rcKey span{display:flex;align-items:center;gap:7px}
+.rcKey svg{width:18px;height:18px}
+.rcFoodKey{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:12px 0 0}.rcFoodKey span{display:flex;align-items:center;gap:7px}.rcFoodKey span:last-child{grid-column:1/-1}.rcFoodKey i{flex:none;width:12px;height:12px;border-radius:3px;background:var(--bg);border:1px solid var(--line)}
+.rcIcons.restDay svg{opacity:.65;width:13px;height:13px}
+.rvDay{display:grid;width:100%;grid-template-columns:1fr auto;gap:4px;text-align:left;color:var(--ink)}
+.rvDay svg{grid-area:1/2/3/3;align-self:center}
+.rvWhen{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rvWhen button{min-height:44px;padding:4px}
+.rvInput{display:flex;align-items:center;gap:12px;margin:12px 0}
+.rvInput input{flex:1;font-size:29px;font-weight:700;text-align:center;height:56px}
+.rvForm details summary,.rvForm .chk,#rvChecks label{min-height:44px;padding:10px 0}
+.rvForm .two,.rvForm .chk{margin-bottom:6px}
+.rvForm .two input,#rvD0,#rvD1{min-width:0;padding:5px;font-size:15px;max-width:100%}
+.rvForm .two,#dlg .two:has(#rvD0){grid-template-columns:repeat(2,minmax(0,1fr))}
+#rvChecks{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+#rvPreview{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:var(--bg);padding:12px;border-radius:12px;max-height:44vh;overflow:auto;font-size:14px}
+@media(max-width:370px){.rvTabs button,.rvIntake .seg button{font-size:12px}.rvFilters button{padding:4px 7px}.rvPair{grid-template-columns:minmax(0,1fr) 34px 42px 54px;font-size:13px}}
+
 </style>
 <dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
 <script src="inbody.js"></script>
@@ -568,6 +651,8 @@ const homeIcons={
   sugar:'M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12ZM9 14q0 3 3 3',
   arrow:'M5 12h14m-6-6 6 6-6 6',chev:'M9 6l6 6-6 6',
   plus:'M5 12h14M12 5v14',check:'M4 12l5 5L20 6',
+  runner:'M16 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0ZM5 10l3-3 5 1 3 4h4M13 8l-3 6 5 2 2 6M10 14l-3 5H2',
+  restDay:'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',
   gym:'M3 9v6m3-9v12m12-12v12m3-9v6M6 12h12',
   coach:'M12 21v-2a5 5 0 0 0-10 0v2m20 0v-2a5 5 0 0 0-6-5M10 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm5-3a3 3 0 0 1 0 6',
   plan:'M5 5h14v16H5zM9 3v4m6-4v4M9 12h6m-6 4h4'
@@ -1332,13 +1417,266 @@ const datedPlans=d=>S.plans.filter(p=>p.date===d&&!p.done&&d>=today());
 const dayType=d=>S.days[d]?.type||(w=>!w.length?'Отдых':w.every(x=>(x.items||[]).length&&x.items.every(i=>i.cardio||S.ex[i.ex]?.kind==='cardio'))?'Кардио':'Силовая')(wosOn(d).length?wosOn(d):datedPlans(d));
 const target=d=>{const t=S.cfg?.targets?.[dayType(d)]||{kcal:0,p:0,f:0,c:0};return {...t,kcal:S.days[d]?.kcalTarget||t.kcal,fiber:S.cfg?.fiber||30}};
 const sum=l=>(l||[]).reduce((a,x)=>{for(const k of ['kcal','p','f','c','fiber','alc'])a[k]+=+x[k]||0;return a},{kcal:0,p:0,f:0,c:0,fiber:0,alc:0});
-const ORDER={'Натощак':'07:00','Перед тренировкой':'08:00','После тренировки':'10:00','Перед сном':'23:30'};
-function sugars(d){
-  const own=(S.days[d]?.sugar||[]).map(x=>({...x,date:d}));const out=[...own];
-  for(const w of wosOn(d))for(const [k,when] of [['sugarBefore','Перед тренировкой'],['sugarAfter','После тренировки']])
-    if(w[k]!=null&&w[k]!==''&&!own.some(x=>+x.v===+w[k]))out.push({v:+w[k],when,date:d,wo:w.title});
-  return out.sort((a,b)=>(a.time||ORDER[a.when]||'12:00').localeCompare(b.time||ORDER[b.when]||'12:00'));
+
+const review={sugar:{size:14,end:null},totals:{size:7,end:null},filter:'Все',include:false,month:null};
+const rAvg=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
+const rVal=(x,f=n0)=>x==null?'—':f(x);
+const rDelta=(v,f=n1)=>v==null?'—':f(v)===f(0)?'0':(v>0?'+':'')+f(v);
+const rDays=(a,b)=>{const list=[];for(let d=a;d<=b&&list.length<366;d=shift(d,1))list.push(d);return list};
+function rDates(view){
+ const p=review[view],end=p.end||today();
+ return rDays(p.start||shift(end,1-p.size),end)
 }
+const rRange=ds=>ds.length===1?dm(ds[0]):(ds[0].slice(0,4)===ds.at(-1).slice(0,4)?dmS(ds[0]):dm(ds[0]))+' – '+dm(ds.at(-1));
+function rPeriod(view){
+ const p=review[view],ds=rDates(view),s=view==='sugar';
+ return `<div class="seg rvTabs" aria-label="Период">${(s?[1,7,14,30]:[7,14,30]).map(n=>`<button data-rsize="${n}" aria-pressed="${!p.start&&p.size===n}">${n===1?!p.end||p.end===today()?'Сегодня':'День':n+' дней'}</button>`).join('')}<button data-rpick aria-pressed="${!!p.start}">Выбрать</button></div>
+ <div class="rvNav"><button data-rmove="-1" aria-label="Предыдущий период">‹</button><button data-rpick>${rRange(ds)} ${hi('plan')}</button><button data-rmove="1" aria-label="Следующий период" ${ds.at(-1)>=today()?'disabled':''}>›</button></div>`
+}
+function rPick(){
+ const v=S.view,ds=rDates(v),g=showDish(dishHead('Период')+`<div class="two">${['С','По'].map((l,i)=>`<label>${l}<input type="date" class="fld" max="${today()}" value="${i?ds.at(-1):ds[0]}" id="rvD${i}"></label>`).join('')}</div><p class="mute" id="rvError">До 366 дней включительно</p><button class="btn acc wide" id="rvApply">Показать</button>`);
+ $('#rvApply').onclick=()=>{
+ const a=$('#rvD0').value,b=$('#rvD1').value;
+ if(!a||!b||a>b||b>today()||shift(a,365)<b){$('#rvError').textContent='Проверьте даты и длину периода';return}
+ review[v]={start:a,end:b,size:rDays(a,b).length};review.month=null;g.close();render()}
+}
+const rWork=d=>wosOn(d).filter(w=>w.status==='done');
+const rType=d=>S.days[d]?.type||(rWork(d).length?dayType(d):null);
+function sugars(d){
+ const own=(S.days[d]?.sugar||[]).map(x=>({...x,date:d})),out=[...own];
+ const used=new Set();
+ for(const w of wosOn(d))for(const [k,when] of [['sugarBefore','Перед тренировкой'],['sugarAfter','После тренировки']]){
+  const v=w[k];if(v==null||v==='')continue;
+  const time=w[k+'Time']||'',id=w[k+'Id'];
+  const candidates=own.filter(x=>!used.has(x.id)&&+x.v===+v&&(id?x.id===id:x.when===when&&(!time||!x.time||x.time===time)));
+  if(candidates.length===1){
+   const x=candidates[0];used.add(x.id);x.workId=w.id;x.workWhen=when;continue
+  }
+  out.push({date:d,v:+v,when,time,workId:w.id,wo:w.title||'Тренировка'})
+ }
+ return out.sort((a,b)=>(a.time||'').localeCompare(b.time||''))
+}
+function rGlucoseRow(x){
+ const data=x.wo?`data-rwork="${esc(x.workId)}"`:`data-sug="${esc(x.id)}" data-sd="${x.date}"`;
+ return `<button class="rvMeasure" ${data}><strong class="${x.v<LOW?'low':''}">${nf(x.v)}</strong><span>${esc(x.when||'Другое')}${x.workWhen&&x.when!==x.workWhen?' · '+x.workWhen:''}${x.v<LOW?' · ниже '+nf(LOW):''}${x.hypo?' · симптомы':''}${x.note?`<small>${esc(x.note)}</small>`:''}</span><small>${esc(x.time||'Без времени')}</small>${hi('chev')}</button>`
+}
+const rMatch=(x,k)=>k==='Все'||x.when===k||k==='Тренировки'&&(x.workId||/трениров/.test(x.when))||k==='Симптомы'&&x.hypo||k==='Низкие'&&+x.v<LOW;
+function glucoseChart(ds,rows){
+ const timed=rows.filter(x=>x.time),points=timed.map(x=>({x:new Date(x.date+'T'+x.time).getTime(),v:+x.v,d:ds.length===1?x.time:dmS(x.date),tip:[dmS(x.date),x.time,x.when].join(' · ')}));
+ const values=rows.map(x=>+x.v),missing=rows.length-timed.length;
+ return `<section class="card rvChart"><div class="homeTitle"><b>Замеров · ${values.length}</b><span>Дней · ${new Set(rows.map(x=>x.date)).size} из ${ds.length}</span></div>
+ ${points.length?`<div class="tip" data-tipfor="sugar"></div><svg class="chart" data-line="sugar" data-low="${LOW}" role="img" aria-label="Сахар, ммоль/л" data-pts='${esc(JSON.stringify(points))}'></svg>`:''}
+ ${missing?`<p class="mute">Без времени · ${missing}. Включены в сводку, на графике не показаны.</p>`:''}
+ ${rows.length?`<div class="rvStats">${[['Среднее',rAvg(values)],['Мин.',Math.min(...values)],['Макс.',Math.max(...values)],['Ниже '+nf(LOW),values.filter(v=>v<LOW).length]].map(([l,v])=>`<div>${l}<b>${n1(v)}</b></div>`).join('')}</div>`:'<p class="mute">Нет замеров по этому фильтру.</p>'}</section>`
+}
+function workoutReading(w,k){
+ const when=k==='sugarBefore'?'Перед тренировкой':'После тренировки';
+ if(w[k]!=null&&w[k]!=='')return +w[k];
+ const rows=(S.days[w.date]?.sugar||[]).filter(x=>x.when===when);
+ return rows.length===1&&wosOn(w.date).length===1?+rows[0].v:null
+}
+function rWorkBox(w){
+ const d=w.date,a=workoutReading(w,'sugarBefore'),b=workoutReading(w,'sugarAfter'),pulse=wstats(w.watch?.points||[])?.avg||w.hr;
+ const meals=mealRows(d,'До тренировки'),night=sugars(d).filter(x=>x.when==='Перед сном');
+ return fold('rw-'+w.id,`<div class="rvPair"><b>${dmS(d)}<small>${esc(w.title||'Тренировка')}</small></b><span>${rVal(a,nf)}</span><span>${rVal(b,nf)}</span><b>${a!=null&&b!=null?rDelta(b-a):'—'}</b></div>`,
+ `<p>${[w.startedAt&&w.finishedAt>w.startedAt?wminutes(w.finishedAt-w.startedAt):'',pulse?'Средний пульс '+esc(pulse):''].filter(Boolean).join(' · ')}</p>
+ ${w.items.map(it=>`<div class="ses">${esc(exName(it.ex))}<small>${esc(fmtSets(it))}</small></div>`).join('')}
+ <p>Еда с пометкой «До тренировки» · ${meals.length?meals.map(f=>esc(f.name)+' '+esc(qtyTxt(f))).join(', '):'нет записей'}</p><p>Перед сном · ${night.map(x=>nf(x.v)).join(', ')||'нет замера'}</p>`,'card rvSession')
+}
+function glucoseCompare(ds,rows){
+ const pairs=rows.filter(x=>x.when==='После еды'&&x.beforeId).map(x=>[rows.find(y=>y.date===x.date&&y.id===x.beforeId&&y.when==='До еды'),x]).filter(([a])=>a);
+ const kinds=[['Дни с тренировкой',d=>rWork(d).length],['Отдых',d=>!wosOn(d).length&&rType(d)==='Отдых']];
+ const stats=kinds.map(([label,test])=>{const a=ds.filter(test).map(d=>rAvg(rows.filter(x=>x.date===d&&x.when==='Натощак').map(x=>+x.v))).filter(v=>v!=null);return `<div class="dishline">${label} · ${a.length} дн.<b>${a.length>=3?n1(rAvg(a)):'—'}</b></div>`}).join('');
+ return fold('rFoodPairs','До и после еды · '+pairs.length, pairs.map(([a,b])=>`<div class="dishline">${dmS(a.date)} · ${esc(a.time||'—')} → ${esc(b.time||'—')}<b>${nf(a.v)} → ${nf(b.v)} (${rDelta(b.v-a.v)})</b></div>`).join('')||'<p class="mute">В замере «После еды» выберите связанный замер до еды.</p>','card')+
+ fold('rFastStats','Натощак · тренировки и отдых',stats+'<p class="mute">Среднее по дням, от трёх дней с замерами в каждой группе. Отдых учитывается по отметке в дневнике.</p>','card')
+}
+function vSugar(){
+ const ds=rDates('sugar'),all=ds.flatMap(sugars),k=review.filter,rows=all.filter(x=>rMatch(x,k)),last=rows.at(-1);
+ const gaps=ds.filter(d=>!rows.some(x=>x.date===d)),train=ds.flatMap(rWork).reverse();
+ return `<div class="rv">${rPeriod('sugar')}
+ <section class="card rvHero"><div><small>${last?last.time?'Последний по времени':'Замер без времени':'Нет замеров'}</small><div><b>${last?nf(last.v):'—'}</b> ммоль/л</div>${last?`<small>${dmS(last.date)} · ${esc(last.time||'без времени')} · ${esc(last.when)}</small>`:''}</div><button class="btn acc" data-sugadd="1">＋ Замер</button></section>
+ <div class="rvFilters">${['Все','Натощак','До еды','После еды','Тренировки','Перед сном','Низкие','Симптомы'].map(l=>`<button data-rfilter="${l}" aria-pressed="${l===k}">${l}</button>`).join('')}</div>
+ ${k==='Тренировки'?`<div class="rvPair mute"><span>Занятие</span><span>До</span><span>После</span><span>Разница</span></div>${train.map(rWorkBox).join('')||'<p>Нет завершённых тренировок</p>'}`:''}
+ ${glucoseChart(ds,rows)}
+ ${k==='Все'||k.includes('еды')?glucoseCompare(ds,all):''}
+ ${gaps.length?fold('rGaps','Дни без замеров по фильтру · '+gaps.length,gaps.map(d=>`<button class="chip" data-radd="${d}">＋ ${dmS(d)}</button>`).join(' '),'card'):''}
+ <div class="homeTitle"><h3>Журнал</h3><button class="btn ghost" data-rr="doctor">Отчёт</button></div>
+ ${ds.slice().reverse().map(d=>{const l=rows.filter(x=>x.date===d);return l.length?`<div class="card rvLog"><div class="homeTitle"><b>${dm(d)}</b><button data-radd="${d}" aria-label="Добавить замер за ${dm(d)}">＋</button></div>${l.reverse().map(rGlucoseRow).join('')}</div>`:''}).join('')}</div>`
+}
+
+
+function rRow(d){
+ const day=S.days[d],food=day?.food||[],has=!!food.length,closed=has&&day.foodComplete===true;
+ const t=target(d),s=sum(food),work=rWork(d),steps=day?.activity?.steps??null;
+ const weight=S.body.filter(b=>b.date<=d&&b.weight>0).sort((a,b)=>b.date.localeCompare(a.date))[0]?.weight;
+ const e=TrenEnergy.calc({profile:S.profile,weightKg:weight,activity:day?.activity,intakeKcal:s.kcal});
+ return {d,t,s,work,steps,e,has,closed,used:closed||review.include&&has,type:rType(d)}
+}
+function rSummary(ds){
+ const days=ds.map(rRow),food=days.filter(x=>x.used),balance=food.filter(x=>x.e.expenditure!=null),work=days.flatMap(x=>x.work),steps=days.filter(x=>x.steps!=null),readings=ds.flatMap(sugars),fast=readings.filter(x=>x.when==='Натощак');
+ const mean=(k,prop='s')=>rAvg(food.map(x=>x[prop][k])),total=balance.length?balance.reduce((v,x)=>v+x.e.deficit,0):null;
+ return {ds,days,food,balance,work,steps,readings,fast,mean,total,
+ closed:days.filter(x=>x.closed).length,missing:days.filter(x=>!x.has).length,
+ values:[mean('kcal'),mean('p'),mean('f'),mean('c'),mean('fiber'),rAvg(steps.map(x=>x.steps)),work.length||null,rAvg(fast.map(x=>+x.v)),rAvg(balance.map(x=>x.e.deficit))]}
+}
+function rPrevious(ds){return rSummary(ds.map(d=>shift(d,-ds.length)))}
+const rMode=()=>review.include?'Питание · Все дни с едой, включая неполные':'Питание · Только завершённые дни';
+const rNames=['Калории, ккал','Белки, г','Жиры, г','Углеводы, г','Клетчатка, г','Шаги','Тренировки','Натощак, ммоль/л','Дефицит, ккал'];
+function rCompare(a,b){
+ const count=(x,i)=>i<5?x.food.length:i===5?x.steps.length:i===7?x.fast.length:i===8?x.balance.length:null;
+ const cell=(x,i)=>`<b>${rVal(x.values[i],i===7?n1:n0)}${count(x,i)!=null?`<small>${count(x,i)} ${i===7?'зам.':'дн.'}</small>`:''}</b>`;
+ return `<div class="card"><h3>Сравнение периодов</h3><p class="mute">Было · ${rRange(b.ds)}<br>Стало · ${rRange(a.ds)}</p><div class="rvTable mute"><span>Среднее</span><span>Было</span><span>Стало</span></div>
+ ${rNames.map((n,i)=>`<div class="rvTable"><span>${n}</span>${cell(b,i)}${cell(a,i)}</div>`).join('')}
+ <p class="mute">Тренировки — количество за период. Отрицательный дефицит означает профицит.</p><a class="btn ghost wide" href="#body">Вес, талия и InBody →</a></div>`
+}
+const rcTypes={gym:'Силовая',runner:'Кардио',coach:'С тренером',restDay:'Отдых'};
+function rcActivity(x){
+ if(x.d>today())return [];
+ if(!x.work.length)return x.type==='Отдых'&&!wosOn(x.d).length?['restDay']:[];
+ const types=new Set();
+ for(const w of x.work){
+  const cardio=w.items.length?w.items.every(i=>i.cardio||S.ex[i.ex]?.kind==='cardio'):x.type==='Кардио';
+  types.add(cardio?'runner':'gym');
+ }
+ if(x.work.some(w=>w.trainer))types.add('coach');
+ return [...types]
+}
+function rCalendar(ds){
+ const end=ds.at(-1),m=review.month||end.slice(0,7),start=m+'-01',next=shift(start,32).slice(0,7)+'-01',days=rDays(start,shift(next,-1)),pad=(new Date(start+'T12:00').getDay()+6)%7;
+ return `<section class="card"><div class="rvNav"><button data-rmonth="${shift(start,-1).slice(0,7)}" aria-label="Предыдущий месяц">‹</button><b>${new Date(start+'T12:00').toLocaleDateString('ru',{month:'long',year:'numeric'})}</b><button data-rmonth="${next.slice(0,7)}" ${next>today()?'disabled':''} aria-label="Следующий месяц">›</button></div>
+ <div class="rvCal">${'Пн Вт Ср Чт Пт Сб Вс'.split(' ').map(l=>`<small>${l}</small>`).join('')}${'<span></span>'.repeat(pad)}${days.map(d=>{
+  const x=rRow(d),status=x.closed?'Завершён':x.has?'Не завершён':'Без еды';
+  const icons=rcActivity(x),label=[dm(d),status,...icons.map(k=>rcTypes[k])].join(' · ');
+  return `<button data-goday="${d}" ${d>today()?'disabled':''} class="${x.closed?'rcDone':x.has?'rcPart':''}" aria-label="${esc(label)}">${+d.slice(-2)}<span class="rcIcons ${icons.join(' ')}" aria-hidden="true">${icons.map(k=>hi(k)).join('')}</span></button>`
+ }).join('')}</div><div class="rcKey">${Object.entries(rcTypes).map(([k,l])=>`<span>${hi(k)}${l}</span>`).join('')}</div>
+ <div class="mute rcFoodKey"><span><i class="rcDone"></i>Завершён</span><span><i class="rcPart"></i>Не завершён</span><span><i></i>Нет записей еды</span></div></section>`
+}
+function rEnergy(a){
+ const max=Math.max(1,...a.days.map(x=>Math.max(x.s.kcal,x.e.expenditure||0)));
+ const avg=k=>rAvg(a.balance.map(x=>x.e[k]));
+ return `<div class="card"><h3>Энергетический баланс</h3>
+ <p class="rvLegend"><i class="rcPart"></i> Еда <i class="rcDone"></i> Расчёт расхода</p>
+ <div class="rvBars">${a.days.map(x=>`<button data-goday="${x.d}" aria-label="${dm(x.d)}, ${x.used?n0(x.s.kcal)+' ккал':'нет данных для расчёта'}"><span>${x.used?`<i class="rcPart" style="height:${100*x.s.kcal/max}%"></i>${x.e.expenditure!=null?`<i class="rcDone" style="height:${100*x.e.expenditure/max}%"></i>`:''}`:'—'}</span>${dmS(x.d)}</button>`).join('')}</div>
+ <p class="mute">Совместные данные за ${a.balance.length} из ${a.ds.length} дн. · ккал</p>
+ ${a.balance.length?`<div class="rvStats"><div>Еда<b>${n0(avg('intake'))}</b></div><div>Расход<b>${n0(avg('expenditure'))}</b></div><div>${a.total<0?'Профицит':'Дефицит'}<b>${n0(Math.abs(avg('deficit')))}</b></div></div>
+ <div class="dishline">${a.total<0?'Профицит':'Дефицит'} за учтённые дни<b>${n0(Math.abs(a.total))} ккал</b></div>`:'<p class="mute">Нужны записи еды и активности, профиль и вес на дату расчёта.</p>'}
+ </div>`
+}
+function rGoals(a){
+ const prefs=review.goals||{},plans=S.plans.filter(p=>a.ds.includes(p.date)),eligible=a.food.filter(x=>x.t.kcal>0);
+ const score=(list,test)=>list.length?list.filter(test).length+' из '+list.length:'—';
+ const rows=[['Калории',prefs.margin!=null?score(eligible,x=>Math.abs(x.s.kcal-x.t.kcal)<=x.t.kcal*prefs.margin/100):'Выбрать диапазон'],...['p','fiber'].map((k,i)=>[i?'Клетчатка':'Белок',score(a.food.filter(x=>x.t[k]>0),x=>x.s[k]>=x.t[k])]),['Шаги',prefs.steps?score(a.steps,x=>x.steps>=prefs.steps):'Указать цель'],['Занятия по плану',score(plans,p=>p.done)]];
+ return `<div class="card"><div class="homeTitle"><h3>Выполнение целей</h3><button class="chip" data-rgoals>Настроить</button></div>${rows.map(([l,v])=>`<div class="dishline">${l}<b>${v}</b></div>`).join('')}
+ <p class="mute">${prefs.margin!=null?'Калории ±'+prefs.margin+'%. ':''}${prefs.steps?'Шаги от '+n0(prefs.steps)+'. ':''}Учитываются только планы с датой.</p></div>`
+}
+function rReportLines(a,b,glucose=true){
+ const lines=[rRange(a.ds),rMode(),'Завершено '+a.closed+' из '+a.ds.length+' дн. Без записей еды '+a.missing+'.','Тренировок в журнале: '+a.work.length+'.'];
+ for(const i of (glucose?[0,1,4,5,7]:[0,1,4,5])){
+  const x=a.values[i],y=b.values[i],n=i===5?a.steps.length:i===7?a.fast.length:a.food.length;
+  if(x==null)continue;
+  const format=i===7?n1:n0;
+  lines.push(rNames[i]+' · '+format(x)+' в среднем ('+n+(i===7?' зам.':' дн.')+')'+(y==null?'':format(x)===format(y)?', без изменений':', изменение '+rDelta(x-y,format))+'.')
+ }
+ if(a.total!=null)lines.push((a.total<0?'Профицит':'Дефицит')+' по расчёту '+n0(Math.abs(a.total))+' ккал за '+a.balance.length+' дн.');
+ if(a.food.length)lines.push('Ниже цели по клетчатке: '+a.food.filter(x=>x.s.fiber<x.t.fiber).length+' дн.');
+ lines.push('Изменения относительно '+rRange(b.ds)+'.');
+ return lines
+}
+function rTotalsTop(a){
+ const avg=a.mean('kcal'),goal=a.mean('kcal','t');
+ return `<div class="card rvIntake"><div class="homeTitle"><h3>Питание за день</h3><span>Среднее</span></div>
+ ${a.food.length?`<div class="rvKcal"><b>${n0(avg)}</b> ${goal?'из '+n0(goal):''} ккал</div>
+ <div class="rvNutrients">${['p','f','c','fiber'].map((k,i)=>{
+ const x=a.mean(k),t=a.mean(k,'t');
+ return `<div>${rNames[i+1].split(',')[0]}<span><b>${n1(x)}</b> / ${rVal(t)} г</span>${bar1(x,t)}</div>`
+ }).join('')}</div>`:`<p>${a.missing===a.days.length?'В этом периоде нет записей еды.':'Завершённых дней пока нет. Выбери «Все с едой», чтобы увидеть предварительные средние.'}</p>`}
+ <p class="mute">Учтено ${a.food.length} из ${a.ds.length} дн. · ${a.days.length-a.closed-a.missing} не завершено · ${a.missing} без еды</p>
+ <div class="seg"><button data-rinclude="0" aria-pressed="${!review.include}">Завершённые</button><button data-rinclude="1" aria-pressed="${review.include}">Все с едой</button></div>
+ ${review.include?'<small>Включены и неполные записи</small>':''}</div>`
+}
+function vTotals(){
+ const ds=rDates('totals'),a=rSummary(ds),b=rPrevious(ds);
+ const views={'Обзор':()=>rTotalsTop(a)+rEnergy(a)+rGoals(a),'Сравнение':()=>rCompare(a,b),'Дни':()=>rCalendar(ds)+a.days.slice().reverse().map(x=>`<button class="card rvDay" data-goday="${x.d}"><b>${dmS(x.d)} · ${x.type||'Тип не указан'}</b><small>${x.has?n0(x.s.kcal)+' ккал · '+(x.closed?'Завершён':'Не завершён'):'Еда не записана'}</small>${hi('chev')}</button>`).join('')};
+ const tab=review.tab||'Обзор';
+ return `<div class="rv">${rPeriod('totals')}<div class="seg rvTabs">${Object.keys(views).map(k=>`<button data-rtab="${k}" aria-pressed="${tab===k}">${k}</button>`).join('')}</div>
+ ${tab!=='Сравнение'?'':`<p class="mute">${rMode()}</p>`}
+ <div class="rvTools"><button data-rweek>Итог недели</button><button data-rr="self">Отчёт ${hi('arrow')}</button></div>${views[tab]()}</div>`
+}
+
+
+function rExport(role){
+ const ds=rDates(S.view),a=rSummary(ds),b=rPrevious(ds),g=showDish(dishHead('Предпросмотр отчёта')+
+ `<div class="seg rvTabs">${[['doctor','Врачу'],['trainer','Тренеру'],['self','Себе']].map(([v,l])=>`<button data-role-r="${v}" aria-pressed="${role===v}">${l}</button>`).join('')}</div>
+ <p class="mute">${rRange(ds)} · Выберите содержимое</p><div id="rvChecks"></div>
+ <pre id="rvPreview"></pre><p id="rvStatus" class="mute"></p><div class="dishfoot"><button class="btn" id="rvDown">Скачать TXT</button><button class="btn acc" id="rvShare">Поделиться</button></div>`);
+ const parts=[
+ ['Итоги питания',()=>rReportLines(a,b,false).slice(1)],
+ ['Тренировки',()=>a.work.map(w=>dm(w.date)+' · '+(w.title||'Тренировка')+'\n'+w.items.map(i=>exName(i.ex)+' · '+fmtSets({...i,text:''})).join('\n'))],
+ ['Динамика тела',()=>S.body.filter(x=>ds.includes(x.date)).map(x=>dm(x.date)+' · '+[['weight','Вес, кг'],['waist','Талия, см'],['muscle','Мышцы, кг'],['fatPct','Жир, %']].filter(([k])=>x[k]!=null).map(([k,l])=>l+' '+nf(x[k])).join(', '))],
+ ['Сахар и симптомы',()=>a.ds.flatMap(d=>{const list=a.readings.filter(x=>x.date===d);return list.length?[dm(d),...list.map(x=>[x.time||'Без времени',x.when,x.workWhen&&x.workWhen!==x.when?x.workWhen:'',nf(x.v)+' ммоль/л',x.hypo?'были симптомы':''].filter(Boolean).join(' · '))]:[]})],
+ ['Еда по дням',()=>a.days.filter(x=>x.has).map(x=>dm(x.d)+' · '+macroLine(x.s)+' · '+(x.closed?'завершён':'не завершён'))]
+ ];
+ const ids={doctor:[3,1,4],trainer:[0,1,2,4],self:[0,1,2,3,4]}[role];
+ $('#rvChecks').innerHTML=ids.map(i=>`<label><input type="checkbox" ${role!=='doctor'||i===3?'checked':''} value="${i}"> ${parts[i][0]}</label>`).join('');
+ g.querySelectorAll('[data-role-r]').forEach(b=>b.onclick=()=>rExport(b.dataset.roleR));
+ function preview(){
+  const lines=[...g.querySelectorAll('#rvChecks input:checked')].map(el=>{const [title,read]=parts[+el.value],rows=read();return title+'\n'+(rows.join('\n')||'Нет записей')});
+  $('#rvShare').disabled=$('#rvDown').disabled=!lines.length;
+  $('#rvPreview').textContent=['Дневник · '+rRange(ds),...lines].join('\n\n')
+ }
+ $('#rvChecks').onchange=preview;preview();
+ $('#rvDown').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+$('#rvPreview').textContent],{type:'text/plain;charset=utf-8'}));a.download='report-'+ds[0]+'-'+ds.at(-1)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ };
+ if(!navigator.share)$('#rvShare').textContent='Копировать';
+ $('#rvShare').onclick=async()=>{
+  const text=$('#rvPreview').textContent,status=$('#rvStatus');
+  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);status.textContent='Скопировано'}}catch(e){if(e.name!=='AbortError')status.textContent='Не удалось передать отчёт. Скачайте TXT.'}
+ }
+}
+function weekReview(end){
+ const a=rSummary(rDays(shift(end,-6),end)),b=rPrevious(a.ds);
+ showDish(dishHead('Итог недели')+`<div class="rvNav"><button id="prior">‹</button><b>${rRange(a.ds)}</b><button id="later" ${end>=today()?'disabled':''}>›</button></div>
+ ${rReportLines(a,b).slice(1).map(l=>`<div class="ses">${esc(l)}</div>`).join('')}
+ <button class="btn wide" id="rvFull">Открыть эту неделю в итогах</button>`);
+ $('#prior').onclick=()=>weekReview(shift(end,-7));$('#later').onclick=()=>weekReview(shift(end,7)>today()?today():shift(end,7));
+ $('#rvFull').onclick=()=>{$('#dlg').close();review.totals={size:7,end};review.tab='Обзор';review.month=null;location.hash='totals';render();window.scrollTo(0,0)}
+}
+function rSettings(){
+ const goals=review.goals||{},g=showDish(dishHead('Цели для отчёта')+`<p class="mute">Для этого устройства. Пустое поле отключает показатель.</p>${inp('rvSteps','Шагов в день',goals.steps??'','inputmode="numeric"')}${inp('rvMargin','Допуск к цели по калориям, ± %',goals.margin??'','inputmode="decimal"')}<p id="rvErr"></p><button class="btn acc wide" id="rvSave">Сохранить</button>`);
+ $('#rvSave').onclick=()=>{
+  const steps=val('rvSteps'),margin=val('rvMargin');
+  if(steps!=null&&!(Number.isInteger(steps)&&steps>0)||margin!=null&&!(margin>=0&&margin<=100)){$('#rvErr').textContent='Проверьте шаги и процент от 0 до 100';return}
+  review.goals={steps,margin};try{localStorage.setItem('tren.reviewGoals',JSON.stringify(review.goals))}catch{}g.close();render()
+ }
+}
+try{review.goals=JSON.parse(localStorage.getItem('tren.reviewGoals'))}catch{}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b||!S.db)return;
+ const d=b.dataset,v=S.view;
+ if(d.completeDay){
+  const date=d.completeDay;if(!S.days[date]?.food?.length)return;
+  mutDay(date,x=>{x.foodComplete=!x.foodComplete});return
+ }
+ if(d.radd){sugDlg(null,d.radd);return}
+ if(d.rwork){if(cur()?.id===d.rwork){location.hash='today';return}showSession(d.rwork);S.logJump=d.rwork;location.hash='history';return}
+ if('rgoals' in d)return rSettings();
+ if(d.rr)return rExport(d.rr);
+ if('rweek' in d)return weekReview(rDates('totals').at(-1));
+ if('rpick' in d)return rPick();
+ if(d.rsize){review[v]={size:+d.rsize,end:null};review.month=null}
+ else if(d.rmove){
+  const dates=rDates(v),p=review[v],end=shift(dates.at(-1),+d.rmove*dates.length);
+  p.end=end>=today()?null:end;if(p.start)p.start=shift(p.end||today(),1-dates.length);review.month=null
+ }
+ else if(d.rfilter)review.filter=d.rfilter;
+ else if(d.rtab)review.tab=d.rtab;
+ else if(d.rmonth)review.month=d.rmonth;
+ else if('rinclude' in d)review.include=d.rinclude==='1';
+ else return;
+ render()
+});
+
 const wSug=(w,k)=>{if(w[k]!=null&&w[k]!=='')return w[k];if(wosOn(w.date).length!==1)return null;const x=(S.days[w.date]?.sugar||[]).filter(s=>s.when===(k==='sugarBefore'?'Перед тренировкой':'После тренировки'));return x.length?x[x.length-1].v:null};
 const sugCls=(v,hi)=>v<5.5?' lo':v>hi?' hi':'';
 const sugTags=w=>{const b=wSug(w,'sugarBefore'),a=wSug(w,'sugarAfter');return (b?`<span class="tag${sugCls(+b,13)}">сахар до ${esc(nf(b))}</span>`:'')+(a?`<span class="tag${sugCls(+a,11)}">после ${esc(nf(a))}</span>`:'')};
@@ -1346,7 +1684,7 @@ function fromFood(w){
   const l=sugars(w.date).filter(x=>!x.wo),s=l[l.length-1],pre=sum((S.days[w.date]?.food||[]).filter(f=>f.meal==='До тренировки'));
   if(!s&&!pre.kcal)return '';
   return `<div class="mute" style="margin-top:10px">Из питания: ${[pre.kcal?`перед тренировкой съедено ${n0(pre.kcal)} ккал, углеводов ${n0(pre.c)} г`:'',s?`последний сахар ${esc(nf(s.v))}${s.time?' в '+esc(s.time):''} (${esc(String(s.when||'').toLowerCase())})`:''].filter(Boolean).join('; ')}.</div>
-   ${s&&(w.sugarBefore==null||w.sugarBefore==='')?`<button class="btn ghost" style="margin-top:8px" data-takesugar="${esc(s.v)}">Записать ${esc(nf(s.v))} как «сахар до»</button>`:''}`;
+   ${s&&(w.sugarBefore==null||w.sugarBefore==='')?`<button class="btn ghost" style="margin-top:8px" data-takesugar="${esc(s.v)}" data-link-sugar="${esc(s.id)}">Записать ${esc(nf(s.v))} как «сахар до»</button>`:''}`;
 }
 const bar1=(v,t)=>`<div class="meter"><i style="width:${t?Math.min(100,v/t*100):0}%"></i></div>`;
 const qtyTxt=f=>f.qty!=null?nf(f.qty)+' '+(f.unit||''):'';
@@ -1431,37 +1769,17 @@ function energyInfoDlg(d){
   h+=`<button class="btn acc wide" id="einfook" style="margin-top:12px">Понятно</button>`;
   g.innerHTML=`<div class="dl">${h}</div>`;g.showModal();$('#einfook').onclick=()=>g.close();
 }
-const sugRow=x=>{const t=`<b class="${x.v<LOW?'low':''}">${esc(nf(x.v))}</b>${x.v<LOW?' <span class="low">низкий</span>':''} <span class="mute">${esc([x.time,x.when].filter(Boolean).join(' · '))}${x.hypo?' · были симптомы':''}${x.wo?' · из тренировки':''}</span>`;
-  return x.wo?`<div style="padding:10px 2px;border-bottom:1px solid var(--line)">${t}</div>`:`<button data-sug="${esc(x.id)}" data-sd="${esc(x.date)}">${t}</button>`};
-const allDates=()=>[...new Set([...Object.keys(S.days),...S.wos.map(w=>w.date)])].sort().reverse();
-const mins=x=>{const [y,m,d]=x.date.split('-').map(Number),[h,i]=(x.time||ORDER[x.when]||'12:00').split(':').map(Number);return new Date(y,m-1,d,h,i).getTime()};
-function vSugar(){
-  const ds=allDates().filter(d=>sugars(d).length),from=shift(today(),-13),last=ds.filter(d=>d>=from).flatMap(sugars).sort((a,b)=>mins(a)-mins(b));
-  const av=l=>l.length?n1(l.reduce((a,x)=>a+ +x.v,0)/l.length):'—',fast=last.filter(x=>x.when==='Натощак');
-  const pts=last.map(x=>({x:mins(x),v:+x.v,d:dmS(x.date),tip:[dmS(x.date),x.time,x.when].filter(Boolean).join(' · ')}));
-  return `<h2>Сахар</h2><button class="btn acc wide" data-sugadd="1" style="margin-bottom:12px">+ Замер</button>
-  <div class="card"><h3>Последние 14 дней, ммоль/л</h3><div class="tip" data-tipfor="sugar"></div><svg class="chart" data-line="sugar" data-low="${LOW}" role="img" aria-label="Сахар по датам, все значения есть в списке ниже" data-pts='${esc(JSON.stringify(pts))}'></svg>
-   <div class="macs" style="grid-template-columns:repeat(3,1fr)"><div><span class="mute">Натощак, среднее</span><b>${av(fast)}</b></div><div><span class="mute">Минимум</span><b>${last.length?nf(Math.min(...last.map(x=>x.v))):'—'}</b></div><div><span class="mute">Ниже ${nf(LOW)}</span><b>${last.filter(x=>x.v<LOW).length}</b></div></div></div>
-  ${ds.map(d=>`<div class="card"><h3>${esc(dm(d))}</h3><div class="sug">${sugars(d).map(sugRow).join('')}</div></div>`).join('')}`;
-}
-function vTotals(){
-  const full=[];for(let i=1;i<=7;i++){const s=sum(S.days[shift(today(),-i)]?.food);if(s.kcal)full.push(s)}
-  const av=k=>full.length?n0(full.reduce((a,s)=>a+s[k],0)/full.length):'—';
-  const wk=[0,1,2,3,4,5,6].map(i=>shift(today(),-i-1)).map(dayType),cnt=t=>wk.filter(x=>x===t).length;
-  return `<h2>Итоги</h2><div class="card"><h3>За 7 прошедших дней</h3><div class="macs"><div><span class="mute">Ккал</span><b>${av('kcal')}</b></div><div><span class="mute">Белки</span><b>${av('p')}</b></div><div><span class="mute">Жиры</span><b>${av('f')}</b></div><div><span class="mute">Углеводы</span><b>${av('c')}</b></div></div>
-   <p class="mute" style="margin:10px 0 0">Среднее за день, записано дней: ${full.length}. Силовых ${cnt('Силовая')}, кардио ${cnt('Кардио')}, отдых ${cnt('Отдых')}.</p></div>
-  <div class="card list"><h3>Дни</h3>${allDays().map(d=>{const s=sum(S.days[d]?.food),t=target(d);return `<button class="item" data-goday="${esc(d)}" style="display:block"><span class="row" style="justify-content:space-between"><b>${esc(dm(d))}</b><span class="mute">${esc(dayType(d))}</span></span>${s.kcal?`<span class="row" style="justify-content:space-between"><span>${n0(s.kcal)} из ${n0(t.kcal)} ккал</span><span class="mute">Б ${n0(s.p)} · Ж ${n0(s.f)} · У ${n0(s.c)}</span></span>${bar1(s.kcal,t.kcal)}`:'<span class="mute">еда не записана</span>'}</button>`}).join('')}</div>`;
-}
 /* Линия с подсказкой: ведите пальцем, значение показывается над графиком. */
 function drawLines(){for(const svg of document.querySelectorAll('svg[data-line]')){
-  const p=JSON.parse(svg.dataset.pts||'[]'),tip=document.querySelector(`[data-tipfor="${svg.dataset.line}"]`),W=svg.clientWidth||320,H=200,L=34,R=16,T=14,B=26,low=+svg.dataset.low||null;
+  const p=JSON.parse(svg.dataset.pts||'[]'),tip=document.querySelector(`[data-tipfor="${svg.dataset.line}"]`),W=svg.clientWidth||320,H=svg.clientHeight||200,L=34,R=16,T=14,B=26,low=+svg.dataset.low||null;
   if(!p.length){svg.innerHTML='<text x="10" y="40">Пока нет данных</text>';continue}
   const vs=p.map(q=>q.v).concat(low||[]);let lo=Math.floor(Math.min(...vs)-(low?1.5:.5)),hi=Math.ceil(Math.max(...vs)+.5);
   const x0=p[0].x,x1=p[p.length-1].x,X=v=>x1===x0?(L+W-R)/2:L+(v-x0)*(W-L-R)/(x1-x0),Y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
   let s='';for(const f of [0,.5,1]){const v=lo+(hi-lo)*f;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${esc(nf(v))}</text>`}
   if(low)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(low)}" y2="${Y(low)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W-R}" y="${Y(low)+14}" text-anchor="end">${esc(svg.dataset.reflabel||'низкий '+nf(low))}</text>`;
   const c='light-dark(#9a7400,#f5c400)';
-  s+=`<polyline fill="none" stroke-width="2" stroke-linejoin="round" style="stroke:${c}" points="${p.map(q=>X(q.x)+','+Y(q.v)).join(' ')}"/>`+p.map(q=>`<circle cx="${X(q.x)}" cy="${Y(q.v)}" r="4" stroke="var(--card)" stroke-width="2" style="fill:${c}"/>`).join('');
+  if(svg.dataset.line!=='sugar')s+=`<polyline fill="none" stroke-width="2" stroke-linejoin="round" style="stroke:${c}" points="${p.map(q=>X(q.x)+','+Y(q.v)).join(' ')}"/>`;
+  s+=p.map(q=>`<circle cx="${X(q.x)}" cy="${Y(q.v)}" r="4" stroke="var(--card)" stroke-width="2" style="fill:${low&&svg.dataset.line==='sugar'&&q.v<low?'var(--bad)':c}"/>`).join('');
   s+=`<text x="${L}" y="${H-6}">${esc(p[0].d)}</text>${p.length>1?`<text x="${W-R}" y="${H-6}" text-anchor="end">${esc(p[p.length-1].d)}</text>`:''}<line class="ch" y1="${T}" y2="${H-B}" stroke="var(--mute)" visibility="hidden"/>`;
   svg.innerHTML=s;svg.style.touchAction='pan-y';svg.tabIndex=0;let at=p.length-1;
   const show=(i,line)=>{at=i;const q=p[i];tip.textContent='';const b=document.createElement('b');b.textContent=nf(q.v);const m=document.createElement('span');m.className='mute';m.textContent=' '+q.tip;tip.append(b,m);const l=svg.querySelector('.ch');l.setAttribute('x1',X(q.x));l.setAttribute('x2',X(q.x));l.setAttribute('visibility',line?'visible':'hidden')};
@@ -1473,7 +1791,7 @@ function drawLines(){for(const svg of document.querySelectorAll('svg[data-line]'
 /* ---------- питание: запись ---------- */
 const qd={};
 const save=(path,o)=>{const b={...o};delete b.id;qd[path]=(qd[path]||Promise.resolve()).then(()=>S.db.doc(path).set(b)).catch(e=>alertBox('Не удалось сохранить: '+(e?.code||'приложение на Маке выключено')+'.'));return qd[path]};
-function mutDay(date,fn){const d=JSON.parse(JSON.stringify(S.days[date]||{date,food:[],sugar:[]}));fn(d);S.days[date]=d;render();save('days/'+date,d)}
+function mutDay(date,fn){const d=JSON.parse(JSON.stringify(S.days[date]||{date,food:[],sugar:[]}));fn(d);if(d.foodComplete&&!same(d.food,S.days[date]?.food))d.foodComplete=false;S.days[date]=d;render();save('days/'+date,d)}
 const inp=(id,l,v,o='')=>`<label><span class="lbl">${l}</span><input class="fld" id="${id}" value="${esc(v??'')}" ${o}></label>`;
 const opt=(l,v)=>(l.includes(v)||!v?l:[v,...l]).map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
 const val=id=>{const t=$('#'+id).value.replace(',','.').replace(/\s/g,'');return t===''?null:+t};
@@ -1831,20 +2149,45 @@ function foodDlg(id,meal0,name0,pre0){
     if(S.meal)S.mealQuery='';
     g.close();if(S.meal)blurMealInput();mutDay(date,d=>{const i=d.food.findIndex(x=>x.id===f.id);if(i<0)d.food.push(f);else d.food[i]=f});rememberFood(f)};
 }
+
 function sugDlg(id,date){
-  date=date||(S.view==='food'?curDay():today());const old=id?(S.days[date]?.sugar||[]).find(x=>x.id===id):null,g=$('#dlg'),now=new Date(),h=now.getHours();
-  const guess=h>=22||h<3?'Перед сном':h<11&&!sugars(date).length?'Натощак':'До еды';
-  g.innerHTML=`<form class="dl" method="dialog"><h3>Сахар</h3><div class="two">${inp('sv','ммоль/л',old?nf(old.v):'','inputmode="decimal"')}${inp('st','Время',old?old.time||'':String(h).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),'type="time"')}</div>
-   <div class="two">${inp('sd','Дата',date,'type="date" max="'+today()+'"'+(old?' disabled':''))}<label><span class="lbl">Когда</span><select class="fld" id="sw">${opt(WHEN,old?.when||guess)}</select></label></div>
-   <label class="chk"><input type="checkbox" id="sh" ${old?.hypo?'checked':''}> были дрожь, пот, слабость</label>${inp('sn','Заметка',old?.note)}<p id="se" class="low"></p>
-   <div class="row">${old?'<button class="btn ghost" type="button" id="sx">Удалить</button>':''}<button class="btn" type="button" id="sc">Отмена</button><button class="btn acc" id="so" style="flex:1">Сохранить</button></div></form>`;
-  g.showModal();$('#sv').focus();$('#sc').onclick=()=>g.close();
-  if(old)$('#sx').onclick=()=>{if(!confirm('Удалить замер '+nf(old.v)+'?'))return;g.close();mutDay(date,d=>{d.sugar=d.sugar.filter(x=>x.id!==id)})};
-  $('#so').onclick=ev=>{ev.preventDefault();const v=val('sv'),dt=$('#sd').value;if(!(v>=1&&v<=40)||!dt){$('#se').textContent='Введите сахар числом, например 5,7.';return}
-    const x={...(old||{}),id:old?.id||uid('s'),v,time:$('#st').value||null,when:$('#sw').value,hypo:$('#sh').checked||(old?.hypo===false?false:null),note:$('#sn').value.trim()||null,by:'app'};for(const k in x)if(x[k]==null)delete x[k];
-    g.close();mutDay(dt,d=>{const i=d.sugar.findIndex(y=>y.id===x.id);if(i<0)d.sugar.push(x);else d.sugar[i]=x});
-    if(v<LOW)alertBox('Сахар '+nf(v)+' – низкий. Съешьте 15–20 г быстрых углеводов и перемерьте через 15 минут.')};
+ date=date||(S.view==='sugar'?rDates('sugar').at(-1):S.view==='food'?curDay():today());
+ const old=id?(S.days[date]?.sugar||[]).find(x=>x.id===id):null,g=$('#dlg'),now=new Date(),h=now.getHours(),w=cur();
+ let context=old?.when||(date!==today()?'Другое':w&&w.date===date&&!w.sugarBefore?'Перед тренировкой':h>=22||h<3?'Перед сном':h<11&&!sugars(date).length?'Натощак':'До еды');
+ const names=['Натощак','До еды','После еды','Перед сном','Перед тренировкой','После тренировки','Ночью','Другое'];
+ g.innerHTML=`<form class="dl rvForm">${dishHead(old?'Изменить замер':'Новый замер')}
+ <label class="rvInput"><input class="fld" id="sv" inputmode="decimal" aria-label="Сахар, ммоль/л" placeholder="0,0" value="${esc(nf(old?.v))}"> ммоль/л</label>
+ <div class="rvWhen">${names.map(k=>`<button type="button" data-when-r="${k}">${k}</button>`).join('')}</div>
+ <div class="two">${inp('sd','Дата',date,'type="date" required max="'+today()+'"'+(old?' disabled':''))}${inp('st','Время',old?old.time||'':date===today()?whm(now.getTime()):'','type="time"')}</div>
+ <div id="rvPairWith"></div>
+ <label class="chk"><input type="checkbox" id="sh" ${old?.hypo?'checked':''}> Были дрожь, пот, слабость</label>
+ <details ${old?.note?'open':''}><summary>Заметка</summary>${inp('sn','Текст',old?.note)}</details><div id="se" class="low"></div>
+ <div class="dishfoot">${old?'<button class="btn ghost del" type="button" id="sx">Удалить</button>':''}<button type="submit" class="btn acc wide" id="so">Сохранить</button></div></form>`;
+ const close=g.querySelector('[data-dismiss]');close.type='button';close.id='sc';close.onclick=()=>g.close();
+ function update(){
+  const el=$('#rvPairWith'),dt=$('#sd').value,tm=$('#st').value,selected=$('#rvLink')?.value??old?.beforeId;
+  const choices=(S.days[dt]?.sugar||[]).filter(x=>x.when==='До еды'&&x.id!==id&&(!tm||!x.time||x.time<=tm));
+  el.innerHTML=context==='После еды'&&choices.length?`<label>Замер до этой еды<select class="fld" id="rvLink"><option value="">Не связывать</option>${choices.map(x=>`<option value="${esc(x.id)}" ${x.id===selected?'selected':''}>${esc(x.time||'Без времени')} · ${nf(x.v)} ммоль/л</option>`).join('')}</select></label>`:'';
+  for(const b of g.querySelectorAll('[data-when-r]'))b.setAttribute('aria-pressed',b.dataset.whenR===context)
+ }
+ g.querySelectorAll('[data-when-r]').forEach(b=>b.onclick=()=>{context=b.dataset.whenR;update()});
+ $('#sd').onchange=()=>{$('#st').value='';update()};$('#st').onchange=update;update();
+ g.showModal();$('#sv').focus();
+ if(old)$('#sx').onclick=()=>{if(!confirm('Удалить этот замер?'))return;g.close();mutDay(date,d=>{d.sugar=d.sugar.filter(x=>x.id!==id);for(const x of d.sugar)if(x.beforeId===id)delete x.beforeId})};
+ g.querySelector('form').onsubmit=ev=>{
+  ev.preventDefault();const v=val('sv'),dt=$('#sd').value,tm=$('#st').value;
+  if(!(v>=1&&v<=40)||!dt||dt>today()){$('#se').textContent='Проверьте дату и значение, например 5,7';return}
+  if((S.days[dt]?.sugar||[]).some(x=>x.id!==id&&+x.v===v&&(x.time||'')===tm&&x.when===context)&&!confirm('Такой замер уже есть. Записать ещё один?'))return;
+  const x={...old,id:old?.id||uid('s'),v,when:context,by:'app',time:tm||null,hypo:$('#sh').checked||null,note:$('#sn').value.trim()||null,beforeId:$('#rvLink')?.value||null};
+  for(const k in x)if(x[k]==null)delete x[k];
+  if(S.view==='sugar'){const ds=rDates('sugar');if(!ds.includes(dt))review.sugar={size:1,end:dt};if(!rMatch(x,review.filter))review.filter='Все'}
+  g.close();mutDay(dt,d=>{const i=d.sugar.findIndex(y=>y.id===x.id);if(i<0)d.sugar.push(x);else d.sugar[i]=x;
+   for(const y of d.sugar)if(y.beforeId===x.id&&(context!=='До еды'||x.time&&y.time&&x.time>y.time))delete y.beforeId
+  });
+  if(v<LOW)alertBox('Сахар '+nf(v)+' – низкий. Съешьте 15–20 г быстрых углеводов и перемерьте через 15 минут.')
+ }
 }
+
 function bodyDlg(){
   const g=$('#dlg');g.innerHTML=`<form class="dl" method="dialog"><h3>Вес и талия</h3><div class="two">${inp('bw','Вес, кг','','inputmode="decimal"')}${inp('bt','Талия, см','','inputmode="decimal"')}</div><div style="margin-top:10px">${inp('bd','Дата',today(),'type="date" max="'+today()+'"')}</div><p id="be" class="low"></p><div class="row"><button class="btn" type="button" id="bx">Отмена</button><button class="btn acc" id="bo" style="flex:1">Сохранить</button></div></form>`;g.showModal();
   $('#bx').onclick=()=>g.close();
@@ -2376,22 +2719,6 @@ function pinMeal(d){
  if($('#unPin'))$('#unPin').onclick=()=>set(null);
  $('#editFast').onclick=()=>favoritesDlg(d);
 }
-function weekReview(end){
- const days=Array.from({length:7},(_,i)=>shift(end,i-6)),logged=days.filter(d=>S.days[d]?.food?.length),q=sum(logged.flatMap(d=>S.days[d].food));
- const body=S.body.filter(b=>days.includes(b.date)).sort((a,b)=>a.date.localeCompare(b.date));
- const work=S.wos.filter(w=>days.includes(w.date)&&w.status==='done');
- const glucose=d=>sugars(d).filter(s=>s.v!=null&&s.v!=='').map(s=>+s.v).filter(Number.isFinite);
- const avg=a=>a.length?n1(a.reduce((x,y)=>x+y,0)/a.length):'—';
- const trend=k=>{const a=body.filter(b=>b[k]!=null);return !a.length?'—':(a.length>1?nf(a[0][k])+' → ':'')+nf(a.at(-1)[k])};
- const g=showDish(dishHead('Моя неделя')+`<div class="row" style="justify-content:space-between"><button class="chip" id="prior">←</button><b>${dmS(days[0])} – ${dm(end)}</b><button class="chip" id="later" ${end>=today()?'disabled':''}>→</button></div>
- <div class="planstats"><b>${logged.length?'В среднем '+n0(q.kcal/logged.length)+' ккал в день':'Нет записей еды'}</b>
- <div class="mute">Дней с едой — ${logged.length} из 7, включая неполные</div>
- <div class="goalgrid">${['Белки','Жиры','Углеводы','Клетчатка'].map((v,i)=>`<div>${v}<b>${logged.length?n1(q[['p','f','c','fiber'][i]]/logged.length)+' г':'—'}</b></div>`).join('')}</div></div>
- ${[['Тренировок завершено',work.length],['Вес, кг',trend('weight')],['Талия, см',trend('waist')],['Сахар, среднее',avg(days.flatMap(glucose))+' ммоль/л']].map(([k,v])=>`<div class="dishline">${k}<b>${v}</b></div>`).join('')}
- <p class="mute">Сахар по дням · Среднее по замерам</p><div class="sugarweek">${days.map(d=>`<div><small>${d.slice(-2)}</small><b>${avg(glucose(d))}</b><small>${glucose(d).length} зам.</small></div>`).join('')}</div>
- <p class="mute">Белок в цели или выше — ${logged.filter(d=>sum(S.days[d].food).p>=target(d).p).length} из ${logged.length} дней. Клетчатка — ${logged.filter(d=>sum(S.days[d].food).fiber>=target(d).fiber).length} из ${logged.length}.</p><button class="btn" id="kitBack">Моя кухня</button>`);
- $('#prior').onclick=()=>weekReview(shift(end,-7));$('#later').onclick=()=>weekReview(shift(end,7));$('#kitBack').onclick=kitchenTools;
-}
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-kitchen]');if(!b)return;
  const x=pinned();
@@ -2420,7 +2747,7 @@ function nutritionExtras(d,sg){
  const source=a?.source?esc(a.source)+(a.importedAt?' · импорт '+esc(String(a.importedAt).slice(11,16)):''):'Активность';
  const info=[a?.steps!=null?n0(a.steps)+' шагов':'',a?.activeKcal!=null?n0(a.activeKcal)+' активных ккал':''].filter(Boolean);
  const bal=e.expenditure==null?'':`Расчёт ${n0(e.expenditure)} ккал${e.intake>0?' · '+(e.deficit<0?'Профицит ':'Дефицит ')+n0(Math.abs(e.deficit))+' ккал':''}`;
- return `<div class="tdPair nutTools"><button class="btn ghost" data-dayplan>Меню на день</button><button class="btn ghost" data-copyday>Копия дня</button></div>
+ return `${S.days[d]?.food?.length?`<button class="btn wide" data-complete-day="${d}">${S.days[d].foodComplete?'✓ День завершён · Открыть снова':'Завершить день'}</button>`:''}<div class="tdPair nutTools"><button class="btn ghost" data-dayplan>Меню на день</button><button class="btn ghost" data-copyday>Копия дня</button></div>
  <div class="card homeTitle"><a class="homeJump" style="display:block" href="#sugar"><b>Сахар ›</b><small class="mute" style="display:block">${last?esc(nf(last.v))+' ммоль/л '+esc(last.time||''):'Нет замеров'}</small></a><button class="btn" data-sugadd="1">＋ Замер</button></div>
  ${inc?'':fold('balance-'+d,`<div class="nutEnergy">Расход и баланс<small>${source}${info.length?' · '+info.join(' · '):''}</small><small class="balanceHint">${bal||'Добавить активность'}</small></div>`,energyCard(d),'card')}`
 }
@@ -2915,7 +3242,7 @@ document.addEventListener('click',ev=>{
   if(d.bodyadd){bodyDlg();return}
   if('overviewSteps' in d){S.day=null;addEventListener('hashchange',()=>{if(S.view==='food')$('#stepsDay')?.scrollIntoView({block:'center'})},{once:true});location.hash='food';return}
   if(d.goday){S.day=d.goday===today()?null:d.goday;location.hash='food';window.scrollTo(0,0);return}
-  if(d.takesugar){mut(c=>{c.sugarBefore=+d.takesugar})}
+  if(d.takesugar){mut(c=>{c.sugarBefore=+d.takesugar;c.sugarBeforeId=d.linkSugar;delete c.sugarBeforeTime})}
 });
 /* Две версии одного дня: правки разных продуктов и замеров сохраняются все. */
 function mergeDay(base,mine,other){
@@ -2927,6 +3254,7 @@ function mergeDay(base,mine,other){
     for(const [i,m] of M)if(!O.has(i)&&(!B.has(i)||!eq(m,B.get(i))))r.push(m);
     out[part]=r;
   }
+  if(out.foodComplete&&![mine,other].some(x=>x.foodComplete&&eq(x.food,out.food)))out.foodComplete=false;
   return {day:out,clash};
 }
 
@@ -2951,7 +3279,7 @@ function render(){
   const open=S.wos.find(w=>w.status==='open');
   $('#sub').textContent=open?'Идёт тренировка · '+(open.title||''):S.wos.length?'Тренировок записано: '+S.wos.filter(w=>w.status!=='open').length:'Дневник тренировок';
   if(sc==='h')$('#sub').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
-  if(fd){const t=today(),s=sum(S.days[t]?.food);$('#sub').textContent='Сегодня '+n0(s.kcal)+' из '+n0(target(t).kcal)+' ккал'}
+  if(S.view==='sugar')$('#sub').textContent='Дневник сахара · ммоль/л';else if(S.view==='totals')$('#sub').textContent='Итоги за период';else if(fd){const t=curDay(),s=sum(S.days[t]?.food);$('#sub').textContent=(t===today()?'Сегодня ':dmS(t)+' · ')+n0(s.kcal)+' из '+n0(target(t).kcal)+' ккал'}
   if(sc==='b'){const li=[...S.body].filter(b=>b.source==='InBody').sort((a,b)=>b.date.localeCompare(a.date))[0];$('#sub').textContent=li?'Последний InBody '+dm(li.date):'Вес, талия и InBody'}
   $('#app').innerHTML=wp&&S.view==='history'?watchInbox():{home:vHome,history:vHistory,plan:vPlan,food:vFood,sugar:vSugar,totals:vTotals,body:vBody,today:vToday}[S.view]();
   if($('#logSearch'))findExercise();
@@ -3091,7 +3419,7 @@ document.addEventListener('change',ev=>{
   if(t.id==='addEx'&&t.value==='__new'){t.value='';newEx('normal');return}
   if(t.id==='addEx'&&t.value==='__split'){t.value='';newEx('split');return}
   if(t.id==='addEx'&&t.value){const id=t.value;mut(c=>{c.items.push({ex:id,sets:[],...(S.ex[id]?.kind==='split'?{parts:[...(S.ex[id].parts||[])]}:S.ex[id]?.kind==='cardio'?{cardio:{}}:{})})});return}
-  if(d.sugar){const v=t.value.replace(',','.').trim();mut(c=>{c[d.sugar]=v===''?null:+v});return}
+  if(d.sugar){const v=t.value.replace(',','.').trim();mut(c=>{c[d.sugar]=v===''?null:+v;delete c.sugarBeforeId});return}
   if(d.note==='w'){mut(c=>{c.note=t.value});return}
   if(d.cardio){const ix=+d.cardio;const v=t.value.replace(',','.').trim();mut(c=>{c.items[ix].cardio={...(c.items[ix].cardio||{}),[d.k]:v===''?null:+v}});return}
   if(d.dwarm){const dr=S.drafts[w.id+'/'+d.dwarm];dr.warm=t.checked;return}
@@ -3131,6 +3459,7 @@ function route(){
   let h=location.hash.slice(1);
   if(h.startsWith('watch=')){receiveWatch(h.slice(6));h='history'}
   else {watchSeq++;wp=null}
+  if(h==='sugar'&&S.view==='food'){review.sugar={size:S.day?1:14,end:S.day||null};review.filter='Все'}
   S.view=['home','today','history','plan','food','sugar','totals','body'].includes(h)?h:cur()?'today':'home';
   S.meal=null;S.mealQuery='';takeIncoming();render();window.scrollTo(0,0)
 }
