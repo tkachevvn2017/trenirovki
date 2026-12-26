@@ -175,7 +175,7 @@ main{max-width:760px;margin:0 auto;padding:16px}
 </div><div id="subtabs" role="navigation" aria-label="Вкладки раздела" hidden><a href="#today" data-v="today">Сегодня</a><a href="#history" data-v="history">История</a><a href="#plan" data-v="plan">План</a><a href="#food" data-v="food">День</a><a href="#sugar" data-v="sugar">Сахар</a><a href="#totals" data-v="totals">Итоги</a></div></header>
 <div id="errs" role="status"></div>
 <main id="app"><p id="boot">Загружаю данные…</p></main>
-<nav id="sections" aria-label="Основные разделы" hidden><a href="#home" data-s="h"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>Главная</a><a href="#today" data-s="t"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v4m3-7v10m3-8v6m8-6v6m3-8v10m3-7v4M8 12h8"/></svg></span>Тренировки</a><a href="#food" data-s="f"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3v18m0-18c-3 1-4 5-4 9h4"/></svg></span>Питание</a><a href="#body" data-s="b"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M3 9l6 2v3l-2 7m14-12-6 2v3l2 7M9 11h6"/></svg></span>Тело</a></nav>
+<nav id="sections" aria-label="Основные разделы" hidden><a href="#home" data-s="h"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>Главная</a><a href="#today" data-s="t"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v4m3-7v10m3-8v6m8-6v6m3-8v10m3-7v4M8 12h8"/></svg></span>Тренировки</a><button id="quickAdd" aria-label="Быстрая запись" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></button><a href="#food" data-s="f"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3v18m0-18c-3 1-4 5-4 9h4"/></svg></span>Питание</a><a href="#body" data-s="b"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M3 9l6 2v3l-2 7m14-12-6 2v3l2 7M9 11h6"/></svg></span>Тело</a></nav>
 <style>
 h2{font-size:22px;line-height:1.15;margin:4px 0 12px;font-weight:800}
 h3{font-size:17px;margin:0;font-weight:700}
@@ -681,6 +681,70 @@ body:not(.touchOn) #dlg .touchHandle{display:none}
 #touchNote:not([hidden]):has(+ #pullHint:not([hidden])){visibility:hidden}
 
 
+
+#sections{grid-template-columns:1fr 1.15fr 60px 1.15fr 1fr}
+#quickAdd{border:0;align-self:center;justify-self:center;border-radius:50%;width:48px;height:48px;display:grid;place-items:center;background:var(--acc);color:#161616;box-shadow:0 2px 7px #0002}
+#quickAdd:active,.qTiles button:active{transform:scale(.96)}
+#quickAdd svg{width:27px;height:27px}
+@media(max-width:365px){#sections{grid-template-columns:1fr 1.28fr 50px 1.28fr 1fr}#sections a{font-size:10.5px}#quickAdd{width:44px;height:44px}}
+.qDate,.qIntro{color:var(--mute);font-size:14px;margin:3px 0 16px}
+.qTiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qTiles button{border:1px solid var(--line);border-radius:17px;padding:12px 5px;display:grid;place-items:center;align-content:center;min-height:91px;gap:8px;background:var(--bg);font-size:15px}
+.qTiles svg{color:light-dark(#886500,var(--acc));width:26px;height:26px}
+.qTune{background:none;display:flex;min-height:46px;align-items:center;justify-content:center;gap:9px;border:0;color:var(--ink);width:100%;font-weight:600;font-size:14px}
+#dlg .qTune{margin-top:13px}
+.qTune svg{width:18px}
+.qActivity{display:grid;gap:12px}
+.qTabs{margin-top:10px}
+.qTabs button{min-height:42px}
+#qList .qEdit{grid-template-columns:31px 1fr 42px 42px 49px;min-height:56px;padding:3px 0}
+.qEdit .touchGrip{font-size:24px}
+.qEdit .qLabel b{font-size:15px;display:block}
+.qEdit .qLabel .qSize{height:32px;padding:0;display:flex;align-items:center;gap:5px;font-weight:500;color:var(--mute);font-size:13px}
+.qSize svg{width:16px}
+.qEdit.qOff .qLabel b{color:var(--mute)}
+.qEdit.qFocus{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.qToggle{position:relative;height:46px;display:grid;align-items:center;justify-items:end;cursor:pointer}
+.qToggle input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.qToggle i{width:41px;height:25px;display:flex;align-items:center;border-radius:20px;background:var(--mute);padding:3px;pointer-events:none}
+.qToggle i:after{content:'';width:19px;height:19px;border-radius:50%;background:white}
+.qToggle input:checked+i{background:var(--acc);justify-content:flex-end}
+.qToggle input:checked+i:after{background:#171717}
+.qToggle input:focus-visible+i{outline:2px solid var(--ink)}
+.qBottom{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mute);gap:10px}
+#qReset{min-height:44px;border:0;background:none;font-weight:650;padding:0;color:var(--ink)}
+#qList~.dishfoot{margin-top:10px}
+.quickHome{grid-template-columns:minmax(0,1fr)}
+.quickHome .dayFood.card{padding-top:12px}
+.quickHome .homeTiles button.card{padding-top:11px}
+.quickHome .qSingle{grid-template-columns:1fr}
+.quickHome .qSingle.qMini button{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.quickHome .qSingle.qMini b{font-size:19px;margin-left:auto}
+.quickHome .qSingle.qMini button span svg:last-child{display:none}
+.qMini .homeNutrients,.qMini .heroSub,.qMini .homeArt{display:none}
+.qMini .homeHero{padding:11px 14px}
+.qMini .heroText{min-height:0;margin-right:0;width:100%;max-width:none}
+.qMini .heroText h2{font-size:17px;margin:4px 0;line-height:1.25}
+.qMini .heroActions{margin-top:8px}
+.qMini .homeReadings{margin:0}
+.qMini .homeReadings small:last-child{font-size:11px}
+.qMini .homeReadings span{display:flex;flex-wrap:wrap;gap:1px 5px;align-items:baseline}
+.qMini .homeReadings b{order:3;flex-basis:100%}
+.qMini .homeTitle .homeMeasure{font-size:13px}
+#qList .touchOrderRow button.qSize{min-height:36px}
+.qEdit .qLabel b{overflow-wrap:normal}
+.qActivity .fld{width:100%}
+.qTiles button:only-child{grid-column:1/-1}
+.qTiles button:nth-child(odd):last-child{grid-column:1/-1}
+@media(max-width:335px){#sections{grid-template-columns:1fr 1.27fr 46px 1.27fr 1fr}#sections a{font-size:10px}}
+
+.qMini .homeReadings b{font-size:16px}
+.qMini .homeKcal b{font-size:19px}
+.qMini .dayTrack{height:4px}
+.qMini .homeBtns{margin-top:7px}
+body.touchOn [data-home-tile]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media(max-width:359px){#qList .qEdit{grid-template-columns:25px 1fr 36px 36px 45px}.qEdit .qLabel b{font-size:14px}}
+
 </style>
 <div id="touchNote" role="status" hidden></div><div id="pullHint" role="status" hidden></div><dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
 <script src="inbody.js"></script>
@@ -733,6 +797,12 @@ const who=d=>WHO[d?.updatedBy]?`<span class="tag">внёс: ${WHO[d.updatedBy]}<
 /* ---------- views ---------- */
 
 const homeIcons={
+  fork:'M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3v18m0-18c-3 1-4 5-4 9h4',
+  scale:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM7 8q5-4 10 0l-2 4H9ZM12 12l1-3',
+  code:'M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 8v8m3-8v8m4-8v8m3-8v8',
+  tune:'M3 6h3m4 0h11M6 4h4v4H6zM3 17h11m4 0h3m-7-2h4v4h-4z',
+  dish:'M2 18h20M4 15a8 8 0 1 1 16 0zM12 7V4m-2 0h4',
+  mini:'M3 8h18v8H3z',full:'M3 4h18v16H3zM3 10h18',
  bmCamera:'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
  bmShare:'M12 15V2M7 7l5-5 5 5M5 11H3v10h18V11h-2',
   walk:'M6 15c-2 0-3-3-2-6s2-4 4-4 3 3 2 6l-1 4zM6 18h3v1a1.5 1.5 0 0 1-3 0zM15 12l-1-4c-1-3 0-6 2-6s4 2 4 5-1 5-2 5zM16 15h3v1a1.5 1.5 0 0 1-3 0z',
@@ -794,6 +864,153 @@ function chooseWorkout(plansOnly=false,preview=null){
   })
   if(preview)[...dlg.querySelectorAll('[data-open-plan]')].find(b=>b.dataset.openPlan===preview)?.click()
 }
+// Настройки главной и быстрых действий хранятся только на этом устройстве.
+const quickItems={
+ workout:['Тренировка','gym'],food:['Еда','fork'],body:['Вес и талия','scale'],
+ sugar:['Сахар','sugar'],scan:['Штрихкод','code'],steps:['Активность','runner'],
+ inbody:['InBody','bmCamera'],ideas:['Что съесть?','dish']
+};
+const homeItems={workout:'Тренировки',food:'Питание',steps:'Шаги',sugar:'Сахар',body:'Тело'};
+function defaultLayout(){
+ return {cards:Object.keys(homeItems),hidden:[],small:['steps','sugar'],actions:Object.keys(quickItems),off:['inbody','ideas']}
+}
+function readLayout(){
+ const p=LS0('layout')||{},v=defaultLayout();
+ for(const k of ['cards','actions','small','hidden','off']){
+  const allowed=k==='actions'||k==='off'?v.actions:v.cards;
+  if(Array.isArray(p[k]))v[k]=[...new Set(p[k].filter(x=>allowed.includes(x)).concat(k==='cards'||k==='actions'?allowed:[]))]
+ }
+ if(v.off.length===v.actions.length)v.off=[];
+ if(v.hidden.length===v.cards.length)v.hidden=[];
+ return v
+}
+function quickMenu(){
+ if(!S.db||$('#dlg').open)return;
+ const p=readLayout();
+ const g=showDish(dishHead('Быстрая запись')+`<p class="qDate">Сегодня, ${esc(dm(today()))}</p>
+ <div class="qTiles">${p.actions.filter(k=>!p.off.includes(k)).map(k=>{
+  const [name,icon]=quickItems[k];
+  return `<button data-quick="${k}">${hi(icon)}<b>${k==='workout'&&cur()?'Продолжить':name}</b></button>`
+ }).join('')}</div>
+ <button class="qTune" data-layout="actions">${hi('tune')} Настроить меню и главную</button>`);
+ g.querySelectorAll('[data-quick]').forEach(btn=>btn.onclick=()=>{
+  const k=btn.dataset.quick;
+  if(k==='steps')return quickActivity();
+  g.close();
+  if(k==='workout'){
+   if(cur()&&location.hash==='#today')focusCard();else chooseWorkout();
+  }else if(k==='body')bodyDlg();
+  else if(k==='sugar')sugDlg(null,today());
+  else if(k==='inbody')photoInBody();
+  else if(['food','scan','ideas'].includes(k))quickMeal(k)
+ })
+}
+function quickMeal(k){
+ S.day=null;
+ const start=()=>{
+  if(S.view!=='food')return;
+  render();scrollTo(0,0);
+  if(k==='ideas')suggestDlg();else mealPick(k==='scan')
+ };
+ if(location.hash==='#food')start();
+ else{addEventListener('hashchange',start,{once:true});location.hash='food'}
+}
+function quickActivity(){
+ const d=today(),a=S.days[d]?.activity||{},inc=S.incomingSteps?.date===d?S.incomingSteps:null;
+ const g=showDish(dishHead('Активность')+`<p class="qDate">${inc?'Импорт · ':''}Сегодня, ${dm(d)}</p>
+ <div class="qActivity">${inp('qSteps','Шаги за день',inc?.steps??a.steps??'','inputmode="numeric" placeholder="Например, 8000"')}
+ ${inp('qKcal','Активные калории, ккал',inc?.activeKcal??a.activeKcal??'','inputmode="numeric" placeholder="Если известны"')}</div>
+ <p class="mute">Укажи итог за день. Если указаны активные калории, шаги отдельно не прибавляются.</p>
+ <p id="qErr" class="low" role="alert"></p><div class="dishfoot"><button class="btn" data-dismiss>Отмена</button><button class="btn acc" id="qSave">Сохранить</button></div>`);
+ $('#qSave').onclick=()=>{
+  const v=val('qSteps'),c=val('qKcal');
+  if(!same(a,S.days[d]?.activity||{})||inc!==(S.incomingSteps?.date===d?S.incomingSteps:null))return $('#qErr').textContent='Данные изменились. Открой активность ещё раз.';
+  if(v==null&&c==null||[v,c].some(n=>n!=null&&(!Number.isSafeInteger(n)||n<0)))return $('#qErr').textContent='Укажи шаги или активные калории целым числом от нуля.';
+  if((a.steps!=null&&v==null||a.activeKcal!=null&&c==null)&&!confirm('Убрать значение из очищенного поля?'))return;
+  g.close();saveActivity(d,v,c);feedback('Активность · '+dmS(d))
+ }
+}
+function layoutEditor(tab='cards',focusKey=''){
+ let draft=readLayout();
+ const g=showDish(dishHead('Настроить экран')+`<div class="seg qTabs"><button data-qt="cards">Главная</button><button data-qt="actions">Меню «＋»</button></div>
+ <p class="qIntro"></p><div id="qList"></div><div class="qBottom">
+ <button type="button" id="qReset">По умолчанию</button><span id="qCount"></span></div>
+ <small class="mute">Настройки сохраняются на этом устройстве.</small>
+ <div class="dishfoot"><button class="btn" data-dismiss>Отмена</button><button class="btn acc" id="qApply">Сохранить</button></div>`);
+ const list=$('#qList');
+ const cancel=()=>{if(!sheetDirty||confirm('Закрыть без сохранения изменений?'))g.close()};
+ g.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=cancel);
+ const offKey=()=>tab==='cards'?'hidden':'off';
+ function paint(){
+  const home=tab==='cards',order=draft[tab],off=draft[offKey()],n=order.length-off.length;
+  g.querySelectorAll('[data-qt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.qt===tab));
+  $('.qIntro').textContent=(touchPrefs()?'Перетащи за ручку или используй стрелки. ':'Используй стрелки для перестановки. ')+(home?'Нажми на размер, чтобы изменить карточку.':'Выбери действия для быстрой записи.');
+  list.innerHTML=order.map((k,i)=>{
+   const name=home?homeItems[k]:quickItems[k][0],on=!off.includes(k),mini=draft.small.includes(k);
+   return `<div class="touchOrderRow qEdit ${on?'':'qOff'} ${focusKey===k?'qFocus':''}" data-tile="${k}">
+    <span class="touchGrip" aria-hidden="true">⠿</span>
+    <div class="qLabel"><b>${name}</b>${home?`<button class="qSize" data-size="${k}" aria-label="Размер карточки ${name}" ${on?'':'disabled'}>${hi(mini?'mini':'full')}${mini?'Компактная':'Обычная'}</button>`:''}</div>
+    <button aria-label="${name} выше" data-moveby="-1" ${i===0?'disabled':''}>↑</button>
+    <button aria-label="${name} ниже" data-moveby="1" ${i===order.length-1?'disabled':''}>↓</button>
+    <label class="qToggle"><input type="checkbox" data-visible="${k}" aria-label="Показывать ${name}" ${on?'checked':''}><i></i></label>
+   </div>`
+  }).join('');
+  $('#qCount').textContent=`Выбрано ${n} из ${order.length}`;
+  $('#qApply').disabled=!n
+ }
+ function toggle(field,k){
+  const a=draft[field];if(a.includes(k))a.splice(a.indexOf(k),1);else a.push(k);
+  focusKey='';sheetDirty=true;paint()
+ }
+ g.querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>{tab=b.dataset.qt;focusKey='';paint();g.scrollTop=0});
+ list.addEventListener('click',ev=>{const b=ev.target.closest('[data-size]');if(b)toggle('small',b.dataset.size)});
+ list.onchange=ev=>{
+  const k=ev.target.dataset.visible;if(!k)return;
+  if(!ev.target.checked&&draft[tab].length-draft[offKey()].length===1){
+   ev.target.checked=true;$('#qCount').textContent='Оставь хотя бы один пункт';return
+  }
+  toggle(offKey(),k)
+ };
+ bindOrder(list,g,(i,j)=>{
+  if(i===j)return paint();
+  const order=draft[tab];order.splice(j,0,order.splice(i,1)[0]);focusKey=order[j];sheetDirty=true;paint()
+ },paint);
+ $('#qReset').onclick=()=>{
+  const defaults=defaultLayout();
+  for(const k of tab==='cards'?['cards','hidden','small']:['actions','off'])draft[k]=defaults[k];
+  focusKey='';sheetDirty=true;paint()
+ };
+ $('#qApply').onclick=()=>{
+  try{localStorage.setItem('tren.layout',JSON.stringify(draft))}
+  catch{$('#qCount').textContent='Не удалось сохранить';return}
+  g.close();render();feedback('Настройки сохранены')
+ };
+ paint();
+ if(focusKey)requestAnimationFrame(()=>list.querySelector('.qFocus')?.scrollIntoView({block:'nearest'}))
+}
+$('#quickAdd').onclick=quickMenu;
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-layout]');if(!b||!S.db)return;
+ layoutEditor(b.dataset.layout)
+});
+function arrangeHome(blocks,notice){
+ const p=readLayout(),visible=p.cards.filter(k=>!p.hidden.includes(k));
+ const compact=k=>p.small.includes(k);
+ let result='';
+ for(let i=0;i<visible.length;i++){
+  const k=visible[i],next=visible[i+1];
+  const tile=x=>x==='steps'||x==='sugar';
+  if(tile(k)&&compact(k)&&tile(next)&&compact(next)){
+   result+=`<div class="homeTiles">${blocks[k]}${blocks[next]}</div>`;i++;continue
+  }
+  if(tile(k))result+=`<div class="homeTiles qSingle ${compact(k)?'qMini':''}">${blocks[k]}</div>`;
+  else result+=`<div data-home-tile="${k}" class="${compact(k)?'qMini':''}">${blocks[k]}</div>`
+ }
+ return `<div class="dashboard quickHome">${notice}${result}
+ <button class="qTune" data-layout="cards">${hi('tune')} Настроить главную</button></div>`
+}
+
+
 function vHome(){
   const d=today(),a=S.days[d]?.activity||{},s=sum(S.days[d]?.food),t=target(d);
   const left=Math.round(t.kcal-s.kcal);
@@ -808,24 +1025,18 @@ function vHome(){
     return `<span><small>${label}</small><b>${r?esc(nf(r[k]))+unit:'—'}</b><small>${r?esc(dmS(r.date)):'Нет замера'}</small></span>`
   });
   const done=wosOn(d).filter(w=>w.status==='done'),highlightFood=!cur()&&done.length>0;
-  return `<div class="dashboard">
-    ${homeWorkout(d,done)}
-    ${remindHtml()}
-    <section class="card dayFood">
+  const blocks={workout:homeWorkout(d,done),food:`<section class="card dayFood">
       <a href="#food" class="homeJump" data-today-food><div class="homeTitle"><h3>Питание</h3><span>${esc(dayType(d))} ${hi('chev')}</span></div>
       <div class="homeKcal"><div><b>${n0(s.kcal)}</b> ${t.kcal?'из '+n0(t.kcal)+' ':''}ккал</div><strong>${balance}</strong></div>
       <div class="dayTrack"><i style="width:${pct('kcal')}%;background:${left<0&&t.kcal?'var(--bad)':'var(--acc)'}"></i></div>
       <div class="homeNutrients">${[['Белки','p'],['Жиры','f'],['Углеводы','c'],['Клетчатка','fiber']].map(([l,k])=>`<span>${l}<b>${n0(s[k])}<small>${t[k]?' / '+n0(t[k]):''} г</small></b></span>`).join('')}</div></a>
       <div class="homeBtns"><button class="btn ${highlightFood?'acc':''}" data-home-food>＋ Еда</button><button class="btn ghost" data-suggest="">Что съесть?</button></div>
-    </section>
-    <div class="homeTiles">
-      <button class="card" data-overview-steps><span>${hi('walk')} Шаги ${hi('chev')}</span><b>${a.steps==null?'—':n0(a.steps)}</b><small>${a.activeKcal!=null?n0(a.activeKcal)+' активных ккал':a.steps==null?'Внести шаги':'За сегодня'}</small></button>
-      <button class="card" data-sugadd="1"><span>${hi('sugar')} Сахар ${hi('plus')}</span><b>${esc(range)}</b><small>${sugarsToday.length?'За день · ммоль/л':'Добавить замер'}</small></button>
-    </div>
-    <section class="card"><div class="homeTitle"><a href="#body" class="homeJump"><h3>Тело ${hi('chev')}</h3></a><button class="homeMeasure" data-bodyadd="1">＋ Вес и талия</button></div>
-    <a class="homeJump homeReadings" href="#body">${metrics.join('')}</a></section>
-    ${bodyReminders()}
-  </div>`
+    </section>`,
+    steps:`<button class="card" data-home-tile="steps" data-overview-steps><span>${hi('walk')} Шаги ${hi('chev')}</span><b>${a.steps==null?'—':n0(a.steps)}</b><small>${a.activeKcal!=null?n0(a.activeKcal)+' активных ккал':a.steps==null?'Внести шаги':'За сегодня'}</small></button>`,
+    sugar:`<button class="card" data-home-tile="sugar" data-sugadd="1"><span>${hi('sugar')} Сахар ${hi('plus')}</span><b>${esc(range)}</b><small>${sugarsToday.length?'За день · ммоль/л':'Добавить замер'}</small></button>`,
+    body:`<section class="card"><div class="homeTitle"><a href="#body" class="homeJump"><h3>Тело ${hi('chev')}</h3></a><button class="homeMeasure" data-bodyadd="1">＋ Вес и талия</button></div>
+    <a class="homeJump homeReadings" href="#body">${metrics.join('')}</a></section>`};
+  return arrangeHome(blocks,remindHtml()+bodyReminders())
 }
 
 document.addEventListener('click',ev=>{
@@ -1807,6 +2018,23 @@ function energyInfo(d){
   const e=TrenEnergy.calc({profile:S.profile,weightKg:w&&w.weight,activity:a,intakeKcal:kcal});
   return {e,w,a};
 }
+function saveActivity(dd,sv,av){
+    const inc=S.incomingSteps?.date===dd?S.incomingSteps:null;
+    if(inc)S.incomingSteps=null;
+    mutDay(dd,x=>{
+      const a={...x.activity},eOldSteps=a.steps??null,eOldActive=a.activeKcal??null;
+      if(sv==null)delete a.steps;else a.steps=sv;
+      if(av==null)delete a.activeKcal;else a.activeKcal=av;
+      if(inc?.source==='Samsung Health'){
+        const {date,source,steps,activeKcal,...details}=inc;
+        if(Object.keys(details).length)a.samsung={...a.samsung,...details};
+      }
+      if(inc&&((av!=null&&av===inc.activeKcal)||(av==null&&sv!=null&&sv===inc.steps))){
+        a.source=inc.source;a.importedAt=stamp();
+      }else if(sv!==eOldSteps||av!==eOldActive){delete a.source;delete a.importedAt}
+      if(!Object.keys(a).length)delete x.activity;else x.activity=a;
+    })
+}
 function energyCard(d){
   const {e,w,a}=energyInfo(d);
   const prevSteps=S.days[shift(d,-1)]?.activity?.steps;
@@ -2069,10 +2297,10 @@ function closeMeal(fromHistory=false){
   const d=curDay();blurMealInput();S.meal=null;S.mealQuery='';S.mealsOpen=S.mealsOpen||{};S.mealsOpen[d+'|'+m]=true;render();
   setTimeout(()=>{const el=[...document.querySelectorAll('.mealcard')].find(x=>x.dataset.mealcard===m);if(el)el.scrollIntoView({block:'start'})},0);
 }
-function mealPick(){
+function mealPick(scan=false){
   blurMealInput();
   const d=curDay(),day=S.days[d],g=$('#dlg');
-  g.innerHTML=`<div class="dl"><h3>Куда добавить еду?</h3><p class="mute" style="margin:4px 0 0">Откроется список приёма — можно добавить несколько продуктов подряд.</p>${MEALS.map(m=>{const l=(day?.food||[]).filter(f=>f.meal===m),q=sum(l);return `<button class="mpick" data-mealadd="${esc(m)}"><span><b>${esc(m)}</b><small>${l.length?l.length+' '+mWord(l.length)+' · '+n0(q.kcal)+' ккал':'пока пусто'}</small></span><span class="mchev">›</span></button>`}).join('')}<div class="row" style="margin-top:10px"><button class="btn" id="mpx" style="flex:1">Отмена</button></div></div>`;
+  g.innerHTML=`<div class="dl"><h3>${scan?'Штрихкод · выбери приём':'Куда добавить еду?'}</h3><p class="mute" style="margin:4px 0 0">${scan?'После выбора откроется сканер.':'Откроется список приёма — можно добавить несколько продуктов подряд.'}</p>${MEALS.map(m=>{const l=(day?.food||[]).filter(f=>f.meal===m),q=sum(l);return `<button class="mpick" ${scan?'data-scan-next':''} data-mealadd="${esc(m)}"><span><b>${esc(m)}</b><small>${l.length?l.length+' '+mWord(l.length)+' · '+n0(q.kcal)+' ккал':'пока пусто'}</small></span><span class="mchev">›</span></button>`}).join('')}<div class="row" style="margin-top:10px"><button class="btn" id="mpx" style="flex:1">Отмена</button></div></div>`;
   g.showModal();$('#mpx').onclick=()=>g.close();
 }
 function vMeal(m){
@@ -3473,24 +3701,13 @@ document.addEventListener('click',ev=>{
   if(d.energyinfo){energyInfoDlg(d.energyinfo);return}
   if('dropactivity' in d){S.incomingSteps=null;render();return}
   if('stepssave' in d){const dd=d.stepssave,rv=id=>{const el=$('#'+id);return el?el.value.replace(/\s/g,'').replace(',','.').trim():''},sr=rv('stepsDay'),ar=rv('activeDay');let sv=null,av=null;if(sr!==''){sv=+sr;if(!Number.isFinite(sv)||sv<0){alertBox('Шаги — число не меньше нуля.');return}sv=Math.round(sv)}if(ar!==''){av=+ar;if(!Number.isFinite(av)||av<0){alertBox('Активные калории — число не меньше нуля.');return}av=Math.round(av)}
-    const inc=S.incomingSteps?.date===dd?S.incomingSteps:null;
-    if(inc)S.incomingSteps=null;
-    mutDay(dd,x=>{
-      const a={...x.activity},eOldSteps=a.steps??null,eOldActive=a.activeKcal??null;
-      if(sv==null)delete a.steps;else a.steps=sv;
-      if(av==null)delete a.activeKcal;else a.activeKcal=av;
-      if(inc?.source==='Samsung Health'){
-        const {date,source,steps,activeKcal,...details}=inc;
-        if(Object.keys(details).length)a.samsung={...a.samsung,...details};
-      }
-      if(inc&&((av!=null&&av===inc.activeKcal)||(av==null&&sv!=null&&sv===inc.steps))){
-        a.source=inc.source;a.importedAt=stamp();
-      }else if(sv!==eOldSteps||av!==eOldActive){delete a.source;delete a.importedAt}
-      if(!Object.keys(a).length)delete x.activity;else x.activity=a;
-    });return}
+    saveActivity(dd,sv,av);return}
 
   if(d.mealback||d.mealdone){closeMeal();return}
-  if(d.mealadd){openMeal(d.mealadd);return}
+  if(d.mealadd){
+   if('scanNext' in d)$('#dlg').addEventListener('close',()=>{if(S.view==='food'&&S.meal===d.mealadd&&!$('#dlg').open)barcodeDlg()},{once:true});
+   openMeal(d.mealadd);return
+  }
   if(d.mdec||d.minc){const f=(S.days[curDay()]?.food||[]).find(x=>x.id===(d.mdec||d.minc));if(!f||f.qty==null)return;const step=/^(г|мл)$/.test(f.unit||'')?10:1;const nq=Math.round(((+f.qty)+(d.minc?step:-step))*10)/10;if(nq>0)mealQtySet(f.id,nq);return}
 
   if('mealnew' in d){foodDlg(null,S.meal,d.mealnew);return}
@@ -3511,7 +3728,7 @@ document.addEventListener('click',ev=>{
   if(d.sugadd){sugDlg();return}
   if(d.sug){sugDlg(d.sug,d.sd);return}
   if(d.bodyadd){bodyDlg();return}
-  if('overviewSteps' in d){S.day=null;addEventListener('hashchange',()=>{if(S.view==='food')$('#stepsDay')?.scrollIntoView({block:'center'})},{once:true});location.hash='food';return}
+  if('overviewSteps' in d){quickActivity();return}
   if(d.goday){S.day=d.goday===today()?null:d.goday;location.hash='food';window.scrollTo(0,0);return}
   if(d.takesugar){mut(c=>{c.sugarBefore=+d.takesugar;c.sugarBeforeId=d.linkSugar;delete c.sugarBeforeTime})}
 });
@@ -3733,7 +3950,7 @@ function tapFeedback(){
  if(SET.get().haptic&&document.visibilityState==='visible')try{navigator.vibrate?.(18)}catch{}
 }
 function gestureGuide(){return `<div class="touchGuide">
- ${[['Дата или период','Листай влево и вправо для смены даты.'],['Карточка упражнения','Смахни влево к следующему, вправо к предыдущему. Подход не запишется.'],['Вес, повторы и порция','Удерживай «+» или «−», чтобы менять число быстрее.'],['Продукт','Удерживай или смахни влево для действий. Вправо — повторить с проверкой.'],['Порядок упражнений','Открой «Список» → «Изменить порядок». Перетащи за ручку.'],['Обновление','Потяни верхнюю шапку вниз в начале страницы.'],['Окна','Потяни вниз за ручку, чтобы закрыть.'],['Начало раздела','Ещё раз нажми на активную вкладку.']].map(([t,s])=>`<p><b>${t}</b><br>${s}</p>`).join('')}</div>`;
+ ${[['Главная','Удерживай карточку, чтобы настроить порядок, видимость и размер.'],['Дата или период','Листай влево и вправо для смены даты.'],['Карточка упражнения','Смахни влево к следующему, вправо к предыдущему. Подход не запишется.'],['Вес, повторы и порция','Удерживай «+» или «−», чтобы менять число быстрее.'],['Продукт','Удерживай или смахни влево для действий. Вправо — повторить с проверкой.'],['Порядок упражнений','Открой «Список» → «Изменить порядок». Перетащи за ручку.'],['Обновление','Потяни верхнюю шапку вниз в начале страницы.'],['Окна','Потяни вниз за ручку, чтобы закрыть.'],['Начало раздела','Ещё раз нажми на активную вкладку.']].map(([t,s])=>`<p><b>${t}</b><br>${s}</p>`).join('')}</div>`;
 }
 function touchControls(s){
  return `<h3>Управление</h3>
@@ -3781,18 +3998,7 @@ function foodActions(id,repeat=false){
   g.close();trackFood(d,f);mutDay(d,x=>x.food.push(f))
  }
 }
-function exerciseOrder(){
- const w=cur();if(!w)return;
- const snapshot=JSON.stringify(w.items),order=w.items.map((_,i)=>i);
- const g=showDish(dishHead('Порядок упражнений')+`<p class="mute">Перетащи за ручку или нажми на стрелки. Записанные подходы останутся у своих упражнений.</p><div id="touchOrder"></div>
- <div class="dishfoot"><button class="btn" data-dismiss>Отмена</button><button class="btn acc" id="touchApply">Применить</button></div>`);
- const list=$('#touchOrder'),apply=$('#touchApply');
- function paint(){
-  list.innerHTML=order.map((ix,j)=>`<div class="touchOrderRow"><span class="touchGrip" aria-hidden="true">⠿</span><span>${esc(exName(w.items[ix].ex))}${cursorFor(w).index===ix?'<small>Сейчас</small>':''}</span><button aria-label="Выше" data-moveby="-1" ${j?'':'disabled'}>↑</button><button aria-label="Ниже" data-moveby="1" ${j===order.length-1?'disabled':''}>↓</button></div>`).join('');
-  apply.disabled=order.every((v,i)=>v===i)
- }
- function move(i,j){order.splice(j,0,order.splice(i,1)[0]);paint()}
- paint();
+function bindOrder(list,g,move,paint){
  list.onclick=e=>{const b=e.target.closest('[data-moveby]');if(!b)return;const i=[...list.children].indexOf(b.parentElement);move(i,i+Number(b.dataset.moveby))};
  list.onpointerdown=e=>{
   if(!e.target.matches('.touchGrip')||!touchPrefs()||!e.isPrimary)return;
@@ -3807,6 +4013,20 @@ function exerciseOrder(){
   list.onlostpointercapture=()=>{list.onpointermove=null;paint()};
   list.onpointerup=ev=>{if(ev.pointerId===e.pointerId)move(i,j)}
  };
+}
+function exerciseOrder(){
+ const w=cur();if(!w)return;
+ const snapshot=JSON.stringify(w.items),order=w.items.map((_,i)=>i);
+ const g=showDish(dishHead('Порядок упражнений')+`<p class="mute">Перетащи за ручку или нажми на стрелки. Записанные подходы останутся у своих упражнений.</p><div id="touchOrder"></div>
+ <div class="dishfoot"><button class="btn" data-dismiss>Отмена</button><button class="btn acc" id="touchApply">Применить</button></div>`);
+ const list=$('#touchOrder'),apply=$('#touchApply');
+ function paint(){
+  list.innerHTML=order.map((ix,j)=>`<div class="touchOrderRow"><span class="touchGrip" aria-hidden="true">⠿</span><span>${esc(exName(w.items[ix].ex))}${cursorFor(w).index===ix?'<small>Сейчас</small>':''}</span><button aria-label="Выше" data-moveby="-1" ${j?'':'disabled'}>↑</button><button aria-label="Ниже" data-moveby="1" ${j===order.length-1?'disabled':''}>↓</button></div>`).join('');
+  apply.disabled=order.every((v,i)=>v===i)
+ }
+ function move(i,j){order.splice(j,0,order.splice(i,1)[0]);paint()}
+ paint();
+ bindOrder(list,g,move,paint);
  apply.onclick=()=>{
   const live=cur();
   if(!live||live.id!==w.id||JSON.stringify(live.items)!==snapshot){g.close();return feedback('Список изменился. Открой его заново.')}
@@ -3905,12 +4125,19 @@ document.addEventListener('click',e=>{
  if(performance.now()<until&&Math.hypot(e.clientX-x,e.clientY-y)<45){e.preventDefault();e.stopImmediatePropagation()}
 },true);
 document.addEventListener('contextmenu',e=>{
- if(touchPrefs()&&e.target.closest(stepButtons+','+touchRows+',.touchGrip')&&!e.target.closest('input'))e.preventDefault()
+ if(touchPrefs()&&e.target.closest(stepButtons+','+touchRows+',.touchGrip,[data-home-tile]')&&!e.target.closest('input'))e.preventDefault()
 });
 document.addEventListener('pointerdown',e=>{
  suppressTap=null;
  if(gesture)endTouch(true);
- if(!e.isPrimary||e.button!==0||!S.db||!touchPrefs()||e.target.closest('dialog,input,textarea,select,label,a,[contenteditable]'))return;
+ if(!e.isPrimary||e.button!==0||!S.db||!touchPrefs())return;
+ const tile=e.target.closest('[data-home-tile]');
+ if(tile){
+  const t=gesture={el:tile,id:e.pointerId,x:e.clientX,y:e.clientY,home:true};
+  t.timer=setTimeout(()=>{if(tile.isConnected&&!sheet.open){t.used=true;layoutEditor('cards',tile.dataset.homeTile)}},550);
+  return
+ }
+ if(e.target.closest('dialog,input,textarea,select,label,a,[contenteditable]'))return;
  const el=e.target.closest(stepButtons+','+touchRows+',.fxActive,.nutNav,.rvNav,header');
  if(!el)return;
  const step=el.matches(stepButtons),product=el.matches(touchRows),pull=el.matches('header');
@@ -3928,6 +4155,7 @@ document.addEventListener('pointermove',e=>{
  const t=gesture;if(!t||t.id!==e.pointerId)return;
  const x=Math.abs(e.clientX-t.x),dy=e.clientY-t.y,y=Math.abs(dy);
  if(x+y>10&&!t.used)clearTimeout(t.timer);
+ if(t.home)return;
  if(t.step&&x+y>45){t.x=e.clientX;t.y=e.clientY;t.used=true;return endTouch(true)}
  if(!t.step&&!t.pull&&!t.used&&t.el.isConnected){
   const hint=$('#pullHint'),dir=e.clientX<t.x?1:-1;
@@ -3949,6 +4177,7 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('pointerup',e=>{
  const t=gesture;if(!t||t.id!==e.pointerId)return;
  const {el}=t,dx=e.clientX-t.x,dy=e.clientY-t.y,dir=dx<0?1:-1;
+ if(t.home)return endTouch();
  if(!el.isConnected)return endTouch(true);
  if(!t.used&&t.pull&&dy>85&&dy>1.5*Math.abs(dx)&&scrollY<=0){
   t.used=true;touchRefresh()
