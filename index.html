@@ -1176,7 +1176,100 @@ function startDemo(){if(cur())return;const ids=Object.values(S.ex).filter(e=>e.k
 /* ---------- «Что съесть?»: варианты из того, что вы уже ели, под остаток дня ---------- */
 const MW={'Завтрак':.3,'Обед':.35,'Перекус':.1,'Ужин':.3};
 /* «Нет дома» — только на сегодня: завтра продукт снова предлагается. */
-const noHome=()=>{const o=LS0('nohome');return o&&o.d===today()&&Array.isArray(o.l)?o.l:[]},setNoHome=a=>{try{localStorage.setItem('tren.nohome',JSON.stringify({d:today(),l:a}))}catch(e){}};
+// Each installation writes its own settings file. A false value is an explicit removal.
+const kitchenId=id=>/^kitchen-[a-z0-9]+$/.test(id);
+const validKitchen=d=>Array.isArray(d?.changes)&&d.changes.every(r=>{
+ if(!Array.isArray(r)||r.length!==4)return false;
+ const [k,n,v,t]=r;
+ if(typeof n!=='string'||!Number.isSafeInteger(t)||t<1)return false;
+ if(k==='pin')return !n&&(v===null||typeof v==='string');
+ return !!n&&(k==='taste'?['like','avoid',''].includes(v):k==='missing'?typeof v==='string'&&(!v||/^\d{4}-\d\d-\d\d$/.test(v)):['stock','buy'].includes(k)&&typeof v==='boolean');
+});
+let kitchenLocal=null,kitchenClock=0,kitchenState=new Map(),kitchenBusy=false;
+const kIndex=(k,n)=>k+'|'+n;
+function kitchenLoad(docs){
+ if(!S.db)return;
+ if(!kitchenLocal){
+   kitchenLocal=LS0('kitchen8');
+   if(!validKitchen(kitchenLocal)||!kitchenId(kitchenLocal.id)){
+     const old=LS0('kitchen7')||{},changes=[],t=LOCAL?1:2;
+     for(const k of ['stock','buy','like','avoid'])for(const n of old[k]||[])
+       changes.push(['like','avoid'].includes(k)?['taste',n,k,t]:[k,n,true,t]);
+     const missing=LS0('nohome');
+     if(missing?.d===today())for(const n of missing.l||[])changes.push(['missing',n,missing.d,t]);
+     const pin=LS0('fast7');if(pin)changes.push(['pin','',pin,t]);
+     kitchenLocal={id:uid('kitchen-'),changes};
+     if(changes.length)LS.set('kitchen8',kitchenLocal);
+   }
+ }
+ const stored=LS0('kitchen8');
+ if(validKitchen(stored)&&stored.id===kitchenLocal.id)kitchenLocal=stored;
+ const local=kitchenLocal,ownDoc=docs.find(x=>x.id===local.id);
+ const merged=new Map();
+ for(const doc of [ownDoc,local])for(const row of doc?.changes||[]){
+   const key=kIndex(row[0],row[1]);
+   if(!merged.has(key)||merged.get(key)[3]<=row[3])merged.set(key,row);
+ }
+ local.changes=[...merged.values()];
+ if(ownDoc&&!same(stored?.changes,local.changes))try{LS.set('kitchen8',local)}catch{}
+ const before=JSON.stringify([...kitchenState]),state=new Map();
+ for(const doc of [...docs.filter(x=>x.id!==local.id),local].sort((a,b)=>a.id.localeCompare(b.id))){
+   for(const row of doc.changes){
+     kitchenClock=Math.max(row[3],kitchenClock);
+     const key=kIndex(row[0],row[1]);
+     if(!state.has(key)||state.get(key)[3]<=row[3])state.set(key,row);
+   }
+ }
+ kitchenState=state;
+ if(local.changes.length&&!kitchenBusy&&!same(local.changes,ownDoc?.changes))kitchenWrite();
+ if(before!==JSON.stringify([...state])&&$('#dlg').open){
+   if($('#findStock'))$('#findStock').oninput();
+   if($('#buyStart'))$('#buyStart').onchange();
+   if($('#editFast'))pinMeal(curDay());
+ }
+}
+async function kitchenWrite(){
+ if(kitchenBusy||!S.db)return;
+ kitchenBusy=true;
+ try{
+   for(;;){
+     const changes=kitchenLocal.changes;
+     await S.db.doc('settings/'+kitchenLocal.id).set({changes});
+     if(same(changes,kitchenLocal.changes))break;
+   }
+ }catch(e){alertBox('Кухня сохранена на устройстве. Повторим синхронизацию при обновлении.')}
+ finally{kitchenBusy=false}
+}
+function kitchenEdit(changes){
+ const t=kitchenClock=Math.max(kitchenClock+1,Date.now());
+ const own=new Map(kitchenLocal.changes.map(r=>[kIndex(r[0],r[1]),r]));
+ for(const [k,n,v] of changes){
+   const key=kIndex(k,n),row=[k,n,v,t];
+   own.set(key,row);kitchenState.set(key,row);
+ }
+ kitchenLocal.changes=[...own.values()];
+ try{LS.set('kitchen8',kitchenLocal)}catch(e){alertBox('Не хватает места для локальной копии кухни.')}
+ kitchenWrite();
+}
+function pantry(){
+ const p={stock:[],like:[],avoid:[],buy:[]};
+ for(const [k,n,v] of kitchenState.values()){
+   if(k==='taste'&&v)p[v].push(n);
+   if((k==='stock'||k==='buy')&&v)p[k].push(n);
+ }
+ return p;
+}
+const noHome=()=>[...kitchenState.values()].filter(([k,n,v])=>k==='missing'&&v===today()).map(r=>r[1]);
+function kitchenToggle(n,k,on){
+ const changes=[];
+ if(k==='like'||k==='avoid')changes.push(['taste',n,on?k:'']);
+ else {
+   changes.push([k,n,k==='missing'?(on?today():''):on]);
+   if(on&&k==='stock')changes.push(['buy',n,false],['missing',n,'']);
+   if(on&&k!=='stock')changes.push(['stock',n,false]);
+ }
+ kitchenEdit(changes);
+}
 const fkey=n=>String(n||'').toLowerCase().trim();
 function mealCombos(meal){
   const seen=new Map();
@@ -1274,8 +1367,6 @@ const dishList=l=>l.map(f=>`<div class="dishline"><span>${esc(f.name)}</span><b>
 const dishKey=l=>JSON.stringify(l.map(f=>[fkey(f.name),f.qty,f.unit,f.kcal,f.p,f.f,f.c]).sort());
 const favMatch=l=>S.favorites.find(x=>dishKey(x.items)===dishKey(l));
 // Наличие и вкусы храним на устройстве, отдельно от дневника.
-const pantry=()=>LS0('kitchen7')||{stock:[],like:[],avoid:[],buy:[]};
-function kitchenSave(p){localStorage.setItem('tren.kitchen7',JSON.stringify(p))}
 const excluded=d=>new Set([...pantry().avoid,...(d===today()?noHome():[])]);
 function foodBias(p,f){
   const n=fkey(f.name);
@@ -1290,7 +1381,7 @@ function kitchenTools(){
  ['Собрать блюдо','Состав и расчёт порции',recipeBox],
  ['Моя неделя','Питание, тело и тренировки',()=>weekReview(today())],
  ['Быстрая запись','Выбрать привычное блюдо',()=>pinMeal(d)]];
- const g=showDish(dishHead('Моя кухня')+'<div class="kitgrid">'+links.map(([title,sub],i)=>`<button data-kit="${i}"><b>${title}</b><small>${sub}</small></button>`).join('')+'</div><p class="mute">Наличие, вкусы и быстрый выбор сохраняются на этом устройстве.</p>');
+ const g=showDish(dishHead('Моя кухня')+'<div class="kitgrid">'+links.map(([title,sub],i)=>`<button data-kit="${i}"><b>${title}</b><small>${sub}</small></button>`).join('')+'</div><p class="mute">Холодильник, предпочтения и закреплённое блюдо синхронизируются с дневником.</p>');
  g.querySelectorAll('[data-kit]').forEach(b=>b.onclick=()=>links[b.dataset.kit][2]());
 }
 function fridge(){
@@ -1298,17 +1389,13 @@ function fridge(){
  <input class="fld" id="findStock" placeholder="Поиск продукта" aria-label="Поиск продукта"><div id="stockRows"></div><div class="dishfoot"><button class="btn" id="kitBack">Моя кухня</button><button class="btn acc" data-dismiss>Готово</button></div>`);
  const lib=library().map(x=>x.f.name),names=new Map([...S.products.map(x=>x.name),...lib].map(n=>[fkey(n),n]));
  function draw(){
-   const q=$('#findStock').value,missing=noHome();
+   Object.assign(p,pantry());const q=$('#findStock').value,missing=noHome();
    const list=[...new Set(q.trim()?productMatches(q).map(x=>fkey(x.name)):[...missing,...p.stock,...p.like,...p.avoid,...p.buy,...lib.slice(0,8).map(fkey)])];
    const labels={stock:'Есть',missing:'Нет дома',buy:'Купить',like:'Люблю',avoid:'Не люблю'};
    $('#stockRows').innerHTML=list.map((n,i)=>`<div class="dishbox"><b>${esc(names.get(n)||n)}</b><div class="chips">${Object.entries(labels).map(([k,v])=>`<button class="chip" data-stock="${i}" data-kind="${k}" aria-pressed="${(k==='missing'?missing:p[k]).includes(n)}">${v}</button>`).join('')}</div></div>`).join('')||'<p>Ничего не найдено</p>';
    g.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>{
-     const n=list[b.dataset.stock],k=b.dataset.kind,all={...p,missing};
-     const on=!all[k].includes(n);
-     for(const key of [k,...(on?({stock:['missing','buy'],missing:['stock'],buy:['stock'],like:['avoid'],avoid:['like']}[k]):[])])
-        all[key]=all[key].filter(x=>x!==n);
-     if(on)all[k].push(n);
-     setNoHome(all.missing);delete all.missing;Object.assign(p,all);kitchenSave(p);draw();render();
+     const n=list[b.dataset.stock],k=b.dataset.kind;
+     kitchenToggle(n,k,b.getAttribute('aria-pressed')!=='true');draw();render();
    });
  }
  $('#findStock').oninput=draw;$('#kitBack').onclick=kitchenTools;draw();
@@ -1334,10 +1421,10 @@ function grocery(start,days){
  $('#kitBack').onclick=kitchenTools;$('#nextMenu').onclick=()=>dailyPlan(start);
  $('#buyStart').onchange=$('#horizon').onchange=()=>{if($('#buyStart').value)grocery($('#buyStart').value,+$('#horizon').value)};
  g.querySelectorAll('[data-buy]').forEach(b=>b.onchange=()=>{
-   const {n}=list[b.dataset.buy];p.stock=p.stock.filter(x=>x!==n);
-   if(b.checked){p.stock.push(n);p.buy=p.buy.filter(x=>x!==n);setNoHome(noHome().filter(x=>x!==n))}
-   else if(!dates.some(d=>S.days[d].menu.meals.some(m=>!m.done&&m.items.some(f=>fkey(f.name)===n))))p.buy.push(n);
-   kitchenSave(p);g.querySelectorAll('[data-buy]').forEach(el=>{if(list[el.dataset.buy].n===n)el.checked=b.checked});render();
+   const {n}=list[b.dataset.buy];
+   if(!b.checked&&!dates.some(d=>S.days[d].menu.meals.some(m=>!m.done&&m.items.some(f=>fkey(f.name)===n))))kitchenToggle(n,'buy',true);
+   else kitchenToggle(n,'stock',b.checked);
+   g.querySelectorAll('[data-buy]').forEach(el=>{if(list[el.dataset.buy].n===n)el.checked=b.checked});render();
  });
 }
 function recipeBox(){
@@ -1370,11 +1457,11 @@ function recipeBox(){
  draw();
 }
 function pinned(){
- const id=LS0('fast7');return S.favorites.find(x=>x.id===id);
+ const id=kitchenState.get('pin|')?.[2];return S.favorites.find(x=>x.id===id);
 }
 function pinMeal(d){
  const g=showDish(dishHead('Быстрая запись')+'<p class="mute">Выберите одно блюдо. На экране дня появится кнопка для записи одной порции.</p>'+S.favorites.map((x,i)=>`<button class="mpick" data-pin="${i}"><span>${esc(x.title)}<small>${esc(x.meal)} · ${macroLine(sum(x.items))}</small></span>${pinned()===x?'✓':'＋'}</button>`).join('')+'<button class="btn" id="editFast">Открыть избранное</button>'+(pinned()?'<button class="btn" id="unPin">Открепить</button>':''));
- const set=id=>{localStorage.setItem('tren.fast7',JSON.stringify(id));g.close();render()};
+ const set=id=>{kitchenEdit([['pin','',id]]);g.close();render()};
  g.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>set(S.favorites[b.dataset.pin].id));
  if($('#unPin'))$('#unPin').onclick=()=>set(null);
  $('#editFast').onclick=()=>favoritesDlg(d);
@@ -1626,8 +1713,8 @@ function suggestDlg(meal0,extra=false){
      ${nh.length?`<div class="chips"><span class="mute" style="align-self:center">Сегодня нет дома (завтра список очистится):</span>${nh.map(n=>`<button class="chip" data-unh="${esc(n)}">${esc(n)} ×</button>`).join('')}</div>`:''}
      <div class="row" style="margin-top:12px"><button class="btn" id="sgx">Закрыть</button>${o?'<button class="btn" id="sgEdit">Порция</button>':''}${o?`<button class="btn acc" id="sgo" style="flex:1">Записать</button>`:''}</div></div>`;
     g.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{meal=b.dataset.sm;at=0;draw()});
-    g.querySelectorAll('[data-nh]').forEach(b=>b.onclick=()=>{const f=o.items[+b.dataset.nh];prefs.stock=prefs.stock.filter(n=>n!==fkey(f.name));kitchenSave(prefs);keep=o.d;const a=noHome();a.push(fkey(f.name));setNoHome([...new Set(a)]);draw()});
-    g.querySelectorAll('[data-unh]').forEach(b=>b.onclick=()=>{setNoHome(noHome().filter(x=>x!==b.dataset.unh));draw()});
+    g.querySelectorAll('[data-nh]').forEach(b=>b.onclick=()=>{const f=o.items[+b.dataset.nh];kitchenToggle(fkey(f.name),'missing',true);keep=o.d;draw()});
+    g.querySelectorAll('[data-unh]').forEach(b=>b.onclick=()=>{kitchenToggle(b.dataset.unh,'missing',false);draw()});
     $('#sgx').onclick=()=>g.close();if($('#sgn'))$('#sgn').onclick=()=>{at=(at+1)%opts.length;draw()};if($('#sgp'))$('#sgp').onclick=()=>{at=(at-1+opts.length)%opts.length;draw()};
     const cd=g.querySelector('.card');if(cd&&opts.length>1){let x0=null;cd.ontouchstart=e=>{x0=e.touches[0].clientX};cd.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60){at=(at+(dx<0?1:opts.length-1))%opts.length;draw()}}}
     if(o){
@@ -1993,7 +2080,9 @@ async function pull(){
     S.favorites=j.settings.find(d=>d.id==='favorites')?.data.dishes||[];S.plans=j.plans.map(un);S.products=(j.products||[]).map(un);S.days=Object.fromEntries(j.days.map(d=>[d.id,un(d)]));S.body=j.body.map(un);S.cfg=j.settings.find(d=>d.id==='nutrition')?.data||null;S.goal=j.settings.find(d=>d.id==='body')?.data||null;S.profile=j.settings.find(d=>d.id==='profile')?.data||null;
     $('#errs').innerHTML=j.errors.map(e=>`<div class="warn"><b>Запись не показана:</b> ${esc(e.file)}. ${esc(e.why)}</div>`).join('');
     if(j.sync)$('#errs').innerHTML+=`<div class="warn">${esc(j.sync)}</div>`;
-    if(!S.db){S.db=localDb;route()}else render();
+    const first=!S.db;S.db=localDb;
+    kitchenLoad(j.settings.filter(x=>kitchenId(x.id)&&validKitchen(x.data)).map(x=>({...x.data,id:x.id})));
+    if(first)route();else render();
   }catch(e){last='';macState='lost';paintSync();$('#errs').innerHTML='<div class="warn">Нет связи с приложением на Маке. Откройте файл «Открыть Тренировки».</div>'}
 }
 
@@ -2112,7 +2201,8 @@ function apply(){
   const col=c=>Object.keys(all).filter(p=>p.startsWith(c+'/')).map(p=>({...all[p],id:p.slice(c.length+1)}));
   S.ex=Object.fromEntries(col('exercises').map(e=>[e.id,{...e,photo:pics[String(e.photo||'').split('/').pop()]}]));
   S.wos=col('workouts').sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.startedAt||0)-(a.startedAt||0));
-  S.favorites=all['settings/favorites']?.dishes||[];S.plans=col('plans');S.products=col('products');S.days=Object.fromEntries(col('days').map(d=>[d.id,d]));S.body=col('body');S.cfg=all['settings/nutrition']||null;S.goal=all['settings/body']||null;S.profile=all['settings/profile']||null;bar();render();
+  S.favorites=all['settings/favorites']?.dishes||[];S.plans=col('plans');S.products=col('products');S.days=Object.fromEntries(col('days').map(d=>[d.id,d]));S.body=col('body');S.cfg=all['settings/nutrition']||null;S.goal=all['settings/body']||null;S.profile=all['settings/profile']||null;
+  kitchenLoad(col('settings').filter(x=>kitchenId(x.id)&&validKitchen(x)));bar();render();
 }
 /* Большой кэш не помещается в localStorage. Очередь правок остаётся отдельно. */
 let cacheDB;
@@ -2204,7 +2294,7 @@ const ghDb={doc:path=>({delete:()=>ghDel(path),set:d=>ghSave(path,d),update:d=>g
 function validRecord(p,d){
   if(!d||typeof d!=='object')return false;
   const col=p.split('/')[0];
-  return {exercises:()=>d.name,workouts:()=>Array.isArray(d.items),plans:()=>Array.isArray(d.items),days:()=>Array.isArray(d.food)&&Array.isArray(d.sugar),body:()=>d.date,settings:()=>d.targets||d.goal||(p==='settings/profile'&&d.heightCm)||(p==='settings/favorites'&&Array.isArray(d.dishes)),products:()=>typeof d.name==='string'&&['kcal','p','f','c'].every(k=>typeof d[k]==='number')}[col]?.();
+  return {exercises:()=>d.name,workouts:()=>Array.isArray(d.items),plans:()=>Array.isArray(d.items),days:()=>Array.isArray(d.food)&&Array.isArray(d.sugar),body:()=>d.date,settings:()=>kitchenId(p.slice(9))?validKitchen(d):d.targets||d.goal||(p==='settings/profile'&&d.heightCm)||(p==='settings/favorites'&&Array.isArray(d.dishes)),products:()=>typeof d.name==='string'&&['kcal','p','f','c'].every(k=>typeof d[k]==='number')}[col]?.();
 }
 let catalogPending=0;
 async function ghPull(){
@@ -2293,7 +2383,7 @@ function login(msg){
    ${msg?`<div class="warn">${esc(msg)}</div>`:''}<label><span class="lbl">Ключ</span><input class="fld" id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
    <button class="btn acc wide" style="margin-top:12px">Подключить</button></form>`;
   $('#keyf').onsubmit=async ev=>{ev.preventDefault();const v=$('#key').value.trim();if(!v)return;key=v;$('#sub').textContent='Проверяю ключ…';
-    try{await ghPull();LS.set('key',key);S.db=ghDb;$('#app').innerHTML='';route();flush()}catch(e){const t=why(e);key=null;netErr='';bar();login(e?.status===401?'Ключ не подходит. Скопируйте его целиком.':t)}};
+    try{await ghPull();LS.set('key',key);S.db=ghDb;apply();$('#app').innerHTML='';route();flush()}catch(e){const t=why(e);key=null;netErr='';bar();login(e?.status===401?'Ключ не подходит. Скопируйте его целиком.':t)}};
 }
 document.addEventListener('click',ev=>{
   if(ev.target.id!=='offkey')return;const n=Object.keys(queue).length;
