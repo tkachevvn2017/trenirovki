@@ -8,3 +8,5 @@ https://github.com/tesseract-ocr/tessdata_fast
 tesseract.js 6.0.1
 tesseract.js-core 6.1.2
 @tesseract.js-data/eng 1.0.0
+
+Food label OCR also uses rus.traineddata from Homebrew tesseract-lang 4.1.0, Apache-2.0, https://github.com/tesseract-ocr/tessdata (gzip).
