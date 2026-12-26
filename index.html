@@ -45,52 +45,28 @@ header svg{flex:none}
 header h1{font-size:26px;line-height:1.05;margin:0;font-weight:800}
 header p{margin:2px 0 0;color:#b9bbbe;font-size:14px}
 main{max-width:760px;margin:0 auto;padding:16px}
-nav a[hidden]{display:none!important}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 9px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600}
-nav a[aria-current=page]{color:var(--ink)}
-nav a[aria-current=page] i{background:var(--acc)}
-nav i{width:28px;height:4px;border-radius:2px;background:transparent}
+
+
+
+
+
+
 </style>
 <header><div class="in">
 <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#f5c400"/><g fill="#141518"><rect x="7" y="13" width="5" height="14" rx="1.5"/><rect x="28" y="13" width="5" height="14" rx="1.5"/><rect x="12" y="16" width="3" height="8" rx="1"/><rect x="25" y="16" width="3" height="8" rx="1"/><rect x="15" y="18.5" width="10" height="3"/></g></svg>
 <div><h1 id="h1">Тренировки</h1><p id="sub">Загружаю данные…</p></div>
 <button id="syncState" aria-label="Синхронизация">Обмен</button><button id="gear" aria-label="Настройки">⚙</button>
-</div><div class="sec" role="navigation" aria-label="Раздел"><a href="#home" data-s="h">Главная</a><a href="#today" data-s="t">Тренировки</a><a href="#food" data-s="f">Питание</a><a href="#body" data-s="b">Тело</a></div></header>
+</div><div id="subtabs" role="navigation" aria-label="Вкладки раздела" hidden><a href="#today" data-v="today">Сегодня</a><a href="#history" data-v="history">История</a><a href="#plan" data-v="plan">План</a><a href="#food" data-v="food">День</a><a href="#sugar" data-v="sugar">Сахар</a><a href="#totals" data-v="totals">Итоги</a></div></header>
 <div id="errs" role="status"></div>
 <main id="app"><p id="boot">Загружаю данные…</p></main>
-<nav>
-<a href="#today" data-v="today"><i></i>Сегодня</a>
-<a href="#history" data-v="history"><i></i>История</a>
-<a href="#plan" data-v="plan"><i></i>План</a>
-<a href="#food" data-v="food"><i></i>День</a>
-<a href="#sugar" data-v="sugar"><i></i>Сахар</a>
-<a href="#totals" data-v="totals"><i></i>Итоги</a>
-</nav>
+<nav id="sections" aria-label="Основные разделы" hidden><a href="#home" data-s="h"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>Главная</a><a href="#today" data-s="t"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v4m3-7v10m3-8v6m8-6v6m3-8v10m3-7v4M8 12h8"/></svg></span>Тренировки</a><a href="#food" data-s="f"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3v18m0-18c-3 1-4 5-4 9h4"/></svg></span>Питание</a><a href="#body" data-s="b"><span><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M3 9l6 2v3l-2 7m14-12-6 2v3l2 7M9 11h6"/></svg></span>Тело</a></nav>
 <style>
 h2{font-size:22px;line-height:1.15;margin:4px 0 12px;font-weight:800}
 h3{font-size:17px;margin:0;font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .mute{color:var(--mute);font-size:14px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.overview .ov-food,.ov-grid button{width:100%;text-align:left;background:none;border:0;padding:0}
-.overview .row{gap:3px 8px}
-.ov-food b,.ov-grid b{font-size:21px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-.ov-food .meter{display:block;margin:6px 0 10px}
-.ov-mac,.ov-grid{display:grid;gap:8px;grid-template-columns:repeat(2,1fr);font-size:13px;color:var(--mute)}
-.ov-mac span{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 3px}
-.ov-mac strong{color:var(--ink);white-space:nowrap}
-.ov-grid{margin:12px 0}
-.ov-grid button{padding:9px 10px;border-radius:10px;background:var(--bg);color:var(--ink)}
-.ov-grid span{display:block;color:var(--mute);font-size:13px}
-.ov-food .row+.row{margin-top:9px}
-@media(min-width:380px){.ov-mac{grid-template-columns:repeat(4,1fr);gap:3px;font-size:12px}.ov-mac span{display:grid}.ov-mac strong{font-size:13px}}
-.home-link{display:block;text-decoration:none;color:var(--ink)}
-.home-link .row{justify-content:space-between;margin-bottom:10px}
-.home-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.home-metrics b{display:block;font-size:19px}
-.home-metrics small{color:var(--mute)}
-body.homeview{padding-bottom:env(safe-area-inset-bottom)}
+
 .btn{border:0;border-radius:12px;min-height:44px;padding:10px 16px;font-weight:700;background:var(--line)}
 .btn.acc{background:var(--acc);color:var(--acc-ink)}
 .btn.ghost{background:transparent;border:1px solid var(--line)}
@@ -133,10 +109,10 @@ dialog .dl{padding:14px}
 .pl li{margin:4px 0}
 .pl{padding-left:20px;margin:8px 0}
 
-.sec{display:flex;background:#2a2c2f;border-radius:12px;padding:3px;margin:12px auto 0;max-width:760px}
-.sec a{flex:1 1 auto;text-align:center;padding:10px 4px;border-radius:10px;color:#b9bbbe;text-decoration:none;font-weight:700;font-size:clamp(12px,3.4vw,15px)}
-@media(max-width:350px){.sec a{padding-inline:1px}}
-.sec a[aria-current=true]{background:var(--acc);color:var(--acc-ink)}
+
+
+
+
 .day{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .day h2{margin:0;text-align:center}.day button{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:20px}
 .big{font-size:34px;font-weight:800;line-height:1.1}
@@ -322,13 +298,86 @@ a.btn{display:flex;align-items:center;justify-content:center;text-decoration:non
 .restChoices [aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 .fxActive .ent{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:335px){.fxActive .ent,.fxActive .scinputs{grid-template-columns:1fr}}
-#rest{bottom:calc(45px + env(safe-area-inset-bottom));background:var(--card);pointer-events:auto;border-top:1px solid var(--line)}
+#rest{background:var(--card);pointer-events:auto;border-top:1px solid var(--line)}
 body #rest>div{width:min(100%,720px);max-width:100%;justify-content:space-between;box-shadow:none;border:0;border-radius:0}
+/* Разделы всегда на одном месте. Подразделы остаются под заголовком. */
+:root{--dock:calc(66px + env(safe-area-inset-bottom))}
+body{padding-bottom:var(--dock)}
+header{padding:12px 16px}
+main:has(.dashboard){padding-block:10px}
+header .in>div{overflow-wrap:anywhere}
+header #sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header #syncState{min-height:40px}
+#sections{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:5;height:var(--dock);padding:4px max(3px,calc((100% - 760px)/2)) calc(4px + env(safe-area-inset-bottom))}
+#sections a{display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--mute);font-size:clamp(11px,3.1vw,13px);font-weight:650;text-decoration:none;gap:2px}
+#sections a span{width:54px;height:30px;display:grid;place-items:center;border-radius:16px;position:relative}
+#sections a[aria-current=page]{color:var(--ink)}
+#sections a[aria-current=page] span{background:var(--acc);color:var(--acc-ink)}
+#sections a.inSession span:after{content:'';position:absolute;right:1px;top:0;width:8px;height:8px;background:var(--ok);border:2px solid var(--card);border-radius:50%}
+#sections[hidden],body.mealview #sections,#subtabs[hidden],#subtabs a[hidden]{display:none}
+#subtabs{display:flex;margin:10px auto 0;background:#27292c;padding:3px;border-radius:14px;max-width:728px}
+#subtabs a{display:grid;place-items:center;min-height:44px;flex:1;font-weight:650;font-size:14px;color:#c4c5c8;border-radius:11px;text-decoration:none}
+#subtabs a[aria-current=page]{background:#414348;color:white}
+#rest{bottom:var(--dock)}
+body:has(#rest:not([hidden])){padding-bottom:calc(var(--dock) + 70px)}
+body.mealview #rest{bottom:env(safe-area-inset-bottom)}
+body.mealview:has(#rest:not([hidden])) .mealbar{bottom:calc(70px + env(safe-area-inset-bottom))}
+.dashboard{display:grid;gap:10px;font-variant-numeric:tabular-nums}
+.dashboard .card,.dashboard .warn{margin:0}
+.dashboard .card,.homeHero{border-radius:18px}
+.dashboard .card{padding-block:11px}
+.dashboard h3{font-size:18px;letter-spacing:-.3px}
+.dashboard small{color:var(--mute);font-size:13px}
+.homeHero{position:relative;isolation:isolate;overflow:hidden;padding:16px;background:radial-gradient(ellipse at 93% 4%,#434036,transparent 56%),linear-gradient(128deg,#232528,#191a1c);border:1px solid #393a3b;color:#faf9f5}
+.homeHero:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(122deg,transparent 0 18px,#ffffff0a 18px 19px);mask-image:linear-gradient(90deg,transparent 23%,black)}
+.homeArt{position:absolute;width:min(35%,134px);right:1%;top:2%;z-index:-1;filter:drop-shadow(0 8px 6px #0006)}
+.heroText{margin-right:min(34%,145px);min-height:77px;overflow-wrap:anywhere}
+.heroLabel,.heroActions,.heroActions .btn,.homeTitle,.homeTitle span,.homeTitle h3,.homeTiles button span,.homeKcal,.homeChoice{display:flex;align-items:center;gap:6px}
+.heroLabel{color:#ffda47;font-size:13px;font-weight:700}
+.heroLabel i{width:8px;height:8px;border-radius:100%;background:#73dfa4}
+.heroText h2{font-size:clamp(20px,5.6vw,24px);margin:8px 0 5px;letter-spacing:-.45px}
+.heroSub{font-size:13px;color:#d2d3d7}
+.heroActions{margin-top:10px;gap:8px}
+.heroActions .btn{color:#fff;background:#393b3e;justify-content:center;text-decoration:none;padding:10px 12px;font-size:15px;text-align:center;min-height:46px}
+.heroActions .btn:first-child{flex:1}
+.heroActions .btn.acc{color:var(--acc-ink);background:var(--acc)}
+.homeJump{display:block;text-decoration:none;color:inherit}
+.homeTitle,.homeKcal{justify-content:space-between}
+.homeTitle span,.homeKcal{color:var(--mute);font-size:13px}
+.homeTitle svg,.homeTiles span svg:last-child{width:17px;color:var(--mute)}
+.homeKcal{flex-wrap:wrap;margin:6px 0 8px}
+.homeKcal b{font-size:25px;letter-spacing:-.8px;color:var(--ink)}
+.homeKcal strong{color:var(--ink);font-size:13px}
+.dayTrack{height:7px;border-radius:8px;background:var(--line)}
+.dayTrack i{display:block;height:100%;border-radius:inherit}
+.homeNutrients,.homeReadings{display:grid;margin:10px 0 0;grid-template-columns:repeat(4,1fr);gap:6px;font-size:12px;color:var(--mute)}
+.homeNutrients b,.homeReadings b,.homeTiles b{display:block;color:var(--ink);font-size:15px;margin:2px 0 0}
+.homeNutrients small{font-weight:500;font-size:12px}
+.homeBtns,.homeTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.homeBtns{margin-top:11px}
+.homeBtns button{padding:8px 5px;font-size:15px}
+.homeTiles .card{text-align:left;padding:10px 14px;color:var(--ink)}
+.homeTiles button span{font-weight:700;font-size:15px}
+.homeTiles button span svg:first-child{color:light-dark(#956100,#ffd342)}
+.homeTiles span svg:last-child{margin-left:auto}
+.homeTiles b{font-size:23px;letter-spacing:-.6px}
+.homeReadings{grid-template-columns:repeat(3,1fr);margin:2px 0 0}
+.homeReadings b{font-size:18px}
+.homeMeasure{padding:0 8px;min-height:44px;background:none;border:none;font-size:14px;font-weight:650}
+.dashboard .card:last-of-type{padding-top:2px}
+.homeReadings small{display:block}
+.homeTitle>a{flex:1;display:flex;align-items:center;min-height:44px}
+.homeChoice{border:0;border-top:1px solid var(--line);background:none;text-align:left;width:100%;padding:14px 3px;gap:12px}
+.homeChoice span{flex:1}.homeChoice small{display:block;color:var(--mute);margin-top:3px}
+@media(max-width:370px){.homeNutrients{gap:4px;font-size:11px}.homeNutrients small{font-size:11px}.homeNutrients b{font-size:13px}.homeTiles .card{padding:10px}.homeKcal b{font-size:22px}.homeHero{padding:13px}.heroActions .btn{padding:8px;font-size:14px}.heroText{margin-right:30%}header .in>svg{display:none}}
+@media(min-width:700px){.dashboard{grid-template-columns:1fr 1fr}.homeHero,.dashboard .warn,.dashboard .dayFood{grid-column:1/-1}.homeTiles button{align-self:stretch}}
+
+
 #rest:not(.done)>div{background:var(--card);color:var(--ink)}
 #rest:not(.done) button{background:var(--line)}
 #rest.done button{background:#0001}
 #rest[hidden]{display:none}#rest>div{max-width:96vw;gap:8px;padding:8px 10px;border:1px solid var(--line)}#rest button{min-height:44px;padding:0 10px;font-size:14px}
-body:has(#rest:not([hidden])){padding-bottom:calc(155px + env(safe-area-inset-bottom))}
+
 @media(max-width:370px){#rest>div{font-size:13px;gap:5px}#rest button{padding:0 6px}#rest b{font-size:19px;min-width:45px}.fxActive .step button{width:37px}}
 </style>
 <dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
@@ -380,46 +429,105 @@ const WHO={app:'приложение',claude:'Claude',deepseek:'DeepSeek'};
 const who=d=>WHO[d?.updatedBy]?`<span class="tag">внёс: ${WHO[d.updatedBy]}</span>`:'';
 
 /* ---------- views ---------- */
-function dayOverview(d,done){
-  const day=S.days[d],a=day?.activity||{},s=sum(day?.food),t=target(d);
+
+const homeIcons={
+  walk:'M6 15c-2 0-3-3-2-6s2-4 4-4 3 3 2 6l-1 4zM6 18h3v1a1.5 1.5 0 0 1-3 0zM15 12l-1-4c-1-3 0-6 2-6s4 2 4 5-1 5-2 5zM16 15h3v1a1.5 1.5 0 0 1-3 0z',
+  sugar:'M12 2C10 6 5 10 5 14a7 7 0 0 0 14 0c0-4-5-8-7-12ZM9 14q0 3 3 3',
+  arrow:'M5 12h14m-6-6 6 6-6 6',chev:'M9 6l6 6-6 6',
+  plus:'M5 12h14M12 5v14',check:'M4 12l5 5L20 6',
+  gym:'M3 9v6m3-9v12m12-12v12m3-9v6M6 12h12',
+  coach:'M12 21v-2a5 5 0 0 0-10 0v2m20 0v-2a5 5 0 0 0-6-5M10 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm5-3a3 3 0 0 1 0 6',
+  plan:'M5 5h14v16H5zM9 3v4m6-4v4M9 12h6m-6 4h4'
+};
+function hi(name){return `<svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${homeIcons[name]}"/></svg>`}
+function dumbbellArt(){
+  return `<svg class="homeArt" viewBox="0 0 150 112" aria-hidden="true">
+  <defs>
+   <linearGradient id="barMetal" x2="0" y2="1"><stop stop-color="#6e757f"/><stop offset=".32" stop-color="#eff0e9"/><stop offset=".68" stop-color="#818691"/><stop offset="1" stop-color="#41434b"/></linearGradient>
+   <linearGradient id="weightPlate" x2=".14" y2="1"><stop stop-color="#fff3a2"/><stop offset=".23" stop-color="#ffda31"/><stop offset=".68" stop-color="#f7bf00"/><stop offset="1" stop-color="#b36d00"/></linearGradient>
+   <linearGradient id="plateEdge" x2="0" y2="1"><stop stop-color="#656870"/><stop offset=".24" stop-color="#3a3c42"/><stop offset=".72" stop-color="#1b1c20"/><stop offset="1" stop-color="#090a0b"/></linearGradient>
+  </defs>
+  <g transform="translate(75,56) rotate(-29)">
+   <rect x="-67" y="-6" width="134" height="12" rx="4" fill="url(#barMetal)"/>
+   ${[-1,1].map(k=>`<g transform="scale(${k},1)"><rect x="23" y="-33" width="21" height="66" rx="7" fill="url(#plateEdge)" stroke="#777a8055"/><rect x="28" y="-33" width="12" height="66" rx="4" fill="url(#weightPlate)"/><rect x="44" y="-26" width="15" height="52" rx="6" fill="url(#plateEdge)" stroke="#ffffff24"/><rect x="49" y="-26" width="5" height="52" rx="2" fill="url(#weightPlate)"/></g>`).join('')}
+  </g></svg>`
+}
+function homeWorkout(d,done){
+  const w=cur(),it=w?.items[cursorFor(w).index],p=S.plans.find(x=>!x.done&&x.date===d);
+  const finished=!w&&done.length>0;
+  const count=done.reduce((n,r)=>n+r.items.reduce((k,x)=>k+(x.sets||[]).filter(v=>!v.warm).length,0),0);
+  const minutes=done.reduce((n,r)=>n+r.items.reduce((k,x)=>k+(+x.cardio?.min||0),0),0);
+  const title=w?(it?exName(it.ex):w.title):finished?(done.length>1?'Тренировок за день · '+done.length:done[0].title):p?.title||'Занятие на сегодня';
+  const stats=[count?'Подходов: '+count:'',minutes?n0(minutes)+' мин кардио':''].filter(Boolean).join(' · ');
+  const subtitle=w?(it?entryLabel(it):'Выберите первое упражнение'):finished?stats:p?'Упражнений: '+(p.items?.length||0):'Самостоятельно или с тренером';
+  const label=w?(w===S.demo?'Демонстрация':'Идёт тренировка'):finished?'Тренировка завершена':p?'План на сегодня':'Тренировки';
+  const action=w?'Продолжить':finished?'Посмотреть итог':'Выбрать тренировку';
+  const control=w?'href="#today" data-resume-current':finished?'href="#today"':'data-choose-workout';
+  const tag=w||finished?'a':'button';
+  return `<section class="homeHero">
+    ${dumbbellArt()}<div class="heroText"><span class="heroLabel">${finished?hi('check'):w?'<i></i>':hi('gym')}${label}</span>
+    <h2>${esc(title||'Тренировка')}</h2>${subtitle?`<div class="heroSub">${esc(subtitle)}</div>`:''}</div>
+    <div class="heroActions"><${tag} class="btn ${finished?'':'acc'}" ${control}>${action} ${hi('arrow')}</${tag}>
+    ${finished?`<button class="btn" data-choose-workout aria-label="Выбрать ещё одну тренировку">${hi('plus')} Ещё</button>`:''}</div>
+  </section>`
+}
+function chooseWorkout(){
+  if(cur()){location.hash='today';return}
+  const plans=S.plans.filter(p=>!p.done).sort((a,b)=>Number(b.date===today())-Number(a.date===today()));
+  const row=(icon,title,sub,attr)=>`<button class="homeChoice" ${attr}>${hi(icon)}<span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${hi('chev')}</button>`;
+  const dlg=showDish(dishHead('Выберите тренировку')+
+    plans.map(p=>row('plan',p.title||'По плану',(p.date===today()?'Сегодня':p.date?dm(p.date):'На любой день')+' · упражнений: '+(p.items?.length||0),`data-open-plan="${esc(p.id)}"`)).join('')+
+    row('gym','Свободная тренировка','Начать без плана','data-free="self"')+row('coach','С тренером','Начать занятие с тренером','data-free="trainer"'));
+  dlg.querySelectorAll('[data-free]').forEach(b=>b.onclick=()=>dlg.close());
+  dlg.querySelectorAll('[data-open-plan]').forEach(b=>b.onclick=()=>{
+    const p=S.plans.find(x=>x.id===b.dataset.openPlan&&!x.done);if(!p)return chooseWorkout();
+    showDish(dishHead(p.title||'Тренировка')+`<ol class="pl">${(p.items||[]).map(i=>`<li>${esc(exName(i.ex))} <span class="mute">${esc(goalLine(i))}</span></li>`).join('')}</ol>${p.note?`<p class="mute">${esc(p.note)}</p>`:''}
+    <button class="btn acc wide" id="homeStartPlan">Начать тренировку</button><button class="btn wide ghost fxNext" id="chooseAgain">Другой вариант</button>`);
+    $('#chooseAgain').onclick=chooseWorkout;
+    $('#homeStartPlan').onclick=()=>{const current=S.plans.find(x=>x.id===p.id&&!x.done);if(!current||cur()){dlg.close();render();return}dlg.close();startW(current,current.trainer)}
+  })
+}
+function vHome(){
+  const d=today(),a=S.days[d]?.activity||{},s=sum(S.days[d]?.food),t=target(d);
   const left=Math.round(t.kcal-s.kcal);
   const balance=!t.kcal?'Цель не задана':!left?'Цель достигнута':(left>0?'Осталось ':'Сверх цели ')+n0(Math.abs(left))+' ккал';
-  const values=sugars(d).map(x=>+x.v).filter(v=>Number.isFinite(v)&&v>0);
-  const min=Math.min(...values),max=Math.max(...values);
-  const range=!values.length?'—':nf(min)+(min===max?'':'–'+nf(max));
-  const cardio=done.reduce((m,w)=>m+w.items.reduce((v,i)=>v+(+i.cardio?.min||0),0),0);
-  const sets=done.reduce((n,w)=>n+flatSets(w).filter(x=>!x.warm).length,0);
-  const training=[sets&&('Подходов '+sets),cardio&&(n0(cardio)+' мин кардио')].filter(Boolean).join(' · ');
-  const plans=S.plans.filter(p=>!p.done),plan=plans.find(p=>p.date===d),active=cur();
-  const status=active?'Идёт · '+active.title:done.length?['Тренировок сегодня '+done.length,training].filter(Boolean).join(' · '):
-    plan?'По плану · '+plan.title:plans.length?'Пока нет записей · Доступно планов — '+plans.length:'Пока нет записей';
+  const pct=k=>t[k]?Math.max(0,Math.min(100,s[k]/t[k]*100)):0;
+  const sugarsToday=sugars(d).map(x=>+x.v).filter(v=>Number.isFinite(v)&&v>0);
+  const min=Math.min(...sugarsToday),max=Math.max(...sugarsToday);
+  const range=!sugarsToday.length?'—':nf(min)+(min===max?'':'–'+nf(max));
   const records=[...S.body].sort((a,b)=>b.date.localeCompare(a.date));
   const metrics=[['weight','Вес',' кг'],['waist','Талия',' см'],['fatPct','Жир',' %']].map(([k,label,unit])=>{
     const r=records.find(x=>x[k]!=null);
-    return `<div><small>${label}</small><b>${r?esc(nf(r[k]))+unit:'—'}</b><small>${r?esc(dm(r.date)):'Нет замера'}</small></div>`;
+    return `<span><small>${label}</small><b>${r?esc(nf(r[k]))+unit:'—'}</b><small>${r?esc(dmS(r.date)):'Нет замера'}</small></span>`
   });
-  return `<section class="card overview" aria-label="Сводка дня">
-    <button class="ov-food" data-goday="${d}">
-      <span class="row" style="justify-content:space-between"><strong>Питание · ${esc(dayType(d))}</strong><span class="mute">Дневник ›</span></span>
-      <span class="row" style="justify-content:space-between"><span><b>${n0(s.kcal)}</b>${t.kcal?' из '+n0(t.kcal):''} ккал</span><span class="mute">${day?.food?.length?balance:'Еда не записана'}</span></span>
-      <span class="meter"><i style="width:${t.kcal?Math.min(100,s.kcal/t.kcal*100):0}%"></i></span>
-      <span class="ov-mac">${[['Белки','p'],['Жиры','f'],['Углеводы','c'],['Клетчатка','fiber']].map(([l,k])=>`<span>${l}<strong>${n0(s[k])}${t[k]?' / '+n0(t[k]):''} г</strong></span>`).join('')}</span>
-    </button>
-    <div class="ov-grid">
-      <button data-overview-steps><span>Шаги ›</span><b>${a.steps==null?'—':n0(a.steps)}</b><span>${a.activeKcal!=null?n0(a.activeKcal)+' активных ккал':a.steps==null?'Внести шаги':'За сегодня'}</span></button>
-      <button data-sugadd="1"><span>Сахар · ммоль/л</span><b>${esc(range)}</b><span>${values.length?'Замеров '+values.length+' · ':''}+ замер</span></button>
+  const done=wosOn(d).filter(w=>w.status==='done'),highlightFood=!cur()&&done.length>0;
+  return `<div class="dashboard">
+    ${homeWorkout(d,done)}
+    ${remindHtml()}
+    <section class="card dayFood">
+      <a href="#food" class="homeJump" data-today-food><div class="homeTitle"><h3>Питание</h3><span>${esc(dayType(d))} ${hi('chev')}</span></div>
+      <div class="homeKcal"><div><b>${n0(s.kcal)}</b> ${t.kcal?'из '+n0(t.kcal)+' ':''}ккал</div><strong>${balance}</strong></div>
+      <div class="dayTrack"><i style="width:${pct('kcal')}%;background:${left<0&&t.kcal?'var(--bad)':'var(--acc)'}"></i></div>
+      <div class="homeNutrients">${[['Белки','p'],['Жиры','f'],['Углеводы','c'],['Клетчатка','fiber']].map(([l,k])=>`<span>${l}<b>${n0(s[k])}<small>${t[k]?' / '+n0(t[k]):''} г</small></b></span>`).join('')}</div></a>
+      <div class="homeBtns"><button class="btn ${highlightFood?'acc':''}" data-home-food>＋ Еда</button><button class="btn ghost" data-suggest="">Что съесть?</button></div>
+    </section>
+    <div class="homeTiles">
+      <button class="card" data-overview-steps><span>${hi('walk')} Шаги ${hi('chev')}</span><b>${a.steps==null?'—':n0(a.steps)}</b><small>${a.activeKcal!=null?n0(a.activeKcal)+' активных ккал':a.steps==null?'Внести шаги':'За сегодня'}</small></button>
+      <button class="card" data-sugadd="1"><span>${hi('sugar')} Сахар ${hi('plus')}</span><b>${esc(range)}</b><small>${sugarsToday.length?'За день · ммоль/л':'Добавить замер'}</small></button>
     </div>
-    <div class="two"><button class="btn acc" data-home-food>+ Еда</button><button class="btn ghost" data-suggest="">Что съесть?</button></div>
-  </section>
-  <a class="card home-link" href="#today"><div class="row"><h3>Тренировки</h3><span class="mute">Перейти ›</span></div>
-    ${esc(status)}<span class="btn wide" style="display:block;text-align:center;margin-top:12px">${active?'Продолжить тренировку':done.length?'К тренировкам':'Выбрать тренировку'}</span></a>
-  <a class="card home-link" href="#body"><div class="row"><h3>Тело</h3><span class="mute">Все замеры ›</span></div>
-    <div class="home-metrics">${metrics.join('')}</div></a>`;
+    <section class="card"><div class="homeTitle"><a href="#body" class="homeJump"><h3>Тело ${hi('chev')}</h3></a><button class="homeMeasure" data-bodyadd="1">＋ Вес и талия</button></div>
+    <a class="homeJump homeReadings" href="#body">${metrics.join('')}</a></section>
+    ${waistHtml()}
+  </div>`
 }
-function vHome(){
-  const d=today();
-  return `<h2>Сегодня, ${esc(dm(d))}</h2>${remindHtml()}${waistHtml()}${dayOverview(d,wosOn(d).filter(w=>w.status==='done'))}<button class="btn ghost wide" data-tg-open>Каталог Technogym · модели и фото</button>`;
-}
+
+document.addEventListener('click',ev=>{
+  const a=ev.target.closest('a');if(!a||!S.db||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;
+  if(a.hasAttribute('data-today-food')||(a.dataset.s==='f'&&SEC(S.view)!=='f'))S.day=null;
+  if(a.hasAttribute('data-resume-current')||(a.dataset.s==='t'&&cur()&&SEC(S.view)!=='t'))addEventListener('hashchange',()=>{if(cur()&&S.view==='today')focusCard()},{once:true});
+  if(a.closest('#sections,#subtabs')&&a.hash===location.hash){ev.preventDefault();window.scrollTo(0,0)}
+});
+
 function vToday(){
   const open=cur();
   if(open)return vWorkout(open);
@@ -2315,6 +2423,7 @@ function inbodyDlg(date,photo){
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b||!S.db)return;const d=b.dataset;
   if('dayplan' in d){dailyPlan(curDay());return}
+  if('chooseWorkout' in d){chooseWorkout();return}
   if('favs' in d){favoritesDlg(curDay());return}
   if(d.favmeal){addFavorite(curDay(),d.favmeal,mealRows(curDay(),d.favmeal));return}
   if('yesterday' in d){const dd=curDay(),prev=shift(dd,-1);repeatDish(dd,d.yesterday+' за '+dmS(prev),mealRows(prev,d.yesterday),d.yesterday);return}
@@ -2385,14 +2494,22 @@ function render(){
   if(!S.db)return;
   const a=document.activeElement;if(a&&a.matches('#app input, #app textarea, #app select')){S.dirty=true;return}
   S.dirty=false;
-  const sc=SEC(S.view),fd=sc==='f';document.body.classList.toggle('mealview',S.view==='food'&&!!S.meal);$('#h1').textContent=document.title={h:'Главная',f:'Питание',b:'Тело',t:'Тренировки'}[sc];for(const a of document.querySelectorAll('.sec a'))a.setAttribute('aria-current',a.dataset.s===sc);
-  document.body.classList.toggle('homeview',sc==='h');
-  $('nav').hidden=sc==='b'||sc==='h';
-  for(const n of document.querySelectorAll('nav a')){n.hidden=SEC(n.dataset.v)!==sc;if(n.dataset.v===S.view)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')}
+  const sc=SEC(S.view),fd=sc==='f';
+  document.body.classList.toggle('mealview',S.view==='food'&&!!S.meal);$('#h1').textContent=document.title={h:'Сегодня',f:'Питание',b:'Тело',t:'Тренировки'}[sc];
+  $('#sections').hidden=false;
+  $('#subtabs').hidden=sc==='b'||sc==='h';
+  for(const a of document.querySelectorAll('#sections a,#subtabs a')){
+    const {s,v}=a.dataset;
+    if(v)a.hidden=SEC(v)!==sc;
+    if(s?s===sc:v===S.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    if(s==='t'){a.classList.toggle('inSession',!!cur()&&sc!=='t');a.setAttribute('aria-label',cur()?'Тренировки, идёт занятие':'Тренировки')}
+  }
+
+
   if(restOwner&&cur()?.id!==restOwner)restStop();
   const open=S.wos.find(w=>w.status==='open');
   $('#sub').textContent=open?'Идёт тренировка · '+(open.title||''):S.wos.length?'Тренировок записано: '+S.wos.filter(w=>w.status!=='open').length:'Дневник тренировок';
-  if(sc==='h')$('#sub').textContent='Сводка дня';
+  if(sc==='h')$('#sub').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
   if(fd){const t=today(),s=sum(S.days[t]?.food);$('#sub').textContent='Сегодня '+n0(s.kcal)+' из '+n0(target(t).kcal)+' ккал'}
   if(sc==='b'){const li=[...S.body].filter(b=>b.source==='InBody').sort((a,b)=>b.date.localeCompare(a.date))[0];$('#sub').textContent=li?'Последний InBody '+dm(li.date):'Вес, талия и InBody'}
   $('#app').innerHTML=wp&&S.view==='history'?watchInbox():{home:vHome,history:vHistory,plan:vPlan,food:vFood,sugar:vSugar,totals:vTotals,body:vBody,today:vToday}[S.view]();
@@ -2895,7 +3012,7 @@ async function loadPics(){
   }catch(e){}finally{loadingPics=false;if(changed)apply()}
 }
 function login(msg){
-  S.db=null;$('#sub').textContent='Подключение';
+  S.db=null;$('#sections').hidden=$('#subtabs').hidden=true;$('#sub').textContent='Подключение';
   $('#app').innerHTML=`<form class="card" id="keyf"><h2>Подключить телефон</h2><p class="mute">Вставьте ключ GitHub для хранилища trenirovki-data. Он сохранится только на этом устройстве.</p>
    ${msg?`<div class="warn">${esc(msg)}</div>`:''}<label><span class="lbl">Ключ</span><input class="fld" id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
    <button class="btn acc wide" style="margin-top:12px">Подключить</button></form>`;
