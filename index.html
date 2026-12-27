@@ -1010,6 +1010,7 @@ body.noCal7 .mvsum{min-height:50px}
 .focus7 .metric7 span{min-width:0;overflow-wrap:anywhere}
 
 
+.mark8{border:1px solid #8885;border-radius:18px;padding:14px;margin:12px 0}.mark8 label{display:flex;gap:10px;align-items:center;font-size:19px;font-weight:700;margin-bottom:10px}.mark8 input[type=checkbox]{width:22px;height:22px;accent-color:#f5c400}.mark8 div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.mark8 .fld{min-width:0;width:100%}.help8{line-height:1.4;margin:12px 0 20px}.help8 p{margin:5px 0 17px}
 </style>
 <div id="touchNote" role="status" hidden></div><div id="pullHint" role="status" hidden></div><dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
 <script src="inbody.js"></script>
@@ -3543,7 +3544,7 @@ const askNotify=async()=>{try{if('Notification' in window&&Notification.permissi
 function setDlg(){
   const s=SET.get(),g=$('#dlg'),sel=(id,v,l)=>`<select class="fld" id="${id}">${l.map(([x,t])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`,p=S.profile||{},w=latestWeightEntry();
   g.innerHTML=`<form class="dl" method="dialog"><h3>Настройки</h3><p class="mute" style="margin:4px 0 8px">Таймер и напоминания действуют только на этом устройстве.</p>
-   <button type="button" class="btn wide quick7" data-pref7>Мои цели и дневники</button><button type="button" data-settings6 class="btn wide">Мои показатели · Сахар и тело</button>
+   <button type="button" class="btn wide quick7" data-pref7>Мои цели и дневники</button><button type="button" class="btn wide" data-native8>Виджеты и часы · Android</button><button type="button" data-settings6 class="btn wide">Мои показатели · Сахар и тело</button>
    ${touchControls(s)}
    ${restFields(s)}
 
@@ -5357,8 +5358,56 @@ addEventListener('popstate',()=>{
 });
 
 
+document.addEventListener('click',e=>{
+ if(!e.target.closest('[data-native8]'))return;
+ showDish(dishHead('Виджеты и часы')+`<div class="help8">
+ <b>1. Добавьте виджет</b><p>На Android удерживайте пустое место на экране → Виджеты → Шаги — Тренировки. Выберите меню или счётчик подходов.</p>
+ <b>2. Начните тренировку</b><p>В дневнике добавьте упражнения. В виджете откройте таймер, выберите отдых и начните отсчёт подходов.</p>
+ <b>3. Отмечайте подходы</b><p>Разрешите уведомления на телефоне и их показ на часах. В уведомлении нажмите «+ Подход». Отдых начнётся автоматически. Если кнопок нет, используйте виджет.</p>
+ <b>4. Проверьте отметки</b><p>До завершения тренировки нажмите «Проверить в дневнике». Выберите упражнения и укажите вес и повторы. Один подход отмечайте только один раз.</p>
+ <small>Таймер помощника работает отдельно от таймера дневника. Для сигнала при заблокированном экране разрешите точные будильники.</small></div><button data-dismiss class="btn acc wide">Понятно</button>`)
+})
+function review8(raw){
+ const w=cur(),head=dishHead('Проверить подходы'),info=t=>showDish(head+`<p>${t}</p><button class="btn wide" data-dismiss>Закрыть</button>`)
+ if(!/^\d{13}(,\d{13}){0,79}$/.test(raw))return info('Не удалось прочитать отметки. Откройте их ещё раз из таймера.')
+ if(!w||w===S.demo||!w.startedAt)return info('Нужна начатая тренировка с временем старта. Отметки остались в помощнике.')
+ const times=[...new Set(raw.split(',').map(Number))].sort((a,b)=>a-b)
+ const used=w.items.flatMap(i=>(i.sets||[]).map(wmark)).filter(Boolean)
+ const fresh=times.filter(t=>t>=w.startedAt&&t<=Date.now()&&!used.some(v=>Math.abs(t-v)<3000))
+ if(!fresh.length)return info('Новых отметок нет. Уже записанные подходы и время вне тренировки пропущены.')
+ const opts=w.items.map((it,i)=>!it.cardio&&!it.parts&&S.ex[it.ex]&&!isSplitId(it.ex)&&S.ex[it.ex].kind!=='cardio'?`<option value="${i}">${esc(exName(it.ex))} · ${esc(unitOf(S.ex[it.ex]))}</option>`:'').join('')
+ if(!opts)return info('Добавьте в тренировку обычное силовое упражнение и снова откройте отметки. Для сплитов и кардио используйте дневник.')
+ const dlg=showDish(head+`<b>${esc(w.title)}</b><p class="mute">Выберите подходы и заполните вес и повторы.${times.length>fresh.length?' Пропущено отметок вне тренировки или уже записанных — '+(times.length-fresh.length)+'.':''}</p>
+ ${fresh.map(t=>`<section class="mark8"><label><input type="checkbox"> ${whm(t)}</label>
+ <select aria-label="Упражнение" class="fld"><option value="">Выберите упражнение</option>${opts}</select>
+ <div><input class="fld" inputmode="decimal" aria-label="Вес" placeholder="Вес"><input class="fld" inputmode="numeric" aria-label="Повторы" placeholder="Повторы"></div></section>`).join('')}
+ <div class="dishfoot"><button class="btn" data-dismiss>Отмена</button><button class="btn acc" id="add8" disabled>Добавить</button></div>`)
+ const rows=[...dlg.querySelectorAll('.mark8')],btn=dlg.querySelector('#add8')
+ const selected=()=>rows.flatMap((row,i)=>{
+  const [check,a,b]=row.querySelectorAll('input'),ix=row.querySelector('select').value
+  if(!check.checked)return []
+  const kg=a.value.trim().replace(',','.'),r=b.value.trim()
+  return [{ix,set:{w:Number(kg),r:Number(r),loggedAt:fresh[i]},valid:ix!==''&&/^\d{1,4}(\.\d{1,3})?$/.test(kg)&&/^[1-9]\d{0,2}$/.test(r)}]
+ })
+ for(const row of rows)row.oninput=e=>{
+  if(e.target.type!=='checkbox')row.querySelector('input').checked=true
+  const list=selected();btn.disabled=!list.length||list.some(x=>!x.valid);btn.textContent=list.length?'Добавить · '+list.length:'Добавить'
+ }
+ btn.onclick=()=>{
+  const list=selected()
+  if(!list.length||list.some(x=>!x.valid))return
+  if(!same(w,cur()))return review8(raw)
+  dlg.close();mut(c=>{for(const {ix,set} of list)(c.items[ix].sets??=[]).push(set)})
+ }
+}
+
 function route(){
   let h=location.hash.slice(1);
+  const shortcut=h,marks=h.startsWith('marks8=')
+  if(marks||['quick-food','quick-body','quick-menu'].includes(h)){
+    h=marks?'today':shortcut==='quick-food'?'food':shortcut==='quick-body'?'body':'home'
+    history.replaceState(null,'','#'+h)
+  }
   if(h.startsWith('watch=')){receiveWatch(h.slice(6));h='history'}
   else {watchSeq++;wp=null}
   if(h==='sugar'&&S.view==='food'){review.sugar={size:S.day?1:14,end:S.day||null};review.filter='Все'}
@@ -5366,6 +5415,12 @@ function route(){
   S.meal=null;S.mealQuery='';takeIncoming();restoreSubPage();
   if(S.view==='food'&&MEALS.includes(history.state?.mealPanel)){S.day=history.state.day;S.meal=history.state.mealPanel}
   render();window.scrollTo(0,0)
+  if(!$('#dlg').open){
+   if(marks)review8(shortcut.slice(7))
+   if(shortcut==='quick-menu')quickMenu()
+   if(shortcut==='quick-food'){S.day=today();render();mealPick()}
+   if(shortcut==='quick-body')bodyDlg()
+  }
 }
 addEventListener('hashchange',route);
 new ResizeObserver(()=>{drawChart();drawLines()}).observe(document.body);
