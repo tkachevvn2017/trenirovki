@@ -1786,7 +1786,11 @@ function workoutAction(w,d){
   if('moreEx' in d){g.close();openGym();return true}
   if('switch' in d){
     const ix=+d.switch;if(!w.items[ix])return true;
-    if(ix!==f.index)tapFeedback();g.close();chooseItem(w,ix);render();focusCard();return true
+    const forward=ix>f.index;
+    if(ix!==f.index)tapFeedback();
+    g.close();chooseItem(w,ix);render();
+    if(forward)transitionRest(w,ix);
+    focusCard();return true
   }
   if('inspect' in d){
     const ix=+d.inspect,it=w.items[ix];if(!it)return true;
@@ -3664,6 +3668,8 @@ function sizeWeight(el){
 }
 document.addEventListener('input',ev=>sizeWeight(ev.target));
 const signalNames={wood:'Маримба',bell:'Колокол',pulse:'Пульс',classic:'Классика'};
+const betweenEnabled=s=>s.betweenRest??s.rest;
+const betweenSeconds=s=>[120,180].includes(s.betweenSec)?s.betweenSec:120;
 const restFor=(s,k)=>Number(s.exerciseRest?.[k])||s.restSec||90;
 const restTime=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const screenAvailable=()=>!!navigator.wakeLock?.request;
@@ -3720,6 +3726,36 @@ document.addEventListener('fullscreenchange',()=>{
 });
 addEventListener('pagehide',()=>{const old=screenLock;screenLock=null;if(old)old.release().catch(()=>{})});
 addEventListener('pageshow',()=>syncScreen(true));
+const androidRest=()=>/Android/i.test(navigator.userAgent);
+let restSent=false,restAway=false,restLaunch=0;
+function sendTimer(op,s=SET.get()){
+ if(!androidRest()||S.demo)return false;
+ try{
+  let token=sessionStorage.getItem('tren.restSession');
+  if(!token){
+   token=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+   sessionStorage.setItem('tren.restSession',token)
+  }
+  const q=new URLSearchParams({op,end:String(op==='start'?restEnd:0),sound:s.tone?'1':'0',buzz:s.buzz?'1':'0'});
+  const link=`intent://timer?${q}#Intent;scheme=tren-rest;package=ru.trenirovki.steps;S.session=${token};end`;
+  location.href=link;
+  return true
+ }catch{return false}
+}
+// A browser intent has no success callback. Keep the local signal if the page stayed focused.
+function syncTimer(){
+ if(restPaused!=null){
+  if(restSent)sendTimer('stop');
+  restSent=restAway=false
+ }else if(SET.get().lockRest){
+  restAway=false;restLaunch=Date.now();restSent=sendTimer('start')
+ }
+}
+function onRestLeave(){
+ if(restSent&&!restAway&&Date.now()-restLaunch<2000){restAway=true;stashRest()}
+}
+window.addEventListener('blur',onRestLeave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)onRestLeave()});
 function restFields(s,k){
  const row=(id,name,on,extra='')=>`<label class="setl"><span>${name}</span><input type="checkbox" id="${id}" ${on?'checked':''} ${extra}></label>`;
  const own=k?s.exerciseRest?.[k]:null;
@@ -3727,10 +3763,16 @@ function restFields(s,k){
  ${row('sAwake','Не гасить экран<br><small class="mute" data-wake-state>На экране тренировки</small>',s.awake,screenAvailable()?'':'disabled')}
  ${row('sRest','<b>Отдых после подхода</b>',s.rest)}
  <div id="restOptions" ${s.rest?'':'hidden'}>
- <span class="lbl">Общее время отдыха</span>
+ <span class="lbl">Время отдыха</span>
  <div class="restChoices">${[60,90,120,180].map(n=>`<button type="button" data-duration="${n}" aria-pressed="${s.restSec===n}">${restTime(n)}</button>`).join('')}</div>
  ${k?`<label class="r3Each"><span>${esc(exName(k))}</span><select class="fld" id="sEach"><option value="0">Общее</option>${Array.from({length:20},(_,i)=>(i+1)*15).map(n=>`<option value="${n}" ${own===n?'selected':''}>${restTime(n)}</option>`).join('')}</select></label>`:''}
- <small class="mute">Изменения времени действуют со следующего подхода.</small>
+ </div>
+ ${row('sBetween','<b>Отдых между упражнениями</b>',betweenEnabled(s))}
+ <div id="betweenOptions" ${betweenEnabled(s)?'':'hidden'}>
+ <div class="restChoices">${[120,180].map(n=>`<button type="button" data-between="${n}" aria-pressed="${betweenSeconds(s)===n}">${n/60} мин</button>`).join('')}</div>
+ <p class="mute">При переходе вперёд таймер начнёт отсчёт заново. Возврат назад его не сбросит.</p>
+ </div>
+ <div id="signalOptions" ${s.rest||betweenEnabled(s)?'':'hidden'}>
  ${row('sTone','Звуковой сигнал',s.tone)}
  <div id="sAudio" ${s.tone?'':'hidden'}>
  <div class="r3Pick"><label>Звук<select class="fld" id="sVoice">${Object.entries(signalNames).map(([key,l])=>`<option value="${key}" ${s.voice===key?'selected':''}>${l}</option>`).join('')}</select></label>
@@ -3740,17 +3782,36 @@ function restFields(s,k){
  ${row('sCountdown','Сигналы за 3, 2 и 1 секунду',s.countdown)}
  </div>
  ${row('sBuzz','Вибрация',s.buzz)}
- <button type="button" class="btn ghost wide" id="restTest">Проверить сигнал</button>
- <p class="mute" id="restMsg" role="status">При блокировке экрана сигнал может задержаться.</p></div></div>`
+ <button type="button" class="btn ghost wide" id="restTest">Проверить сигнал в дневнике</button>
+ <p class="mute" id="restMsg" role="status">При блокировке браузер может задержать сигнал.</p>
+ ${androidRest()&&!S.demo?`<div style="border-top:1px solid var(--line);padding-top:8px">
+ ${row('sLock','<b>Таймер на экране блокировки</b>',s.lockRest)}
+ <div id="lockOptions" ${s.lockRest?'':'hidden'}>
+ <p class="mute">Нужен помощник «Шаги — Тренировки» 2.3. На экране виден отсчёт без названия упражнения и веса. Звук и вибрация зависят от настроек уведомлений Android.</p>
+ <button type="button" class="btn ghost wide" id="lockTest">Проверить с блокировкой · 15 с</button>
+ <p class="mute" id="lockHint" role="status">Подтвердите связь на 4 часа. Когда появится уведомление с таймером, заблокируйте телефон.</p>
+ </div></div>`:''}</div></div>`
 }
 function wireRest(){
  displayScreen();
- $('#sRest').onchange=()=>$('#restOptions').hidden=!$('#sRest').checked;
+ $('#sRest').onchange=$('#sBetween').onchange=()=>{
+  $('#restOptions').hidden=!$('#sRest').checked;
+  $('#betweenOptions').hidden=!$('#sBetween').checked;
+  $('#signalOptions').hidden=$('#restOptions').hidden&&$('#betweenOptions').hidden
+ };
  $('#sTone').onchange=()=>$('#sAudio').hidden=!$('#sTone').checked;
  $('#sVolume').oninput=()=>$('#sVolumeLabel').textContent=$('#sVolume').value+'%';
- for(const b of document.querySelectorAll('#dlg [data-duration]'))b.onclick=()=>{
-  for(const x of document.querySelectorAll('#dlg [data-duration]'))x.setAttribute('aria-pressed',String(x===b))
+ for(const b of document.querySelectorAll('#dlg [data-duration],#dlg [data-between]'))b.onclick=()=>{
+  for(const x of b.parentElement.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b))
  };
+ if($('#sLock')){
+  $('#sLock').onchange=()=>$('#lockOptions').hidden=!$('#sLock').checked;
+  $('#lockTest').onclick=()=>{
+   const hint=$('#lockHint');
+   if(restT){hint.textContent='Сначала завершите текущий отдых.';return}
+   hint.textContent=sendTimer('test',readRest())?'Если уведомления нет, проверьте версию помощника и разрешения Android, затем повторите тест.':'Не удалось открыть помощник.'
+  }
+ }
  $('#restTest').onclick=async()=>{
   const opt=readRest(),msg=$('#restMsg');
   msg.textContent=!opt.tone&&!opt.buzz?'Включи звук или вибрацию.':await soundRest(opt)||'Проверочный сигнал отправлен.'
@@ -3758,12 +3819,17 @@ function wireRest(){
 }
 function readRest(){
  const v=id=>$('#'+id).checked;
- return {awake:v('sAwake'),rest:v('sRest'),restSec:Number($('#dlg [data-duration][aria-pressed=true]')?.dataset.duration)||90,tone:v('sTone'),buzz:v('sBuzz'),voice:$('#sVoice').value,volume:+$('#sVolume').value,lengthSec:+$('#sLength').value,countdown:v('sCountdown')}
+ return {betweenRest:v('sBetween'),betweenSec:Number($('#dlg [data-between][aria-pressed=true]')?.dataset.between)||120,
+  awake:v('sAwake'),rest:v('sRest'),restSec:Number($('#dlg [data-duration][aria-pressed=true]')?.dataset.duration)||90,tone:v('sTone'),buzz:v('sBuzz'),voice:$('#sVoice').value,volume:+$('#sVolume').value,lengthSec:+$('#sLength').value,countdown:v('sCountdown'),lockRest:$('#sLock')?.checked??!!SET.get().lockRest}
 }
 function saveRest(n){
  SET.put({...SET.get(),...n});
  if(!n.tone)silenceSignal();
- if(!n.rest)restStop();
+ if(!n.lockRest&&restSent){
+  if(restEnd>Date.now())sendTimer('stop');
+  restSent=restAway=false;stashRest()
+ }
+ if(!(restTarget!=null?betweenEnabled(n):n.rest))restStop();
  else if(n.tone)prepareRestAudio();
  syncScreen(true)
 }
@@ -3824,26 +3890,36 @@ async function soundRest(s,tick=false){
  }catch{errors.push('Звук недоступен. Проверь настройки браузера.')}
  return errors.join(' ')
 }
-let restT=null,restEnd=0,restMark=null,restOwner=null,restDismiss,restPaused=null,restSpan=0,lastTick=0;
+let restTarget=null,restT=null,restEnd=0,restMark=null,restOwner=null,restDismiss,restPaused=null,restSpan=0,lastTick=0;
 function stashRest(){
  try{
   if(!restOwner||cur()===S.demo)sessionStorage.removeItem('tren.countdown');
-  else sessionStorage.setItem('tren.countdown',JSON.stringify({id:restOwner,end:restEnd,mark:restMark,span:restSpan,paused:restPaused}))
+  else sessionStorage.setItem('tren.countdown',JSON.stringify({id:restOwner,end:restEnd,mark:restMark,target:restTarget,span:restSpan,paused:restPaused,sent:restSent,away:restAway}))
  }catch{}
 }
-function restStart(id,mark,key){
- restStop();const s=SET.get();if(!s.rest)return;
+function transitionRest(w,ix){
+ if(!betweenEnabled(SET.get())||(restOwner===w.id&&restTarget===ix))return;
+ restStart(w.id,null,null,ix)
+}
+function restStart(id,mark,key,target=null){
+ const s=SET.get(),enabled=target!=null?betweenEnabled(s):s.rest;
+ restStop(!!(enabled&&s.lockRest));if(!enabled)return;
+ restTarget=target;
  if(s.tone)prepareRestAudio();
- restOwner=id;restMark=mark;restSpan=restFor(s,key)*1000;restEnd=Date.now()+restSpan;
- stashRest();mountRest()
+ restOwner=id;restMark=mark;restSpan=(target!=null?betweenSeconds(s):restFor(s,key))*1000;restEnd=Date.now()+restSpan;
+ syncTimer();stashRest();mountRest()
 }
 function resumeRest(){
  if(restOwner||!S.db||S.demo)return;
  let r;try{r=JSON.parse(sessionStorage.getItem('tren.countdown'))}catch{}
  if(!r)return;
  const w=cur();
- if(!SET.get().rest||w?.id!==r.id||!w?.items.some(it=>it.sets?.some(s=>wmark(s)===r.mark))||!r.span||(!r.paused&&r.end<=Date.now()))return stashRest();
- restOwner=r.id;restEnd=r.end;restPaused=r.paused;restMark=r.mark;restSpan=r.span;mountRest()
+ const opt=SET.get();
+ const valid=r.target!=null?betweenEnabled(opt)&&Number.isInteger(r.target)&&w?.items[r.target]:
+  opt.rest&&w?.items.some(it=>it.sets?.some(s=>wmark(s)===r.mark));
+ if(!valid||w?.id!==r.id||!r.span||(!r.paused&&r.end<=Date.now()))return stashRest();
+ restTarget=r.target??null;
+ restOwner=r.id;restEnd=r.end;restPaused=r.paused;restMark=r.mark;restSpan=r.span;restSent=!!r.sent;restAway=!!r.away;mountRest()
 }
 function mountRest(){
  const el=$('#rest');el.hidden=false;el.className='';
@@ -3858,14 +3934,14 @@ function mountRest(){
   const ms=Math.min(3600000,Math.max(1000,rem+delta));
   restSpan=Math.max(ms,restSpan+ms-rem);lastTick=0;
   if(restPaused!=null)restPaused=ms;else restEnd=Date.now()+ms;
-  stashRest();restTick()
+  syncTimer();stashRest();restTick()
  }
  $('#rsMinus').onclick=()=>adjust(-15000);
  $('#rsPlus').onclick=()=>adjust(15000);
  $('#rsPause').onclick=()=>{
   if(restPaused!=null){restEnd=Date.now()+restPaused;restPaused=null}
   else{if(restEnd<=Date.now())return restTick();restPaused=restEnd-Date.now()}
-  stashRest();restTick()
+  syncTimer();stashRest();restTick()
  };
  $('#rsx').onclick=restStop;
  restT=setInterval(restTick,200);restTick()
@@ -3880,7 +3956,7 @@ function restTick(){
   if(b.dataset.stopped!==String(stopped)){
    b.dataset.stopped=String(stopped);
    b.innerHTML=hi(stopped?'resume3':'pause3');b.setAttribute('aria-label',stopped?'Продолжить отсчёт':'Пауза');
-   el.querySelector('small').textContent=stopped?'Пауза':'Отдых'
+   el.querySelector('small').textContent=stopped?'Пауза':restTarget!=null?'Переход':'Отдых'
   }
   if($('#restLeft').textContent!==restTime(left))$('#restLeft').textContent=restTime(left);
   $('#rsMinus').disabled=left<=1;$('#rsPlus').disabled=left>=3600;
@@ -3894,17 +3970,19 @@ function restTick(){
  clearInterval(restT);restT=null;
  el.className='done';el.innerHTML='<div role="status"><span>Отдых окончен</span><button id="rsx">ОК</button></div>';$('#rsx').onclick=restStop;
  const s=SET.get();
- if(s.rest&&Date.now()-restEnd<30000){
+ if((restTarget!=null?betweenEnabled(s):s.rest)&&!(restSent&&restAway)&&Date.now()-restEnd<30000){
   soundRest(s).then(err=>{if(err&&el.classList.contains('done'))el.querySelector('span').textContent='Отдых окончен · '+err});
   if(document.hidden)notify('Отдых окончен','Можно записать следующий подход',true)
  }
  restDismiss=setTimeout(restStop,8000)
 }
 document.addEventListener('visibilitychange',()=>{syncScreen(true);if(!document.hidden)restTick()});
-function restStop(){
+function restStop(replacing=false){
+ if(replacing!==true&&restSent&&restEnd>Date.now())sendTimer('stop');
+ restSent=restAway=false;
  clearInterval(restT);clearTimeout(restDismiss);
  if(restOwner)silenceSignal();
- restT=restOwner=restMark=restPaused=null;lastTick=0;stashRest();
+ restTarget=restT=restOwner=restMark=restPaused=null;lastTick=0;stashRest();
  const el=$('#rest');el.hidden=true;el.innerHTML='';el.className=''
 }
 
@@ -5000,7 +5078,7 @@ function mut(fn){
   const added=c.items.length>n;
   if(added){chooseItem(c,c.items.length-1);document.activeElement?.blur()}
   if(w!==S.demo)S.wos[S.wos.findIndex(x=>x.id===w.id)]=c;
-  render();if(w!==S.demo)saveW(c);if(added)focusCard()
+  render();if(w!==S.demo)saveW(c);if(added){if(n)transitionRest(c,c.items.length-1);focusCard()}
 }
 function startW(plan,trainer){
   if(cur())return;const t=today();const id=t+'-'+Math.random().toString(36).slice(2,7);
