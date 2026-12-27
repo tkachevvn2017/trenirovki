@@ -3288,6 +3288,26 @@ function bindEntry(){
    const low=Math.min(top+height,rect.bottom,foot&&foot.offsetHeight&&getComputedStyle(foot).position==='sticky'?foot.getBoundingClientRect().top:Infinity)-7;
    let r=(field.closest('label')||field).getBoundingClientRect();
    if(r.height>low-high)r=field.getBoundingClientRect();
+   // Keep the quantity and its quick choices together above the sticky actions.
+   const choices=(field.closest('.two,.pickStep')||field.closest('label'))?.nextElementSibling;
+   if(choices?.matches('.nutPresets:not([hidden])')){
+    const bottom=choices.getBoundingClientRect().bottom;
+    if(bottom-r.top>low-high)r=field.getBoundingClientRect();
+    if(bottom-r.top<=low-high){
+     if(bottom>low){
+      let shift=bottom-low;
+      if(field.id==='fq'){
+       for(const label of g.querySelectorAll('label:has(#fm),label:has(#fn)')){
+        const start=label.getBoundingClientRect().top-high;
+        if(start>=shift){shift=start;break}
+       }
+      }
+      g.scrollTop+=Math.ceil(shift)
+     }
+     else if(r.top<high)g.scrollTop-=Math.ceil(high-r.top);
+     return
+    }
+   }
    if(r.bottom>low||r.top<high)g.scrollTop+=Math.round((r.bottom+r.top-high-low)/2)
   }else if(lift>70&&!field.closest('.r3Dock')){
    const r=field.getBoundingClientRect();
