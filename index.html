@@ -745,6 +745,108 @@ body:not(.touchOn) #dlg .touchHandle{display:none}
 body.touchOn [data-home-tile]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 @media(max-width:359px){#qList .qEdit{grid-template-columns:25px 1fr 36px 36px 45px}.qEdit .qLabel b{font-size:14px}}
 
+
+.r3Fields{font-variant-numeric:tabular-nums}
+.r3Fields small{font-size:13px}
+.r3Fields .setl{min-height:46px;gap:10px;padding:5px 0;font-size:15px}
+.r3Fields .setl input{flex-shrink:0}
+.r3Fields .restChoices button{min-height:43px}
+.r3Fields #restOptions{padding-top:6px}
+.r3Fields #restOptions>small{display:block;margin:6px 0 10px}
+.r3Pick,.r3Each{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;align-items:center}
+.r3Each span{font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.r3Pick label,.r3Volume{font-size:14px;color:var(--mute)}
+.r3Pick .fld,.r3Each .fld{font-size:15px;padding:5px 8px;width:100%;color:var(--ink)}
+.r3Volume{display:block;margin-top:10px}
+.r3Volume input{display:block;width:100%;height:28px;margin:0;accent-color:var(--acc)}
+.r3Volume output{float:right;color:var(--ink)}
+#restMsg{font-size:13px;margin:7px 0}
+.fxUndo span{color:var(--ok);font-weight:650;overflow-wrap:anywhere}
+.fxUndo .btn{color:var(--ink)}
+.fxBar button [data-wake-state]{font-size:13px}
+.r3Dock .step input.r3Long{font-size:17px;letter-spacing:-.7px}
+@media(max-width:370px){.r3Dock .step input.r3Long{font-size:15px}}
+#exerciseArea .fxBar [data-large3]{flex:0 0 45px;display:grid;place-items:center}
+#exerciseArea button[data-rest-options]{display:flex;align-items:center;justify-content:center;gap:5px}
+#exerciseArea button[data-rest-options] svg{width:17px;height:17px}
+.r3Last,.r3Meta{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute)}
+.r3Last{margin-top:12px}
+.r3Last b{color:var(--ink)}
+.r3Meta button,.r3Meta label.chk{min-height:44px;background:none;border:none;font-size:14px;font-weight:600;padding:0 2px;color:var(--ink)}
+.r3Meta input{accent-color:var(--acc)}
+body .tdBar .btn.r3Previous{flex:0 0 44px;transform:rotate(180deg)}
+body .tdBar .btn[data-add] span,body .tdBar .btn[data-sadd] span{font-size:clamp(13px,3.85vw,16px)}
+body .tdBar{height:68px;box-sizing:border-box}
+body:has(#rest:not([hidden])) .tdBar{bottom:var(--dock)}
+body:has(.tdBar) #rest{bottom:calc(var(--dock) + 68px)}
+body:has(.r3Dock) #rest{bottom:calc(var(--dock) + var(--dock3))}
+body #rest>div{height:66px;padding:8px 12px;gap:6px;position:relative}
+#rest .r3Clock{line-height:1.05;min-width:61px}
+#rest .r3Clock small{font-size:12px;color:var(--mute);font-weight:500;display:block}
+#rest .r3Clock b{font-size:24px;letter-spacing:-.6px;color:light-dark(#835f00,var(--acc))}
+#rest .r3Bar i{position:absolute;left:0;top:0;height:3px;background:var(--acc);width:var(--remaining)}
+#rest button{flex:1;padding:0 5px;white-space:nowrap;font-size:14px}
+#rest #rsPause{flex:0 0 44px;display:grid;place-items:center}
+#rest #rsPause svg{stroke-width:3}
+#rest #rsx{flex:0 0 auto;padding:0 10px}
+#rest.done span{font-size:14px;line-height:1.15}
+body{--dock3:206px}
+body .r3Dock{position:fixed;bottom:var(--dock);left:0;right:0;background:var(--card);border-top:1px solid var(--line);height:var(--dock3);padding:9px max(14px,calc((100% - 722px)/2)) 6px;z-index:5}
+body .r3Dock .tdBar{position:static;background:none;padding:0;height:54px;border:0}
+body .r3Dock .ent{grid-template-columns:1.13fr 1fr;gap:10px;margin:0}
+.r3Dock .lbl{font-weight:600;font-size:14px;line-height:18px;margin:0 0 4px}
+.r3Dock .step{height:59px;border:0;background:var(--bg);border-radius:15px}
+.r3Dock .step input,.r3Dock .step button{height:100%;padding:0;background:none}
+.r3Dock .step input{font-size:23px;font-weight:750;letter-spacing:-.6px;color:var(--ink)}
+.r3Dock .step button{color:light-dark(#835f00,var(--acc));font-size:27px}
+.r3Dock .step button:active{background:var(--line)}
+main:has(.r3Dock){padding-bottom:calc(var(--dock3) + 18px)}
+html:has(.r3Dock){scroll-padding-bottom:calc(var(--dock) + var(--dock3) + 10px)}
+html:has(.r3Dock):has(#rest:not([hidden])){scroll-padding-bottom:calc(var(--dock) + var(--dock3) + 78px)}
+.largeWorkout{--dock:env(safe-area-inset-bottom,0px);padding-bottom:var(--dock)}
+.largeWorkout header,.largeWorkout #sections{display:none}
+.largeWorkout main{padding-top:calc(6px + env(safe-area-inset-top))}
+.largeWorkout .fxActive h3{font-size:23px}
+.largeWorkout .fxActive .goal{font-size:17px}
+.largeWorkout .fxActive .step input{font-size:27px}
+.largeWorkout .fxActive .sstep input{font-size:21px}
+.largeWorkout .fxActive .sstep button{height:48px}
+.largeWorkout .tdRun time{font-size:20px}
+.largeWorkout .fxActive .ex{grid-template-columns:86px 1fr}
+.largeWorkout .tdBar .btn span{font-weight:800}
+.largeWorkout .fxActive .step button{width:42px}
+@media(max-width:370px){
+ #rest .r3Clock b{font-size:21px}
+ body #rest>div{gap:4px;padding-inline:8px}
+ .r3Dock .step input,.largeWorkout .fxActive .step input{font-size:20px}
+ .r3Dock .step button,.largeWorkout .fxActive .step button{width:36px}
+ #exerciseArea .fxBar .btn{font-size:13px}
+ .tdBar .btn[data-switch] span{font-size:13px}
+}
+@media(max-width:335px){
+ .r3Dock .step button,.largeWorkout .fxActive .step button{width:32px}
+ #exerciseArea .fxBar [data-rest-options] svg{display:none}
+ body .tdBar .btn[data-add] span,body .tdBar .btn[data-sadd] span{font-size:12px}
+}
+@media(max-height:590px){
+ body .r3Dock{position:static;padding:10px 0;height:auto}
+ body .r3Dock .tdBar{position:fixed;background:var(--card);padding:6px 10px;height:68px}
+ body:has(.r3Dock) #rest{bottom:calc(var(--dock) + 68px)}
+ main:has(.r3Dock){padding-bottom:85px}
+}
+
+body.largeWorkout .r3Dock .step input.r3Long{font-size:18px}
+body .r3Dock .step input.r3Wider{font-size:15px!important}
+
+.largeWorkout:has(#rest:not([hidden])) #exerciseArea{margin-bottom:64px}
+body:has(.r3Dock) .tdRun .tdSugar:not([open]){margin-bottom:0}
+body:has(.r3Dock) .fxActive{padding-top:10px;padding-bottom:10px}
+body:has(.r3Dock) .r3Last{margin-top:8px}
+body:has(.r3Dock) .fxActive .ex{margin-bottom:5px}
+body:has(.r3Dock) #exerciseArea{margin-top:7px}
+@media(max-height:590px){html:has(.r3Dock),html:has(.r3Dock):has(#rest:not([hidden])){scroll-padding-bottom:calc(var(--dock) + 145px)}}
+
+
 </style>
 <div id="touchNote" role="status" hidden></div><div id="pullHint" role="status" hidden></div><dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
 <script src="inbody.js"></script>
@@ -797,6 +899,10 @@ const who=d=>WHO[d?.updatedBy]?`<span class="tag">внёс: ${WHO[d.updatedBy]}<
 /* ---------- views ---------- */
 
 const homeIcons={
+  pause3:'M8 5v14M16 5v14',resume3:'M6 4l13 8-13 8z',
+  expand3:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  shrink3:'M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5',
+  timer3:'M9 2h6m-3 0v3m6 2 2-2m-8 5v4l3 1M4 14a8 8 0 1 0 16 0 8 8 0 0 0-16 0',
   fork:'M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3v18m0-18c-3 1-4 5-4 9h4',
   scale:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM7 8q5-4 10 0l-2 4H9ZM12 12l1-3',
   code:'M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 8v8m3-8v8m4-8v8m3-8v8',
@@ -1391,7 +1497,7 @@ function loggedRows(it,ix){
 }
 function recordBar(w,ix,split=false){
   const next=w.items[ix+1];
-  return `<div class="tdBar"><button class="btn acc" data-${split?'sadd':'add'}="${ix}"><span>＋ Записать ${split?'круг':'подход'}</span><small>${esc(exName(w.items[ix].ex))}</small></button>
+  return `<div class="tdBar">${ix>0?`<button class="btn r3Previous" data-switch="${ix-1}" aria-label="Назад к упражнению ${esc(exName(w.items[ix-1].ex))}">${hi('chev')}</button>`:''}<button class="btn acc" data-${split?'sadd':'add'}="${ix}"><span>＋ Записать ${split?'круг':'подход'}</span><small>${esc(exName(w.items[ix].ex))}</small></button>
   ${next?`<button class="btn" data-switch="${ix+1}"><span>Дальше →</span><small>${esc(exName(next.ex))}</small></button>`:''}</div>`
 }
 function focusWorkout(w){
@@ -1400,11 +1506,13 @@ function focusWorkout(w){
   const n=(it.sets?.length||0)+1;
   return `<section id="exerciseArea">
     <div class="fxBar"><button class="btn" data-pick-ex>Список · ${i+1} из ${w.items.length}</button>
-      <button class="btn" data-rest-options>Отдых · ${s.rest?restTime(s.restSec):'выкл.'}</button></div>
+      <button class="btn" data-rest-options>${s.awake?'<span data-wake-state></span>':hi('timer3')+' Отдых и экран'}</button>
+      <button class="btn" data-large3 aria-label="${largeWorkout?'Выйти из полноэкранного режима':'На весь экран'}">${hi(largeWorkout?'shrink3':'expand3')}</button></div>
+
     ${prev>=0?itemRow(w.items[prev],prev,'Открыть','inspect'):''}
     <div class="fxActive"><div class="fxBar"><strong><i></i> Сейчас</strong><span class="mute">${S.ex[it.ex]?.kind==='cardio'?'Кардио':(isSplitId(it.ex)?'Круг ':'Подход ')+n}</span></div>
     ${vItem(w,it,i)}
-    ${lastEntry?.id===w.id?'<div class="fxBar fxUndo"><span>Запись добавлена</span><button class="btn" data-revert>Отменить</button></div>':''}
+    ${lastEntry?.id===w.id?`<div class="fxBar fxUndo"><span>✓ ${lastEntry.ix===i?(isSplitId(it.ex)?'Круг записан':'Подход записан'):esc(exName(w.items[lastEntry.ix]?.ex||''))}</span><button class="btn" data-revert>Отменить</button></div>`:''}
     </div>
     ${S.ex[it.ex]?.kind==='cardio'&&i+1<w.items.length?`<button class="btn wide fxNext" data-switch="${i+1}">Дальше · ${esc(exName(w.items[i+1].ex))} →</button>`:''}
   </section>`
@@ -1412,14 +1520,15 @@ function focusWorkout(w){
 function forgetEntry(){lastEntry=null;clearTimeout(undoTimeout);$('.fxUndo')?.remove()}
 function addEntry(w,ix,s){
   if(ix!==cursorFor(w).index)return;
+  if(lastEntry?.id===w.id&&lastEntry.ix===ix&&Date.now()-lastEntry.time<450)return;
   const j=w.items[ix].sets?.length||0;
-  forgetEntry();lastEntry={id:w.id,ix,j,stamp:JSON.stringify(s)};
+  forgetEntry();lastEntry={id:w.id,ix,j,time:Date.now(),stamp:JSON.stringify(s)};
   undoTimeout=setTimeout(forgetEntry,8000);
   mut(c=>{(c.items[ix].sets??=[]).push(s)});
-  tapFeedback();restStart(w.id,wmark(s));
+  tapFeedback();restStart(w.id,wmark(s),w.items[ix].ex);
   requestAnimationFrame(()=>{
-    const target=$('.fxUndo'),floor=$('.tdBar')||($('#rest').hidden?$('#sections'):$('#rest'));
-    if(target&&floor){const delta=target.getBoundingClientRect().bottom-floor.getBoundingClientRect().top+10;if(delta>0)window.scrollBy(0,delta)}
+    const target=$('.fxUndo'),floor=!$('#rest').hidden?$('#rest'):$('.r3Dock')||$('.tdBar')||$('#sections');
+    if(target&&floor){const delta=target.getBoundingClientRect().bottom-floor.getBoundingClientRect().top+18;if(delta>0)window.scrollBy(0,delta)}
   })
 }
 function validSet(s){return s&&Number.isFinite(s.w)&&s.w>=0&&Number.isInteger(s.r)&&s.r>0}
@@ -1534,12 +1643,14 @@ function vItem(w,it,ix){
    </div>${cardioClock(c,ix)}</div>`}
   return `<div class="card">${head}
    ${setHistory(w,it,ix)}
-   <div class="ent">
+   ${it.sets?.length?`<div class="r3Last"><span>Последний подход</span><b>${esc(nf(it.sets.at(-1).w))} ${esc(unitOf(e))} × ${esc(it.sets.at(-1).r)}</b></div>`:''}
+   <div class="r3Dock"><div class="ent">
     <div><span class="lbl">Вес, ${esc(unitOf(e))}</span><div class="step"><button data-st="${ix}:w:-">−</button><input inputmode="decimal" data-dw="${ix}" value="${esc(nf(d.w))}" aria-label="Вес"><button data-st="${ix}:w:+">+</button></div></div>
     <div><span class="lbl">Повторы</span><div class="step"><button data-st="${ix}:r:-">−</button><input inputmode="numeric" data-dr="${ix}" value="${esc(d.r)}" aria-label="Повторы"><button data-st="${ix}:r:+">+</button></div></div>
    </div>
-   <div class="row" style="margin-top:8px;justify-content:space-between"><label class="chk"><input type="checkbox" data-dwarm="${ix}" ${d.warm?'checked':''}> разминка</label>
-   </div>${recordBar(w,ix)}
+   <div class="r3Meta"><label class="chk"><input type="checkbox" data-dwarm="${ix}" ${d.warm?'checked':''}> Разминка</label>
+    <button data-rest-options>${hi('timer3')} ${SET.get().rest?'Отдых · '+restTime(restFor(SET.get(),it.ex)):'Настроить отдых'}</button>
+   </div>${recordBar(w,ix)}</div>
    </div>`;
 }
 function draftFor(e,it){const s=it.sets||[];const l=s[s.length-1];const g=it.goal||{};const w=l?l.w:(g.weight??e?.next?.weight??'');const rr=String(g.reps||e?.next?.reps||'10').match(/\d+/);return {w:w===''?'':+w,r:l?l.r:(rr?+rr[0]:10),warm:false}}
@@ -2752,87 +2863,256 @@ function setDlg(){
     if(age!=null&&(oldp.sex!==sex||Number(oldp.age)!==age||Number(oldp.heightCm)!==h)){const np={...oldp,sex,age,heightCm:h};S.profile=np;save('settings/profile',{...np})}
     const n={...readRest(),gestures:$('#touchEnabled').checked,haptic:$('#touchBuzz').checked,remind:$('#sRem').checked,remindAt:$('#sRemAt').value||'22:30',...bodyReminderValues()};saveRest(n);g.close();if(n.remind)await askNotify();remindPlan();render()};
 }
-/* Таймер отдыха: полоска над нижним меню. */
-
-let restT=null,restEnd=0,restMark=null,restOwner=null,restDismiss,restAudio;
+function sizeWeight(el){
+ if(!el?.matches('.r3Dock [data-dw]'))return;
+ el.classList.toggle('r3Long',el.value.length>=4);
+ el.classList.toggle('r3Wider',el.value.length>=5)
+}
+document.addEventListener('input',ev=>sizeWeight(ev.target));
+const signalNames={wood:'Маримба',bell:'Колокол',pulse:'Пульс',classic:'Классика'};
+const restFor=(s,k)=>Number(s.exerciseRest?.[k])||s.restSec||90;
 const restTime=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-function restFields(s){
-  return `<label class="setl"><span><b>Таймер отдыха</b><br><span class="mute">После подхода или полного круга сплита</span></span><input type="checkbox" id="sRest" ${s.rest?'checked':''}></label>
-  <div id="restOptions" ${s.rest?'':'hidden'}>
-  <span class="lbl">Продолжительность</span><div class="restChoices">${[60,90,120,180].map(n=>`<button type="button" data-duration="${n}" aria-pressed="${s.restSec===n}">${restTime(n)}</button>`).join('')}</div>
-  <label class="setl">Звук<input type="checkbox" id="sTone" ${s.tone?'checked':''}></label>
-  <label class="setl">Вибрация<input type="checkbox" id="sBuzz" ${s.buzz?'checked':''}></label>
-  <button type="button" class="btn ghost wide" id="restTest">Проверить сигнал</button>
-  <p class="mute" id="restMsg" role="status">При блокировке экрана сигнал может задержаться. Длительность изменится со следующего подхода.</p></div>`
+const screenAvailable=()=>!!navigator.wakeLock?.request;
+let screenLock=null,screenWaiting=false,screenFailed=false,largeWorkout=false,ownedFull=false;
+const wantsScreen=()=>!!(S.db&&S.view==='today'&&cur()&&SET.get().awake&&!document.hidden);
+function displayScreen(){
+ const on=screenLock&&!screenLock.released;
+ for(const el of document.querySelectorAll('[data-wake-state]')){
+  el.textContent=on?'Экран не гаснет':!screenAvailable()?'Недоступно на устройстве':screenFailed?'Экран может погаснуть':screenWaiting?'Включаем…':'Во время тренировки';
+  el.classList.toggle('ib-near',!!on)
+ }
+}
+async function syncScreen(retry=false){
+ if(retry)screenFailed=false;
+ if(!wantsScreen()){
+  const old=screenLock;screenLock=null;screenFailed=false;
+  if(old)await old.release().catch(()=>{});
+  displayScreen();return
+ }
+ if(screenLock?.released)screenLock=null;
+ if(!screenAvailable()||screenLock||screenWaiting||screenFailed)return displayScreen();
+ screenWaiting=true;displayScreen();
+ try{
+  const lock=await navigator.wakeLock.request('screen');
+  if(lock.released)throw Error();
+  if(!wantsScreen()){await lock.release();return}
+  screenLock=lock;
+  lock.addEventListener('release',()=>{
+   if(screenLock!==lock)return;
+   screenLock=null;screenFailed=wantsScreen();displayScreen()
+  },{once:true})
+ }catch{screenFailed=true}
+ finally{screenWaiting=false;displayScreen()}
+}
+function exitLarge(){
+ largeWorkout=false;
+ document.body.classList.remove('largeWorkout');
+ if(ownedFull&&document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
+ ownedFull=false
+}
+function switchLarge(){
+ if(largeWorkout)exitLarge();
+ else{
+  largeWorkout=true;
+  if(document.fullscreenEnabled&&!document.fullscreenElement){
+   ownedFull=true;
+   document.documentElement.requestFullscreen().then(()=>{if(!largeWorkout&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}).catch(()=>{ownedFull=false})
+  }
+ }
+ render();scrollTo(0,0)
+}
+document.addEventListener('fullscreenchange',()=>{
+ if(ownedFull&&!document.fullscreenElement){exitLarge();render()}
+});
+addEventListener('pagehide',()=>{const old=screenLock;screenLock=null;if(old)old.release().catch(()=>{})});
+addEventListener('pageshow',()=>syncScreen(true));
+function restFields(s,k){
+ const row=(id,name,on,extra='')=>`<label class="setl"><span>${name}</span><input type="checkbox" id="${id}" ${on?'checked':''} ${extra}></label>`;
+ const own=k?s.exerciseRest?.[k]:null;
+ return `<div class="r3Fields">
+ ${row('sAwake','Не гасить экран<br><small class="mute" data-wake-state>На экране тренировки</small>',s.awake,screenAvailable()?'':'disabled')}
+ ${row('sRest','<b>Отдых после подхода</b>',s.rest)}
+ <div id="restOptions" ${s.rest?'':'hidden'}>
+ <span class="lbl">Общее время отдыха</span>
+ <div class="restChoices">${[60,90,120,180].map(n=>`<button type="button" data-duration="${n}" aria-pressed="${s.restSec===n}">${restTime(n)}</button>`).join('')}</div>
+ ${k?`<label class="r3Each"><span>${esc(exName(k))}</span><select class="fld" id="sEach"><option value="0">Общее</option>${Array.from({length:20},(_,i)=>(i+1)*15).map(n=>`<option value="${n}" ${own===n?'selected':''}>${restTime(n)}</option>`).join('')}</select></label>`:''}
+ <small class="mute">Изменения времени действуют со следующего подхода.</small>
+ ${row('sTone','Звуковой сигнал',s.tone)}
+ <div id="sAudio" ${s.tone?'':'hidden'}>
+ <div class="r3Pick"><label>Звук<select class="fld" id="sVoice">${Object.entries(signalNames).map(([key,l])=>`<option value="${key}" ${s.voice===key?'selected':''}>${l}</option>`).join('')}</select></label>
+ <label>Длительность<select class="fld" id="sLength">${[1,2,3,5].map(n=>`<option value="${n}" ${(s.lengthSec||2)===n?'selected':''}>${n} с</option>`).join('')}</select></label></div>
+ <label class="r3Volume">Громкость <output id="sVolumeLabel">${s.volume??70}%</output>
+ <input type="range" min="5" max="100" step="5" value="${s.volume??70}" id="sVolume"></label>
+ ${row('sCountdown','Сигналы за 3, 2 и 1 секунду',s.countdown)}
+ </div>
+ ${row('sBuzz','Вибрация',s.buzz)}
+ <button type="button" class="btn ghost wide" id="restTest">Проверить сигнал</button>
+ <p class="mute" id="restMsg" role="status">При блокировке экрана сигнал может задержаться.</p></div></div>`
 }
 function wireRest(){
-  $('#sRest').onchange=()=>$('#restOptions').hidden=!$('#sRest').checked;
-  for(const b of document.querySelectorAll('#dlg [data-duration]'))b.onclick=()=>{
-    for(const x of document.querySelectorAll('#dlg [data-duration]'))x.setAttribute('aria-pressed',String(x===b))
-  };
-  $('#restTest').onclick=async()=>{
-    const opt=readRest();
-    const msg=$('#restMsg');
-    msg.textContent=!opt.tone&&!opt.buzz?'Включите звук или вибрацию.':await soundRest(opt)||'Проверочный сигнал отправлен.'
-  }
+ displayScreen();
+ $('#sRest').onchange=()=>$('#restOptions').hidden=!$('#sRest').checked;
+ $('#sTone').onchange=()=>$('#sAudio').hidden=!$('#sTone').checked;
+ $('#sVolume').oninput=()=>$('#sVolumeLabel').textContent=$('#sVolume').value+'%';
+ for(const b of document.querySelectorAll('#dlg [data-duration]'))b.onclick=()=>{
+  for(const x of document.querySelectorAll('#dlg [data-duration]'))x.setAttribute('aria-pressed',String(x===b))
+ };
+ $('#restTest').onclick=async()=>{
+  const opt=readRest(),msg=$('#restMsg');
+  msg.textContent=!opt.tone&&!opt.buzz?'Включи звук или вибрацию.':await soundRest(opt)||'Проверочный сигнал отправлен.'
+ }
 }
-function readRest(){return {rest:$('#sRest').checked,restSec:Number($('#dlg [data-duration][aria-pressed=true]')?.dataset.duration)||90,tone:$('#sTone').checked,buzz:$('#sBuzz').checked}}
+function readRest(){
+ const v=id=>$('#'+id).checked;
+ return {awake:v('sAwake'),rest:v('sRest'),restSec:Number($('#dlg [data-duration][aria-pressed=true]')?.dataset.duration)||90,tone:v('sTone'),buzz:v('sBuzz'),voice:$('#sVoice').value,volume:+$('#sVolume').value,lengthSec:+$('#sLength').value,countdown:v('sCountdown')}
+}
 function saveRest(n){
-  SET.put(n);
-  if(!n.rest)restStop();
-  else if(n.tone)prepareRestAudio()
+ SET.put({...SET.get(),...n});
+ if(!n.tone)silenceSignal();
+ if(!n.rest)restStop();
+ else if(n.tone)prepareRestAudio();
+ syncScreen(true)
 }
 function restDialog(){
-  const g=showDish(dishHead('Отдых между подходами')+restFields(SET.get())+'<button class="btn acc wide fxNext" id="saveRest">Готово</button>');
-  wireRest();$('#saveRest').onclick=()=>{saveRest({...SET.get(),...readRest()});g.close();render()}
+ const w=cur(),k=w?.items[cursorFor(w).index]?.ex;
+ const g=showDish(dishHead('Отдых и экран')+restFields(SET.get(),S.ex[k]?.kind==='cardio'?null:k)+'<div class="dishfoot"><button class="btn acc wide" id="saveRest">Готово</button></div>');
+ wireRest();$('#saveRest').onclick=()=>{
+  const n=readRest();
+  if($('#sEach')){
+   n.exerciseRest={...SET.get().exerciseRest};
+   if(+$('#sEach').value)n.exerciseRest[k]=+$('#sEach').value;else delete n.exerciseRest[k]
+  }
+  saveRest(n);g.close();render()
+ }
 }
+let restAudio,signalNodes=[],audioSeq=0;
 function prepareRestAudio(){
-  try{restAudio??=new (window.AudioContext||window.webkitAudioContext)();return restAudio.resume().catch(()=>{})}catch{}
+ try{restAudio??=new (window.AudioContext||window.webkitAudioContext)();return restAudio.resume().catch(()=>{})}catch{}
 }
-async function soundRest(s){
-  const errors=[];
-  if(s.buzz)try{if(!navigator.vibrate?.([220,100,220]))errors.push('Вибрация недоступна.')}catch{errors.push('Вибрация недоступна.')}
-  if(s.tone)try{
-    await prepareRestAudio();const a=restAudio;
-    if(a?.state!=='running')throw Error();
-    for(const [offset,hz] of [[0,740],[.55,988],[1.10,988]]){
-      const osc=a.createOscillator(),gain=a.createGain(),t=a.currentTime+offset;
-      osc.frequency.value=hz;
-      gain.gain.setValueAtTime(0,t);
-      gain.gain.linearRampToValueAtTime(.24,t+.025);
-      gain.gain.linearRampToValueAtTime(.18,t+.26);
-      gain.gain.exponentialRampToValueAtTime(.0001,t+.48);
-      osc.connect(gain).connect(a.destination);osc.start(t);osc.stop(t+.49);osc.onended=()=>{osc.disconnect();gain.disconnect()}
-    }
-  }catch{errors.push('Звук недоступен в этом браузере.')}
-  return errors.join(' ')
+function silenceSignal(){
+ audioSeq++;
+ for(const n of signalNodes)try{n.stop()}catch{}
+ signalNodes=[]
 }
-function restStart(id,mark){
-  restStop();const s=SET.get();if(!s.rest)return;
-  if(s.tone)prepareRestAudio();
-  restOwner=id;restMark=mark;restEnd=Date.now()+s.restSec*1000;
-  const el=$('#rest');el.hidden=false;el.className='';
-  el.innerHTML='<div><span>Отдых</span><b id="restLeft" role="timer"></b><button id="rsPlus">+15 с</button><button id="rsx">Пропустить</button></div>';
-  $('#rsPlus').onclick=()=>{restEnd+=15000;restTick()};$('#rsx').onclick=restStop;
-  restT=setInterval(restTick,250);restTick()
+function playPattern(a,s,tick=false){
+ const duration=tick ? .095 : (s.lengthSec||2);
+ const level=(s.volume??70)/100;
+ const tones={
+  wood:[[523.25,659.25,784],.31,.42,.12,3.98],
+  bell:[[659.25,987.77],.62,.87,.16,2.71],
+  pulse:[[880,880,1174.66],.24,.17,.10,2],
+  classic:[[740,988,988],.55,.48,0,2]
+ };
+ const [notes,spacing,decay,accent,ratio]=tones[s.voice]||tones.wood;
+ const start=a.currentTime+.015;
+ for(let i=0;i*spacing<duration-.05;i++){
+  const at=start+i*spacing,len=Math.min(duration-i*spacing,decay);
+  for(const partial of tick||!accent?[0]:[0,1]){
+   const osc=a.createOscillator(),amp=a.createGain(),v=(tick ? .12 : .38)*level*(partial?accent:1);
+   osc.frequency.value=tick?600:notes[i%notes.length]*(partial?ratio:1);
+   amp.gain.setValueAtTime(0,at);
+   amp.gain.linearRampToValueAtTime(v,at+.008);
+   amp.gain.exponentialRampToValueAtTime(.0001,at+len);
+   osc.connect(amp).connect(a.destination);osc.start(at);osc.stop(at+len+.005);signalNodes.push(osc);
+   osc.onended=()=>{osc.disconnect();amp.disconnect();signalNodes=signalNodes.filter(x=>x!==osc)}
+  }
+ }
+}
+async function soundRest(s,tick=false){
+ const errors=[];
+ if(!tick&&s.buzz)try{if(!navigator.vibrate?.([220,100,220]))errors.push('Вибрация недоступна.')}catch{errors.push('Вибрация недоступна.')}
+ if(s.tone)try{
+  silenceSignal();const seq=audioSeq;
+  await prepareRestAudio();
+  if(seq!==audioSeq)return '';
+  if(restAudio?.state!=='running')throw Error();
+  playPattern(restAudio,s,tick)
+ }catch{errors.push('Звук недоступен. Проверь настройки браузера.')}
+ return errors.join(' ')
+}
+let restT=null,restEnd=0,restMark=null,restOwner=null,restDismiss,restPaused=null,restSpan=0,lastTick=0;
+function stashRest(){
+ try{
+  if(!restOwner||cur()===S.demo)sessionStorage.removeItem('tren.countdown');
+  else sessionStorage.setItem('tren.countdown',JSON.stringify({id:restOwner,end:restEnd,mark:restMark,span:restSpan,paused:restPaused}))
+ }catch{}
+}
+function restStart(id,mark,key){
+ restStop();const s=SET.get();if(!s.rest)return;
+ if(s.tone)prepareRestAudio();
+ restOwner=id;restMark=mark;restSpan=restFor(s,key)*1000;restEnd=Date.now()+restSpan;
+ stashRest();mountRest()
+}
+function resumeRest(){
+ if(restOwner||!S.db||S.demo)return;
+ let r;try{r=JSON.parse(sessionStorage.getItem('tren.countdown'))}catch{}
+ if(!r)return;
+ const w=cur();
+ if(!SET.get().rest||w?.id!==r.id||!w?.items.some(it=>it.sets?.some(s=>wmark(s)===r.mark))||!r.span||(!r.paused&&r.end<=Date.now()))return stashRest();
+ restOwner=r.id;restEnd=r.end;restPaused=r.paused;restMark=r.mark;restSpan=r.span;mountRest()
+}
+function mountRest(){
+ const el=$('#rest');el.hidden=false;el.className='';
+ el.innerHTML=`<div class="r3Bar"><div class="r3Clock"><small>Отдых</small><b id="restLeft" role="timer"></b></div>
+ <button id="rsMinus" aria-label="Убавить 15 секунд">−15 с</button>
+ <button id="rsPause"></button>
+ <button id="rsPlus" aria-label="Добавить 15 секунд">+15 с</button>
+ <button id="rsx" aria-label="Пропустить отдых">Готово</button><i></i></div>`;
+ function adjust(delta){
+  const rem=restPaused??(restEnd-Date.now());
+  if(rem<=0)return restTick();
+  const ms=Math.min(3600000,Math.max(1000,rem+delta));
+  restSpan=Math.max(ms,restSpan+ms-rem);lastTick=0;
+  if(restPaused!=null)restPaused=ms;else restEnd=Date.now()+ms;
+  stashRest();restTick()
+ }
+ $('#rsMinus').onclick=()=>adjust(-15000);
+ $('#rsPlus').onclick=()=>adjust(15000);
+ $('#rsPause').onclick=()=>{
+  if(restPaused!=null){restEnd=Date.now()+restPaused;restPaused=null}
+  else{if(restEnd<=Date.now())return restTick();restPaused=restEnd-Date.now()}
+  stashRest();restTick()
+ };
+ $('#rsx').onclick=restStop;
+ restT=setInterval(restTick,200);restTick()
 }
 function restTick(){
-  if(!restT)return;
-  if(cur()?.id!==restOwner)return restStop();
-  const left=Math.ceil((restEnd-Date.now())/1000);
-  if(left>0){const label=restTime(left);if($('#restLeft').textContent!==label)$('#restLeft').textContent=label;return}
-  clearInterval(restT);restT=null;
-  const el=$('#rest');el.className='done';el.innerHTML='<div role="status">Отдых окончен<button id="rsx">ОК</button></div>';$('#rsx').onclick=restStop;
-  const s=SET.get();if(s.rest&&Date.now()-restEnd<30000){soundRest(s);if(document.hidden)notify('Отдых окончен','Можно записать следующий подход',true)}
-  restDismiss=setTimeout(restStop,8000)
+ if(!restT)return;
+ if(cur()?.id!==restOwner)return restStop();
+ const ms=restPaused??(restEnd-Date.now()),left=Math.ceil(ms/1000);
+ const el=$('#rest');
+ if(left>0){
+  const stopped=restPaused!=null,b=$('#rsPause');
+  if(b.dataset.stopped!==String(stopped)){
+   b.dataset.stopped=String(stopped);
+   b.innerHTML=hi(stopped?'resume3':'pause3');b.setAttribute('aria-label',stopped?'Продолжить отсчёт':'Пауза');
+   el.querySelector('small').textContent=stopped?'Пауза':'Отдых'
+  }
+  if($('#restLeft').textContent!==restTime(left))$('#restLeft').textContent=restTime(left);
+  $('#rsMinus').disabled=left<=1;$('#rsPlus').disabled=left>=3600;
+  el.style.setProperty('--remaining',Math.min(100,100*ms/restSpan)+'%');
+  if(!stopped&&left<=3&&lastTick!==left){
+   lastTick=left;
+   const s=SET.get();if(s.tone&&s.countdown)soundRest(s,true)
+  }
+  return
+ }
+ clearInterval(restT);restT=null;
+ el.className='done';el.innerHTML='<div role="status"><span>Отдых окончен</span><button id="rsx">ОК</button></div>';$('#rsx').onclick=restStop;
+ const s=SET.get();
+ if(s.rest&&Date.now()-restEnd<30000){
+  soundRest(s).then(err=>{if(err&&el.classList.contains('done'))el.querySelector('span').textContent='Отдых окончен · '+err});
+  if(document.hidden)notify('Отдых окончен','Можно записать следующий подход',true)
+ }
+ restDismiss=setTimeout(restStop,8000)
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)restTick()});
+document.addEventListener('visibilitychange',()=>{syncScreen(true);if(!document.hidden)restTick()});
 function restStop(){
-  clearInterval(restT);clearTimeout(restDismiss);restT=restOwner=restMark=null;
-  const el=$('#rest');el.hidden=true;el.innerHTML=''
+ clearInterval(restT);clearTimeout(restDismiss);
+ if(restOwner)silenceSignal();
+ restT=restOwner=restMark=restPaused=null;lastTick=0;stashRest();
+ const el=$('#rest');el.hidden=true;el.innerHTML='';el.className=''
 }
-
-
 
 
 /* Сахар перед сном в дни тренировок. */
@@ -3765,12 +4045,16 @@ function render(){
 
 
   if(restOwner&&cur()?.id!==restOwner)restStop();
+  if(largeWorkout&&(S.view!=='today'||!cur()?.items.length))exitLarge();
+  document.body.classList.toggle('largeWorkout',largeWorkout);
+  resumeRest();
   const open=S.wos.find(w=>w.status==='open');
   $('#sub').textContent=open?'Идёт тренировка · '+(open.title||''):S.wos.length?'Тренировок записано: '+S.wos.filter(w=>w.status!=='open').length:'Дневник тренировок';
   if(sc==='h')$('#sub').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
   if(S.view==='sugar')$('#sub').textContent='Дневник сахара · ммоль/л';else if(S.view==='totals')$('#sub').textContent='Итоги за период';else if(fd){const t=curDay(),s=sum(S.days[t]?.food);$('#sub').textContent=(t===today()?'Сегодня ':dmS(t)+' · ')+n0(s.kcal)+' из '+n0(target(t).kcal)+' ккал'}
   if(sc==='b'){const li=[...S.body].filter(b=>b.source==='InBody').sort((a,b)=>b.date.localeCompare(a.date))[0];$('#sub').textContent=li?'Последний InBody '+dm(li.date):'Вес, талия и InBody'}
   $('#app').innerHTML=wp&&S.view==='history'?watchInbox():{home:vHome,history:vHistory,plan:vPlan,food:vFood,sugar:vSugar,totals:vTotals,body:vBody,today:vToday}[S.view]();
+  sizeWeight($('.r3Dock [data-dw]'));syncScreen();
   if($('#logSearch'))findExercise();
   if(S.logJump&&S.view==='history'){
     const el=[...document.querySelectorAll('.logSession')].find(t=>t.dataset.folder==='session-'+S.logJump);
@@ -3871,6 +4155,7 @@ document.addEventListener('click',ev=>{
   if(d.mealtoggle){const k=curDay()+'|'+d.mealtoggle;S.mealsOpen=S.mealsOpen||{};if(S.mealsOpen[k])delete S.mealsOpen[k];else S.mealsOpen[k]=true;render();return}
   if('mealsclose' in d){S.mealsOpen={};render();return}
   const w=cur();
+  if('large3' in d){switchLarge();return}
   if('restOptions' in d){restDialog();return}
   if(w&&workoutAction(w,d))return;
   if(d.st&&w){const [ix,k,s]=d.st.split(':');const key=w.id+'/'+ix;const dr=S.drafts[key];const e=S.ex[w.items[ix].ex];const stp=k==='w'?(+e?.step||2.5):1;dr[k]=Math.max(0,Math.round(((+dr[k]||0)+(s==='+'?stp:-stp))*100)/100);render();return}
