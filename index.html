@@ -1081,6 +1081,37 @@ body:has(#first10[open]){overflow:hidden}
 #first10{scroll-padding-bottom:100px}
 #gear[hidden],#syncState[hidden]{display:none}
 
+.navEx{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:1fr .8fr 1.44fr;gap:7px;background:var(--bg);padding:8px 0 10px}
+.navEx button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:15px;background:light-dark(#fff,#27282c);color:inherit;border:1px solid var(--line);border-radius:14px;min-width:0;min-height:61px;padding:7px 4px;line-height:1.12}
+.navEx small{font-size:12px;color:var(--mute);line-height:1.2;overflow-wrap:anywhere}
+.navEx .ahead{border-color:#89722d;background:#332e1e;color:#ffce00}
+.navEx .ahead small{color:#ffe8a0}
+.navEx .track{grid-column:1/-1;display:flex;gap:4px;margin-top:2px}
+.navEx .track i{flex:1;height:4px;border-radius:4px;background:#33353a}
+.navEx .track i.past{background:#84858c}
+.navEx .track i.this{background:var(--acc)}
+.fxActive>.fxBar>.mute{margin-left:auto}
+#exerciseArea .fxActive>.fxBar [data-large3]{color:var(--mute);background:transparent;border:0;height:38px;flex-basis:38px}
+.fxActive{margin-top:1px}
+.tdSets[open]~.edit9{display:none}
+#exerciseArea{scroll-margin-top:0}
+.tdBar button[data-switch] small{display:none}
+.tdBar button[data-switch] span{color:#ffce00;font-weight:700}
+body .tdBar .btn[data-switch]:not(.r3Previous){flex:.82;background:#332e1e;border:1px solid #89722d}
+.fxActive h3{font-size:21px}
+.fxActive .goal{font-size:15px;line-height:1.42}
+#dlg .fxRow.here{background:light-dark(#fff3bd,#322e20);border-color:#89722d}
+#dlg .fxRow.here .fxNum{background:var(--acc);color:#111}
+#dlg .fxRow.here span:last-child{color:light-dark(#795800,#ffce00)}
+#dlg .fxRow.goRow span:last-child{color:light-dark(#795800,#ffce00)}
+#dlg .fxRow small{margin-top:4px}
+#dlg .exPicker .fxRow{min-height:65px}
+@media(max-width:360px){.navEx button{font-size:14px}.navEx small{font-size:11px}}
+.navEx button:disabled{opacity:.52}
+#exerciseArea .fxActive .exTools{display:grid;place-items:center;border:0;background:none;color:var(--mute);height:40px;min-width:38px;font-size:21px}
+#exerciseArea .fxActive>.fxBar:first-child{gap:4px}
+.navEx button b{line-height:1.2}
+#exerciseArea .fxActive>.fxBar:first-child>.mute{font-size:13px}
 </style>
 <dialog id="first10" aria-label="Знакомство и профиль"></dialog><div id="touchNote" role="status" hidden></div><div id="pullHint" role="status" hidden></div><dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
 <script src="inbody.js"></script>
@@ -1731,10 +1762,10 @@ function entryLabel(it){
   const n=it.sets?.length||0,c=it.cardio;
   if(c?.start&&!c.end)return 'Идёт кардио';
   if(c?.min)return nf(c.min)+' мин';
-  return n?(isSplitId(it.ex)?'Кругов: ':'Подходов: ')+n+' · '+whm(wmark(it.sets[n-1])):'Без записей'
+  return n?(isSplitId(it.ex)?'Кругов: ':'Подходов: ')+n+' · '+whm(wmark(it.sets[n-1])):'Нет подходов'
 }
-function itemRow(it,i,caption,action){
-  return `<button class="fxRow" data-${action}="${i}"><span class="fxNum">${i+1}</span><span><b>${esc(exName(it.ex))}</b><small>${esc(entryLabel(it))}</small></span><span>${caption} ›</span></button>`
+function itemRow(it,i,caption,action,state=''){
+  return `<button class="fxRow ${state}" data-${action}="${i}"><span class="fxNum">${i+1}</span><span><b>${esc(exName(it.ex))}</b><small>${esc(entryLabel(it))}</small></span><span>${caption} ›</span></button>`
 }
 function loggedRows(it,ix){
   return (it.sets||[]).map((s,j)=>`<button class="fxRow logged" data-revise="${ix}:${j}"><small>${whm(wmark(s))}</small><b>${isSplitId(it.ex)?esc(roundTxt(it,s)):(s.warm?'Разм. · ':'')+esc(nf(s.w))+' '+esc(unitOf(S.ex[it.ex]||{}))+' × '+esc(s.r)}</b><span>Изменить ›</span></button>`).join('')
@@ -1745,16 +1776,17 @@ function recordBar(w,ix,split=false){
   ${next?`<button class="btn" data-switch="${ix+1}"><span>Дальше →</span><small>${esc(exName(next.ex))}</small></button>`:''}</div>`
 }
 function focusWorkout(w){
-  const {index:i,prev}=cursorFor(w),it=w.items[i],s=SET.get();
+  const {index:i}=cursorFor(w),it=w.items[i];
   if(!it)return '';
   const n=(it.sets?.length||0)+1;
   return `<section id="exerciseArea">
-    <div class="fxBar"><button class="btn" data-pick-ex>Список · ${i+1} из ${w.items.length}</button>
-      <button class="btn" data-rest-options>${s.awake?'<span data-wake-state></span>':hi('timer3')+' Отдых и экран'}</button>
-      <button class="btn" data-large3 aria-label="${largeWorkout?'Выйти из полноэкранного режима':'На весь экран'}">${hi(largeWorkout?'shrink3':'expand3')}</button></div>
-
-    ${prev>=0?itemRow(w.items[prev],prev,'Открыть','inspect'):''}
-    <div class="fxActive"><div class="fxBar"><strong><i></i> Сейчас</strong><span class="mute">${S.ex[it.ex]?.kind==='cardio'?'Кардио':(isSplitId(it.ex)?'Круг ':'Подход ')+n}</span></div>
+    <div class="navEx">
+    <button data-switch="${i-1}" ${i===0?'disabled':''}><b>← Назад</b><small>${i?esc(exName(w.items[i-1].ex)):'Начало'}</small></button>
+    <button data-pick-ex><b>${i+1} из ${w.items.length}</b><small>Список ▾</small></button>
+    <button class="ahead" data-switch="${i+1}" ${!w.items[i+1]?'disabled':''}><b>Дальше →</b><small>${w.items[i+1]?esc(exName(w.items[i+1].ex)):'Конец'}</small></button>
+    <div class="track" aria-hidden="true">${w.items.map((x,j)=>`<i class="${j===i?'this':j<i?'past':''}"></i>`).join('')}</div>
+    </div>
+    <div class="fxActive"><div class="fxBar"><strong><i></i> Сейчас</strong><span class="mute">${S.ex[it.ex]?.kind==='cardio'?'Кардио':(isSplitId(it.ex)?'Круг ':'Подход ')+n}</span><button data-large3 aria-label="${largeWorkout?'Выйти из полноэкранного режима':'На весь экран'}">${hi(largeWorkout?'shrink3':'expand3')}</button><button class="exTools" aria-label="Действия с упражнением" data-inspect="${i}">⋯</button></div>
     ${vItem(w,it,i)}
     ${lastEntry?.id===w.id?`<div class="fxBar fxUndo"><span>✓ ${lastEntry.ix===i?(isSplitId(it.ex)?'Круг записан':'Подход записан'):esc(exName(w.items[lastEntry.ix]?.ex||''))}</span><button class="btn" data-revert>Отменить</button></div>`:''}
     </div>
@@ -1780,7 +1812,7 @@ function workoutAction(w,d){
   const g=$('#dlg'),f=cursorFor(w);
   if('reorderEx' in d){exerciseOrder();return true}
   if('pickEx' in d){
-    showDish(dishHead('Упражнения')+(w.items.length>1?'<button class="btn wide" data-reorder-ex>Изменить порядок</button>':'')+w.items.map((it,i)=>itemRow(it,i,i===f.index?'Сейчас':'Открыть','inspect')).join('')+
+    showDish(dishHead('Упражнения')+(w.items.length>1?'<button class="btn wide" data-reorder-ex>Изменить порядок</button>':'')+'<div class="exPicker">'+w.items.map((it,i)=>itemRow(it,i,i===f.index?'Сейчас':i===f.index+1?'Дальше':'Перейти','switch',i===f.index?'here':i===f.index+1?'goRow':'')).join('')+'</div>'+
       '<button class="btn wide" data-more-ex>＋ Добавить упражнение</button>');return true
   }
   if('moreEx' in d){g.close();openGym();return true}
@@ -1798,7 +1830,7 @@ function workoutAction(w,d){
       (it.cardio?`<p>${esc(fmtSets(it))}</p>`:'')+
       `<button class="btn wide acc fxNext" data-switch="${ix}">${ix===f.index?'К упражнению':it.sets?.length?'Продолжить упражнение':'Перейти к упражнению'}</button>
       <button class="btn ghost wide fxNext" data-dismiss>Назад к текущему</button>
-      <button class="btn ghost del wide fxNext" data-rm="${ix}">Убрать из тренировки</button>`);return true
+      <button class="btn ghost wide fxNext" data-rest-options>Отдых и экран</button><button class="btn ghost del wide fxNext" data-rm="${ix}">Убрать из тренировки</button>`);return true
   }
   if('revise' in d){const [ix,j]=d.revise.split(':').map(Number);reviseEntry(w,ix,j);return true}
   if('revert' in d&&lastEntry){
@@ -5161,7 +5193,7 @@ document.addEventListener('click',ev=>{
   if('mealsclose' in d){S.mealsOpen={};render();return}
   const w=cur();
   if('large3' in d){switchLarge();return}
-  if('restOptions' in d){restDialog();return}
+  if('restOptions' in d){if($('#dlg').open)$('#dlg').close();restDialog();return}
   if(w&&workoutAction(w,d))return;
   if(d.st&&w){const [ix,k,s]=d.st.split(':');const key=w.id+'/'+ix;const dr=S.drafts[key];const e=S.ex[w.items[ix].ex];const stp=k==='w'?(+e?.step||2.5):1;dr[k]=Math.max(0,Math.round(((+dr[k]||0)+(s==='+'?stp:-stp))*100)/100);render();return}
   if(d.add&&w){
