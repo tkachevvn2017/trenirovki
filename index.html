@@ -1033,14 +1033,69 @@ button.edit9 span:last-child{color:var(--acc);font-weight:650}
 .meals9 .mpick{min-width:0;overflow-wrap:anywhere}
 .measure9 input{font-size:16px}
 
+
+#first10{width:min(100%,510px);height:100dvh;max-height:100dvh;max-width:100%;padding:0;border:0;border-radius:0;margin:auto;background:#141518;color:#f5f5f6;overscroll-behavior:contain;color-scheme:dark}
+#first10::backdrop{background:#07080bd9}
+.page10{display:flex;flex-direction:column;min-height:100%;padding:calc(16px + env(safe-area-inset-top)) clamp(16px,5vw,28px) 0}
+.page10 h2{font-size:clamp(25px,7.6vw,32px);letter-spacing:-.8px;line-height:1.12;margin:26px 0 0}
+.page10 p,.page10 small{color:#b6b8bf;line-height:1.4;margin:9px 0 20px;font-size:15px}
+.bar10,.brand10,.bottom10,.storage10,.choice10,.brand10 i,.choice10 i{display:flex;align-items:center;gap:12px}
+.bar10{justify-content:space-between;font-size:14px;color:#f5c400;font-weight:700}
+.bar10 button{color:#cdced1;background:none;border:0;font:inherit;min-height:44px;padding:0 4px}
+.track10{display:flex;gap:6px;margin-top:5px}.track10 i{height:4px;flex:1;background:#36383c;border-radius:4px}.track10 .lit{background:#f5c400}
+.list10{display:grid;gap:10px}
+.choice10{width:100%;text-align:left;background:#212226;border:1px solid #34353a;color:inherit;border-radius:18px;padding:14px 13px;min-height:72px}
+.choice10 span,.storage10 div{flex:1}.choice10 b,.storage10 b{font-size:16px;font-weight:700}
+.choice10 small,.storage10 p{display:block;font-size:14px;margin:4px 0 0}
+.choice10 i{border-radius:50%;border:1.5px solid #666a71;width:23px;height:23px;justify-content:center}.choice10 i svg{width:16px;stroke-width:3}
+.choice10[aria-pressed=true]{border-color:#e7bc24;background:#2c281c}
+.choice10[aria-pressed=true] i,.brand10 i{background:#f5c400;color:#141518;border:0}
+.choice10[aria-pressed=true]>svg,.storage10>svg{color:#f5c400}
+.storage10{padding:15px 12px;border-radius:16px;background:#202125;align-items:flex-start;margin:8px 0}
+.bottom10{margin-top:auto;padding:14px 0 calc(18px + env(safe-area-inset-bottom));position:sticky;bottom:0;background:#141518;box-shadow:0 -9px 14px #141518}
+.bottom10 .btn{min-height:52px;border-radius:16px;padding-inline:16px}.bottom10 .acc{flex:1}
+#err10{font-size:14px;color:#ffab99;margin:12px 0}
+.brand10{font-size:21px;font-weight:800;letter-spacing:-.5px;margin-top:10px}.brand10 i{width:38px;height:38px;border-radius:12px;justify-content:center}.brand10 svg{width:29px;height:29px}
+.art10{position:relative;height:clamp(110px,29dvh,258px);margin:18px 0 0;border-radius:28px;background:radial-gradient(ellipse at 55% 75%,#55452280,transparent 72%),repeating-linear-gradient(125deg,#ffffff05 0 1px,transparent 1px 24px),#202124;overflow:hidden}
+.art10 .homeArt{position:absolute;inset:4% 0;width:100%;height:92%;margin:auto}
+.welcome10 h2{font-size:34px}.welcome10 .bottom10{flex-direction:column;gap:9px;position:static;box-shadow:none}.welcome10 button{width:100%}
+.fields10 label{display:block;color:#cacbd2;font-size:14px;min-width:0}.fields10 .fld{margin:6px 0 12px;width:100%;min-height:50px;font-size:17px}
+.setup10{border:1px solid #f5c40080;color:var(--acc);margin:4px 0 0;gap:10px}
+@media(max-height:710px){.page10 h2{margin-top:14px}.choice10{min-height:60px;padding:9px}.list10{gap:7px}.page10>p{margin-bottom:12px}.art10{height:20dvh}}
+
+.art10 .homeArt{z-index:0;filter:drop-shadow(0 12px 8px #0009)}
+#first10 .brand10{outline:none}
+#first10 h2{outline:none}
+#first10 .choice10:focus-visible{outline-offset:2px}
+.setup10+.quick7{margin-top:9px}
+body:has(#first10[open]){overflow:hidden}
+@media(min-width:600px) and (min-height:800px){#first10{height:min(820px,94dvh);border-radius:24px}}
+
+@media(max-height:710px){
+ .page10:has([data-option10="workout"]) .choice10 small{display:none}
+ .page10 .choice10{min-height:53px}
+ .page10 .choice10 b{font-size:15px}
+ .page10 #err10{margin:5px 0;font-size:13px}
+ .bottom10{padding-top:9px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+#first10{scroll-padding-bottom:100px}
+#gear[hidden],#syncState[hidden]{display:none}
+
 </style>
-<div id="touchNote" role="status" hidden></div><div id="pullHint" role="status" hidden></div><dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
+<dialog id="first10" aria-label="Знакомство и профиль"></dialog><div id="touchNote" role="status" hidden></div><div id="pullHint" role="status" hidden></div><dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
 <script src="inbody.js"></script>
 <script src="energy.js"></script>
 <script src="technogym.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
+const LOCAL=['127.0.0.1','localhost'].includes(location.hostname);
+const DEVICE10=(()=>{try{return !LOCAL&&window.localStorage.getItem('useDevice10')==='yes'}catch{return false}})()
+const localStorage={
+ getItem:k=>window.localStorage.getItem((DEVICE10?'device10.':'')+k),
+ setItem:(k,v)=>window.localStorage.setItem((DEVICE10?'device10.':'')+k,v),
+ removeItem:k=>window.localStorage.removeItem((DEVICE10?'device10.':'')+k)
+};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>n==null||n===''?'':String(+(+n).toFixed(2)).replace('.',',');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1210,6 +1265,7 @@ function quickMeal(k){
 function quickActivity(){
  const d=today(),a=S.days[d]?.activity||{},inc=S.incomingSteps?.date===d?S.incomingSteps:null;
  const g=showDish(dishHead('Активность')+`<p class="qDate">${inc?'Импорт · ':''}Сегодня, ${dm(d)}</p>
+ ${!inc&&activity10()!=='manual'?`<p class="mute">Для импорта откройте «Шаги — Тренировки» → ${activity10()==='samsung'?'Samsung Health':'Health Connect'} → «Открыть дневник». Можно ввести данные вручную.</p>`:''}
  <div class="qActivity">${inp('qSteps','Шаги за день',inc?.steps??a.steps??'','inputmode="numeric" placeholder="Например, 8000"')}
  ${inp('qKcal','Активные калории, ккал',inc?.activeKcal??a.activeKcal??'','inputmode="numeric" placeholder="Если известны"')}</div>
  <p class="mute">Укажи итог за день. Если указаны активные калории, шаги отдельно не прибавляются.</p>
@@ -1324,7 +1380,7 @@ function vHome(){
       <div class="homeNutrients">${[['Белки','p'],['Жиры','f'],['Углеводы','c'],['Клетчатка','fiber']].map(([l,k])=>`<span>${l}<b>${n0(s[k])}<small>${t[k]?' / '+n0(t[k]):''} г</small></b></span>`).join('')}</div></a>
       <div class="homeBtns"><button class="btn ${highlightFood?'acc':''}" data-home-food>＋ Еда</button><button class="btn ghost" data-suggest="">Что съесть?</button></div>
     </section>`,
-    steps:`<button class="card" data-home-tile="steps" data-overview-steps><span>${hi('walk')} Шаги ${hi('chev')}</span><b>${a.steps==null?'—':n0(a.steps)}</b><small>${cal7()&&a.activeKcal!=null?n0(a.activeKcal)+' активных ккал':a.steps==null?'Внести шаги':'За сегодня'}</small></button>`,
+    steps:`<button class="card" data-home-tile="steps" data-overview-steps><span>${hi('walk')} Шаги ${hi('chev')}</span><b>${a.steps==null?'—':n0(a.steps)}</b><small>${cal7()&&a.activeKcal!=null?n0(a.activeKcal)+' активных ккал':a.steps==null?(activity10()==='manual'?'Внести шаги':'Как перенести шаги'):'За сегодня'}</small></button>`,
     sugar:`<button class="card" data-home-tile="sugar" data-sugadd="1"><span>${hi('sugar')} Сахар ${hi('plus')}</span><b>${esc(range)}</b><small>${sugarsToday.length?'За день · ммоль/л':'Добавить замер'}</small></button>`,
     body:`<section class="card"><div class="homeTitle"><a href="#body" class="homeJump"><h3>Тело ${hi('chev')}</h3></a><button class="homeMeasure" data-bodyadd="1">＋ Замер</button></div>
     <a class="homeJump homeReadings" href="#body">${metrics.join('')}</a></section>`};
@@ -2203,7 +2259,7 @@ function vPlan(){
     (ready.map(planCard).join('')||'<p class="mute">Пока нет планов на будущее.</p>')+
     (done.length?fold('archive','Выполненные планы · '+done.length,done.map(planCard).join(''),'logArchive'):'')+
 
-    (LOCAL?'':fold('device','Устройство','<button class="btn ghost wide" id="offkey">Сменить ключ или отключить устройство</button>'))
+    (LOCAL||DEVICE10?'':fold('device','Устройство','<button class="btn ghost wide" id="offkey">Сменить ключ или отключить устройство</button>'))
 }
 
 
@@ -2398,7 +2454,7 @@ document.addEventListener('click',e=>{
 })
 function photoStore6(action,key,blob){
  return new Promise((resolve,reject)=>{
-  const req=indexedDB.open('tren-private-photos',1);
+  const req=indexedDB.open(DEVICE10?'device10-private-photos':'tren-private-photos',1);
   req.onupgradeneeded=()=>req.result.createObjectStore('progress');
   req.onerror=()=>reject(req.error);
   req.onsuccess=()=>{
@@ -3568,6 +3624,7 @@ const askNotify=async()=>{try{if('Notification' in window&&Notification.permissi
 function setDlg(){
   const s=SET.get(),g=$('#dlg'),sel=(id,v,l)=>`<select class="fld" id="${id}">${l.map(([x,t])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`,p=S.profile||{},w=latestWeightEntry();
   g.innerHTML=`<form class="dl" method="dialog"><h3>Настройки</h3><p class="mute" style="margin:4px 0 8px">Таймер и напоминания действуют только на этом устройстве.</p>
+   <button type="button" class="btn wide setup10" id="openSetup10">${hi('tune')} Профиль и главная ${hi('chev')}</button>
    <button type="button" class="btn wide quick7" data-pref7>Мои цели и дневники</button><button type="button" class="btn wide" data-native8>Виджеты и часы · Android</button><button type="button" data-settings6 class="btn wide">Мои показатели · Сахар и тело</button>
    ${touchControls(s)}
    ${restFields(s)}
@@ -3577,7 +3634,7 @@ function setDlg(){
    <p class="mute">При закрытом приложении напоминание о сахаре появится при следующем открытии.</p>
    ${bodyReminderFields(s)}
    <h3 style="margin-top:16px">Профиль для расчёта</h3>
-   <p class="mute" style="margin:4px 0 8px">Общий для Мака и телефона. Нужен для расчёта основного обмена.</p>
+   <p class="mute" style="margin:4px 0 8px">${DEVICE10?'Только на этом устройстве.':'Общий для Мака и телефона.'} Нужен для расчёта основного обмена.</p>
    <div class="two">
     <label><span class="lbl">Пол</span><select class="fld" id="sSex"><option value="">Выберите</option><option value="m" ${p.sex==='m'?'selected':''}>мужчина</option><option value="f" ${p.sex==='f'?'selected':''}>женщина</option></select></label>
     <label><span class="lbl">Возраст</span><input class="fld" id="sAge" inputmode="numeric" value="${esc(p.age??'')}"></label>
@@ -3590,6 +3647,7 @@ function setDlg(){
    <p id="serr" class="low"></p>
    <div class="row"><button class="btn" type="button" id="sx">Отмена</button><button class="btn acc" id="so" style="flex:1">Сохранить</button></div></form>`;g.showModal();
   wireRest();
+  $('#openSetup10').onclick=()=>{if(sheetDirty&&!confirm('Перейти к профилю без сохранения изменений?'))return;g.close();setup10()}
   $('#sx').onclick=()=>g.close();
   $('#so').onclick=async ev=>{ev.preventDefault();
     const age=val('sAge'),h=val('sHeight');
@@ -3894,6 +3952,7 @@ const blob64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(S
 async function savePhoto(id,file){
   try{const blob=await photoBlob(file),name=id+'.jpg';
     if(LOCAL){const r=await fetch('/api/photo/'+name,{method:'PUT',headers:{'X-Tren':'1','Content-Type':'image/jpeg'},body:blob});if(!r.ok)throw {code:(await r.json()).code}}
+    else if(DEVICE10){await cacheState('local10/'+name,blob);pics[name]=URL.createObjectURL(blob)}
     else{let sha;try{sha=(await api('contents/photos/'+name+'?ref=main')).sha}catch(e){if(e?.status!==404)throw e}
       await api('contents/photos/'+name,{method:'PUT',body:JSON.stringify({message:'Фото с телефона',content:await blob64(blob),branch:'main',...(sha?{sha}:{})})});pics[name]=URL.createObjectURL(blob)+'#new'}
     await S.db.doc('exercises/'+id).update({photo:'/photos/'+name});
@@ -5493,12 +5552,12 @@ async function pull(){
     if(j.sync)$('#errs').innerHTML+=`<div class="warn">${esc(j.sync)}</div>`;
     const first=!S.db;S.db=localDb;
     kitchenLoad(j.settings.filter(x=>kitchenId(x.id)&&validKitchen(x.data)).map(x=>({...x.data,id:x.id})));
-    if(first)route();else render();
+    if(first){route();if(!LS.get('intro10')&&!S.profile&&!S.wos.length&&!S.body.length&&!S.plans.length&&!Object.keys(S.ex).length&&!Object.keys(S.days).length&&!j.settings.length&&S.view==='home'&&!$('#dlg').open)setup10(true)}else render();
   }catch(e){last='';macState='lost';paintSync();$('#errs').innerHTML='<div class="warn">Нет связи с приложением на Маке. Откройте файл «Открыть Тренировки».</div>'}
 }
 
 /* ---------- телефон: данные в закрытом хранилище GitHub ---------- */
-const LOCAL=['127.0.0.1','localhost'].includes(location.hostname);
+
 const API='https://api.github.com/repos/tkachevvn2017/trenirovki-data/';
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem('tren.'+k))}catch(e){return null}},set:(k,v)=>localStorage.setItem('tren.'+k,JSON.stringify(v))};
 let key=LS.get('key'),files=LS.get('files')||{},queue=LS.get('queue')||{},own={},gone={},pics={},treePics={},flushing=false,pulling=false,netErr='',notice='',badFiles=[],seq=Date.now();
@@ -5506,6 +5565,7 @@ let apiPause=0,apiActive=0;const apiWait=[];
 async function apiSlot(){if(apiActive>=4)await new Promise(r=>apiWait.push(r));else apiActive++}
 function apiRelease(){const next=apiWait.shift();if(next)next();else apiActive--}
 const api=async(path,o={})=>{
+  if(DEVICE10)throw Error('Нет синхронизации');
   await apiSlot();
   try{if(Date.now()<apiPause)throw {status:429,limited:true};return await apiRequest(path,o)}finally{apiRelease()}
 };
@@ -5554,6 +5614,7 @@ async function confirmPhone(tree){
   localVersion=version;peerAck=mac;receiptError=false;
 }
 function paintSync(){
+  if(DEVICE10){const b=$('#syncState');b.textContent='Локально';b.dataset.state='off';b.setAttribute('aria-label','Только на устройстве');return}
   const n=LOCAL?0:Object.keys(queue).length;
   const date=new Date(syncAt),tm=syncAt?date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
   const last=tm&&(date.toDateString()===new Date().toDateString()?'':date.toLocaleDateString('ru-RU')+' ')+tm;
@@ -5572,7 +5633,7 @@ function paintSync(){
   <p class="${match?'onpoint':'mute'}">${receiptError?'Не удалось сверить версии записей.':!ok?'Совпадение пока не проверено.':match?'Оба устройства подтвердили одну версию записей.':hasPeer?'Версии записей различаются. Ожидаем обмена.':'Второе устройство ещё не подтвердило получение записей.'}</p>
   ${n&&current!=='waiting'?'<p>Не отправлено: '+n+'</p>':''}`;
 }
-async function syncManually(){
+async function syncManually(){if(DEVICE10)return 'Дневник хранится на этом устройстве';
       if(LOCAL){
         const res=await fetch('/api/refresh',{method:'POST',headers:{'X-Tren':'1'}});
         if(!res.ok)throw Error();
@@ -5584,7 +5645,7 @@ async function syncManually(){
         return Object.keys(queue).length||netErr?'Остались неотправленные записи':'Проверка завершена';
       }
 }
-$('#syncState').onclick=()=>{
+$('#syncState').onclick=()=>{if(DEVICE10)return deviceInfo10();
   showDish(dishHead('Синхронизация')+`<div id="syncInfo" class="planstats"></div>
     <p class="mute">Для этого устройства показан последний обмен, для второго — получение версии дневника. Фотографии не сверяются.</p>
     <p id="refreshMsg" role="status" class="mute"></p>
@@ -5614,7 +5675,7 @@ function bar(){
 }
 /* На экране: данные из хранилища плюс то, что ещё не отправлено. */
 function apply(){
-  const all={};for(const p in files)all[p]=files[p].data;for(const p in queue){if(queue[p].data===null)delete all[p];else all[p]=queue[p].data}
+  const all={};for(const p in files)all[p]=DEVICE10?structuredClone(files[p].data):files[p].data;for(const p in queue){if(queue[p].data===null)delete all[p];else all[p]=queue[p].data}
   const col=c=>Object.keys(all).filter(p=>p.startsWith(c+'/')).map(p=>({...all[p],id:p.slice(c.length+1)}));
   S.ex=Object.fromEntries(col('exercises').map(e=>[e.id,{...e,photo:pics[String(e.photo||'').split('/').pop()]}]));
   S.wos=col('workouts').sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.startedAt||0)-(a.startedAt||0));
@@ -5625,7 +5686,7 @@ function apply(){
 let cacheDB;
 function phoneCache(){
   if(!cacheDB)cacheDB=new Promise((resolve,reject)=>{
-    const r=indexedDB.open('tren-cache',1);
+    const r=indexedDB.open(DEVICE10?'device10-cache':'tren-cache',1);
     r.onupgradeneeded=()=>r.result.createObjectStore('state');
     r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
   }).catch(e=>{cacheDB=null;throw e});
@@ -5794,16 +5855,147 @@ async function loadPics(){
     },2);
   }catch(e){}finally{loadingPics=false;if(changed)apply()}
 }
+/* Дневник без подключения. Данные и настройки отделены от кэша обмена. */
+function chooseStore10(local){
+ try{
+  if(local)window.localStorage.setItem('useDevice10','yes')
+  else window.localStorage.removeItem('useDevice10')
+  location.reload()
+ }catch{alertBox('Браузер не разрешает сохранять данные. Проверьте настройки сайта.')}
+}
+const deviceDb10={doc(path){
+ async function write(data){
+  try{
+   const current=LS.get('docs10')||{}
+   if(!same(current[path],files[path]))throw {code:'Запись изменена в другой вкладке. Обновите страницу.'}
+   if(data===null)delete current[path]
+   else current[path]={data:structuredClone({...data,updatedAt:stamp(),updatedBy:'app'})}
+   LS.set('docs10',current)
+   files=current
+  }catch(e){
+   apply()
+   throw {code:e.code&&typeof e.code==='string'?e.code:'Не удалось сохранить. Проверьте свободное место на устройстве.'}
+  }
+  apply()
+ }
+ return {set:write,update:d=>write({...files[path]?.data,...d}),delete:()=>write(null)}
+}}
+async function openDevice10(){
+ files=LS.get('docs10')||{}
+ for(const path of Object.keys(files).filter(k=>k.startsWith('exercises/'))){
+  const name=files[path].data.photo?.split('/').pop()
+  if(name)try{const blob=await cacheState('local10/'+name);if(blob)pics[name]=URL.createObjectURL(blob)}catch{}
+ }
+ S.db=deviceDb10;apply();route()
+ if(!LS.get('intro10')&&!location.hash.startsWith('#watch=')&&!$('#dlg').open)setup10(true)
+}
+function deviceInfo10(){
+ const g=showDish(dishHead('Только на устройстве')+`<p>Дневник хранится в этом браузере. Если очистить данные сайта, записи исчезнут.</p><p class="mute">Можно открыть другой дневник по ключу GitHub. Записи на устройстве сохранятся отдельно и не будут перенесены.</p><button class="btn wide" id="switch10">К выбору дневника</button><button class="btn wide acc quick7" data-dismiss>Остаться здесь</button>`)
+ $('#switch10').onclick=()=>{g.close();chooseStore10(false)}
+}
+function welcome10(){
+ let back=false
+ try{back=!!(window.localStorage.getItem('device10.tren.docs10')||window.localStorage.getItem('device10.tren.intro10'))}catch{}
+ $('#sections').hidden=$('#subtabs').hidden=true
+ $('#app').innerHTML=''
+ const g=$('#first10')
+ g.innerHTML=`<div class="page10 welcome10">
+ <div class="brand10" tabindex="-1" autofocus><i>${hi('gym')}</i> Тренировки</div>
+ <div class="art10">${dumbbellArt()}</div>
+ <h2>Ваш дневник</h2><p>Тренировки, питание и замеры в одном месте. Выберите, что видеть каждый день.</p>
+ <div class="storage10">${hi('home7')}<div><b>Только на этом устройстве</b><p>Без регистрации и синхронизации. При очистке данных сайта записи исчезнут.</p></div></div>
+ <div class="bottom10"><button id="device10" class="btn acc">${back?'Продолжить на устройстве':'Начать без регистрации'} ${hi('arrow')}</button>
+ <button id="connect10" class="btn">Подключить дневник по ключу</button></div></div>`
+ g.oncancel=e=>e.preventDefault()
+ $('#device10').onclick=()=>chooseStore10(true)
+ $('#connect10').onclick=()=>{g.close();login()}
+ g.showModal()
+}
+const activity10=()=>LS0('activity10')||'manual'
+function setup10(first=false){
+ const g=$('#first10'),p=prefs7(),layout=readLayout(),v=view6(),before=structuredClone(S.profile)
+ const profile={sex:before?.sex||'',age:before?.age??'',heightCm:before?.heightCm??''}
+ let step=0,source=activity10(),changed=false,saving=false
+ const titles=['Что для вас главное?','Ваш профиль','Что оставить на главной?','Как вносить активность?']
+ const hints=['Выбор меняет сводку в разделе «Тело». Вес и цели питания останутся прежними.', 'Эти данные нужны для расчёта расхода энергии. Можно заполнить позже.', 'Скройте ненужные карточки. Все разделы останутся доступны через нижнее меню.', 'Выберите удобный способ. Его можно изменить в настройках.']
+ const choice=(id,icon,name,hint,on)=>`<button class="choice10" data-option10="${id}" aria-pressed="${on}">${hi(icon)}<span><b>${esc(name)}</b><small>${esc(hint)}</small></span><i>${on?hi('check'):''}</i></button>`
+ const goals=[['steady','walk','Регулярность занятий и замеры'],['gain','gym','Рабочие подходы и прогресс'],['reduce','scale','Динамика веса и талии'],['none','plan','Общий обзор без акцента']]
+ const cards={workout:['gym','План и текущая тренировка'],food:['fork','Приёмы пищи и цели'],steps:['walk','Активность за день'],sugar:['sugar','Замеры за день'],body:['scale','Последние показатели']}
+ const sources=[['manual','plan','Вручную','Шаги и активные калории'],['samsung','runner','Samsung Health','Через помощник на Android'],['connect','walk','Health Connect','Через помощник на Android']]
+ function cancel(){
+  if(saving||changed&&!confirm('Выйти без сохранения настроек?'))return
+  if(first)store7('intro10',true)
+  g.close()
+ }
+ g.oncancel=e=>{e.preventDefault();cancel()}
+ const field=(id,label,mode)=>`<label>${label}<input class="fld" id="${id}10" inputmode="${mode}" value="${esc(profile[id])}" autocomplete="off"></label>`
+ function draw(){
+  const panes=[
+   goals.map(([k,ic,h])=>choice(k,ic,modes7[k],h,p.mode===k)).join(''),
+   `<div class="fields10"><label>Пол<select class="fld" id="sex10"><option value="">Выберите</option><option value="m" ${profile.sex==='m'?'selected':''}>Мужчина</option><option value="f" ${profile.sex==='f'?'selected':''}>Женщина</option></select></label><div class="two">${field('age','Возраст, лет','numeric')}${field('heightCm','Рост, см','decimal')}</div></div>
+   <div class="storage10">${hi('scale')}<div><b>Вес из раздела «Тело»</b><p>Для расчёта используется последний замер. ${DEVICE10?'Профиль останется на этом устройстве.':'Профиль общий для Мака и телефона.'}</p></div></div>`,
+   layout.cards.filter(k=>k!=='sugar'||v.sugar).map(k=>choice(k,cards[k][0],homeItems[k],cards[k][1],!layout.hidden.includes(k))).join(''),
+   sources.map(([k,ic,t,h])=>choice(k,ic,t,h,source===k)).join('')+
+   `<div class="storage10">${hi('tune')}<div><b>${source==='manual'?'Без разрешений':'Импорт вручную'}</b><p>${source==='manual'?'Нажмите «+» → «Активность» и внесите итог за день.':`Откройте «Шаги — Тренировки» на Android, выберите ${source==='samsung'?'Samsung Health':'Health Connect'} и передайте итог в дневник. Подтвердите запись в дневнике.`}</p></div></div>`
+  ]
+  g.innerHTML=`<div class="page10"><div class="bar10"><span>Шаг ${step+1} из 4</span><button id="close10">${first?'Позже':'Отмена'}</button></div>
+  <div class="track10">${titles.map((_,i)=>`<i class="${i<=step?'lit':''}"></i>`).join('')}</div>
+  <h2 tabindex="-1" autofocus>${titles[step]}</h2><p>${hints[step]}</p><div class="list10">${panes[step]}</div>
+  <div role="alert" id="err10"></div><div class="bottom10">${step?'<button class="btn" id="prev10">Назад</button>':''}<button class="btn acc" id="next10">${step===3?first?'Открыть дневник':'Сохранить':step===1&&!profile.sex&&!profile.age&&!profile.heightCm?'Пропустить':'Далее'} ${hi(step===3?'check':'arrow')}</button></div></div>`
+  g.scrollTop=0
+  $('#close10').onclick=cancel
+  if(step)$('#prev10').onclick=()=>{step--;draw()}
+  g.querySelectorAll('[data-option10]').forEach(b=>b.onclick=()=>{
+   const k=b.dataset.option10
+   if(step===0)p.mode=k
+   if(step===2){
+    const hidden=new Set(layout.hidden)
+    hidden.has(k)?hidden.delete(k):hidden.add(k)
+    if(!layout.cards.some(x=>!hidden.has(x)&&(x!=='sugar'||v.sugar))){$('#err10').textContent='Оставьте хотя бы одну карточку.';$('#err10').scrollIntoView({block:'nearest'});return}
+    layout.hidden=[...hidden]
+   }
+   if(step===3)source=k
+   changed=true;const top=g.scrollTop;draw();g.scrollTop=top;g.querySelector(`[data-option10="${k}"]`).focus({preventScroll:true})
+  })
+  if(g.open)g.querySelector('h2').focus({preventScroll:true})
+  if(step===1)for(const k of Object.keys(profile))$('#'+k+'10').oninput=e=>{
+   profile[k]=e.target.value.trim();changed=true;$('#err10').textContent=''
+   $('#next10').firstChild.textContent=Object.values(profile).some(Boolean)?'Далее ':'Пропустить '
+  }
+  $('#next10').onclick=async()=>{
+   if(saving)return
+   const age=Number(profile.age),heightCm=Number(String(profile.heightCm).replace(',','.')),sex=profile.sex
+   const has=Object.values(profile).some(Boolean)
+   if(step===1&&(before||has)&&(!sex||!Number.isInteger(age)||age<10||age>=120||!(heightCm>=100&&heightCm<250))){
+    $('#err10').textContent='Выберите пол, укажите возраст от 10 до 119 лет и рост от 100 до 249 см.';$('#err10').scrollIntoView({block:'nearest'});return
+   }
+   if(step<3){step++;draw();return}
+   const next={...before,sex,age,heightCm},update=has&&(before?.sex!==sex||Number(before?.age)!==age||Number(before?.heightCm)!==heightCm)
+   if(update&&!same(before,S.profile))return $('#err10').textContent='Профиль изменился. Откройте настройки заново.'
+   saving=true;g.querySelectorAll('button').forEach(b=>b.disabled=true)
+   try{
+    if(update){await S.db.doc('settings/profile').set(next);S.profile=next}
+    LS.set('personal7',p);LS.set('layout',layout);LS.set('activity10',source);LS.set('intro10',true)
+    g.close();render();feedback('Настройки сохранены')
+   }catch{draw();$('#err10').textContent='Не удалось сохранить всё. Проверьте доступ к хранилищу и повторите.'}
+   finally{saving=false}
+  }
+ }
+ draw();g.showModal()
+}
+
+
 function login(msg){
-  S.db=null;$('#sections').hidden=$('#subtabs').hidden=true;$('#sub').textContent='Подключение';
+  S.db=null;$('#gear').hidden=$('#syncState').hidden=true;$('#sections').hidden=$('#subtabs').hidden=true;$('#sub').textContent='Подключение';
   $('#app').innerHTML=`<form class="card" id="keyf"><h2>Подключить телефон</h2><p class="mute">Вставьте ключ GitHub для закрытого хранилища trenirovki-data. Он сохранится только на этом устройстве.</p>
    ${msg?`<div class="warn">${esc(msg)}</div>`:''}<label><span class="lbl">Ключ</span><input class="fld" id="key" required type="password" aria-label="Ключ GitHub" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-   <button class="btn acc wide" style="margin-top:12px">Подключить</button></form>`;
+   <button class="btn acc wide" style="margin-top:12px">Подключить</button><button type="button" class="btn wide quick7" id="back10">Назад</button></form>`;
+  $('#back10').onclick=welcome10;
   $('#keyf').onsubmit=async ev=>{ev.preventDefault();const v=$('#key').value.trim();if(!v){$('#key').focus();return}key=v;$('#sub').textContent='Проверяю ключ…';
-    try{await ghPull();LS.set('key',key);S.db=ghDb;apply();$('#app').innerHTML='';route();flush()}catch(e){const t=why(e);key=null;netErr='';bar();login(e?.status===401?'Ключ не подходит. Скопируйте его целиком.':t)}};
+    try{await ghPull();LS.set('key',key);S.db=ghDb;$('#gear').hidden=$('#syncState').hidden=false;apply();$('#app').innerHTML='';route();flush()}catch(e){const t=why(e);key=null;netErr='';bar();login(e?.status===401?'Ключ не подходит. Скопируйте его целиком.':t)}};
 }
 document.addEventListener('click',ev=>{
-  if(ev.target.id!=='offkey')return;const n=Object.keys(queue).length;
+  if(DEVICE10||ev.target.id!=='offkey')return;const n=Object.keys(queue).length;
   if(!confirm(n?'Есть неотправленные записи: '+n+'. Они останутся в телефоне. Ввести другой ключ?':'Отключить это устройство? Записи останутся в хранилище.'))return;
   localStorage.removeItem('tren.syncAt');syncAt=0;localVersion='';peerAck=null;receiptError=false;localStorage.removeItem('tren.personal7');localStorage.removeItem('tren.starFoods');localStorage.removeItem('tren.key');key=null;paintSync();if(!n){localStorage.removeItem('tren.files');files={};treePics={};saveFiles().catch(()=>{});cacheState('photos',{}).catch(()=>{});caches.delete('tren-photos')}login();
 });
@@ -5811,14 +6003,16 @@ if(LOCAL){pull();setInterval(pull,2000)}
 else{
   clearTimeout(boot);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-  const tick=()=>{if(document.hidden||!S.db)return;flush().then(ghPull).catch(()=>{})};
+  const tick=()=>{if(DEVICE10||document.hidden||!S.db)return;flush().then(ghPull).catch(()=>{})};
   (async()=>{
     try{
+      if(DEVICE10){await openDevice10();return}
+      if(!key){welcome10();return}
       const saved=await cacheState('files');if(saved)files=saved;
       else if(Object.keys(files).length)await saveFiles();
       localStorage.removeItem('tren.files');
       treePics=await cacheState('photos')||{};
-    }catch(e){netErr=why(e)}
+    }catch(e){if(DEVICE10){$('#app').innerHTML='<p class="warn">Не удалось открыть местный дневник. Проверьте доступ к данным сайта.</p>';return}netErr=why(e)}
     if(key){S.db=ghDb;apply();route();loadPics();
       const resume=!location.hash&&S.view==='home';
       flush().then(ghPull).then(()=>{if(resume&&!location.hash&&S.view==='home'&&cur()&&!$('#dlg').open)route()}).catch(()=>{});
