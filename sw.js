@@ -7,9 +7,10 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/photo/') || /\/technogym\/(catalog\.json|packs\/)/.test(u.pathname)) return;
   e.respondWith((async () => {
     const c = await caches.open(C), old = await c.match(e.request, { ignoreSearch: true });
+    const fallback = old || (e.request.mode === 'navigate' && u.pathname === new URL('index.html',self.registration.scope).pathname ? await c.match('./') : null);
     const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
-    if (!old) return net;
+    if (!fallback) return net;
     net.catch(() => {});
-    return Promise.race([net.catch(() => old), new Promise(r => setTimeout(r, 3000, old))]);
+    return Promise.race([net.catch(() => fallback), new Promise(r => setTimeout(r, 3000, fallback))]);
   })());
 });
