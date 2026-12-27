@@ -1116,6 +1116,28 @@ body .tdBar .btn[data-switch]:not(.r3Previous){flex:.82;background:#332e1e;borde
 #exerciseArea .fxActive>.fxBar:first-child{gap:4px}
 .navEx button b{line-height:1.2}
 #exerciseArea .fxActive>.fxBar:first-child>.mute{font-size:13px}
+/* Touch entry and portion shortcuts */
+#pad6[hidden], .nutPresets[hidden]{display:none}
+.nutPresets{flex-wrap:wrap;gap:5px}
+.nutPresets button{min-height:44px;min-width:48px;white-space:nowrap;font-size:clamp(12px,3.55vw,14px)}
+#dlg .dl:has(#fq) #fs:empty{display:none}
+#dlg input:is([inputmode=decimal],[inputmode=numeric],#fn,#sv):focus,
+#dlg #sv[aria-expanded=true],.r3Dock input:focus{outline:2px solid var(--acc);outline-offset:-2px}
+@media(max-width:760px),(pointer:coarse){
+ #dlg[open]{max-height:min(91dvh,var(--entryRoom,100dvh));margin-bottom:var(--entryLift,0px)}
+ #dlg .dl:has(> .row:last-child .acc):has(input,textarea),#dlg .dl:has(>#pickOK){padding-bottom:0}
+ #dlg .dl:has(input,textarea)>.row:last-child:has(.acc),#dlg .dl>#pickOK,
+ #dlg .dl>.row:has(#bcadd),#dlg .dl>.tdPair:has(#yes){
+   position:sticky;bottom:0;z-index:4;background:var(--card);padding:9px 0;border-top:1px solid var(--line)
+ }
+ #dlg .dl>#pickOK{background:var(--acc);color:var(--acc-ink);bottom:6px}
+ #dlg :is(#f5ok,#revSave,#pUpdate,#rvSave,#wok){position:sticky;bottom:5px;z-index:3}
+ #dlg .dishfoot{z-index:4}
+ body.editingWeight .r3Dock{position:fixed;bottom:var(--entryLift);padding-bottom:6px}
+ body.editingWeight .r3Dock .tdBar{position:static;height:54px;padding:0}
+ body.editingWeight #rest{visibility:hidden}
+}
+
 </style>
 <dialog id="first10" aria-label="Знакомство и профиль"></dialog><div id="touchNote" role="status" hidden></div><div id="pullHint" role="status" hidden></div><dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
 <script src="inbody.js"></script>
@@ -1507,7 +1529,7 @@ function openGym(){
  gymState.tab='all';gymState.group='Все';gymState.query='';
  g.innerHTML=`<div class="gym-top"><b>Ⅱ━Ⅱ &nbsp; Тренировки</b><button data-gym-close aria-label="Закрыть Мой зал">×</button></div><div class="gym-body"><div class="gym-eyebrow">ОБОРУДОВАНИЕ И УПРАЖНЕНИЯ</div><h2>Мой зал<span>.</span></h2><p class="gym-muted">Знакомый тренажёр. Понятное упражнение.</p><input id="gymSearch" type="search" placeholder="Название: жим, Leg Press…" aria-label="Поиск упражнений"><div class="gym-filters" id="gymTabs"></div><div class="gym-filters" id="gymFilters"></div><p id="gymCount" class="gym-muted" aria-live="polite"></p><div id="gymGrid" class="gym-grid"></div><section class="gym-own"><h3>Ваш зал — ваши упражнения</h3><button data-tg-open>Каталог Technogym · модели и фото ↗</button><button data-gym-create="normal">＋ Создать своё упражнение</button><button data-gym-create="split">⇄ Создать сплит</button>${S.demo?'<p class="gym-muted">В демо создание отключено, выбор из каталога доступен.</p>':''}</section></div>`;
  g.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;if('gymClose'in d)g.close();if(d.gymTab){gymState.tab=d.gymTab;gymRender()}if(d.gymGroup){gymState.group=d.gymGroup;gymRender()}if(d.gymId)gymDetail(d.gymId);if(d.gymCreate){g.close();newEx(d.gymCreate)}if(d.gymPick)gymSelect(d.gymPick);if('gymBack'in d){g.querySelector('#gymDetail')?.remove();g.querySelector('.gym-body').hidden=false}if('gymReset'in d){gymState.query='';gymState.group='Все';gymState.tab='all';$('#gymSearch').value='';gymRender()}};
- $('#gymSearch').oninput=e=>{gymState.query=e.target.value;gymRender()};gymRender();g.showModal();g.scrollTop=0;
+ $('#gymSearch').oninput=e=>{gymState.query=e.target.value;gymRender()};gymRender();openEntryDialog(g);g.scrollTop=0;
 }
 function gymRender(){
  const all=Object.values(S.ex).sort((a,b)=>(a.order??99)-(b.order??99)||String(a.name).localeCompare(String(b.name),'ru'));
@@ -2436,12 +2458,20 @@ function elapsed6(x){
 }
 function keypad6(){
  const input=$('#sv'),pad=$('#pad6');
+ input.setAttribute('aria-controls','pad6');input.setAttribute('aria-expanded','false');
+ let replace=false;
+ input.onclick=()=>{
+  if(!pad.hidden)return;
+  pad.hidden=false;input.setAttribute('aria-expanded','true');
+  replace=!!input.value;if(replace)input.select();
+  const g=$('#dlg');g.scrollTop+=input.getBoundingClientRect().top-g.getBoundingClientRect().top-40
+ };
  pad.innerHTML=['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(x=>`<button type="button" class="btn" aria-label="${x==='⌫'?'Удалить цифру':x}">${x}</button>`).join('');
  pad.onclick=e=>{
   const key=e.target.closest('button')?.textContent;if(!key)return;
-  const old=input.value.replace('.',','),next=key==='⌫'?old.slice(0,-1):old+key;
+  const old=replace?'':input.value.replace('.',','),next=key==='⌫'?old.slice(0,-1):old+key;
   if(!/^\d{0,2}(,\d{0,2})?$/.test(next))return;
-  input.value=next;input.dispatchEvent(new Event('input',{bubbles:true}))
+  replace=false;input.value=next;input.dispatchEvent(new Event('input',{bubbles:true}))
  }
 }
 function stats6(){
@@ -2856,7 +2886,7 @@ function energyInfoDlg(d){
     h+=e.activeSrc==='active'?`<p class="mute" style="font-size:12px;margin:8px 0 0">Расход по активным калориям Health Connect: шаги и тренировки уже внутри. Это оценка устройства, а не медицинский замер.</p>`:`<p class="mute" style="font-size:12px;margin:8px 0 0">Шаги — за весь день; ходьба на кардио уже внутри. Кардио без шагов (эллипс) в оценку не входит. Это оценка, а не замер.</p>`;
   }
   h+=`<button class="btn acc wide" id="einfook" style="margin-top:12px">Понятно</button>`;
-  g.innerHTML=`<div class="dl">${h}</div>`;g.showModal();$('#einfook').onclick=()=>g.close();
+  g.innerHTML=`<div class="dl">${h}</div>`;openEntryDialog(g);$('#einfook').onclick=()=>g.close();
 }
 /* Линия с подсказкой: ведите пальцем, значение показывается над графиком. */
 function drawLines(){for(const svg of document.querySelectorAll('svg[data-line]')){
@@ -2979,7 +3009,7 @@ function portionPick(p,f){
  const g=showDish(dishHead(f.name)+`<button class="chip" id="star5"></button><p class="mute">${esc([p?.brand,p?.source||f.src].filter(Boolean).join(' · '))}</p>
  <label class="lbl" for="pickQty">Количество, ${esc(f.unit)}</label>
  <div class="step pickStep"><button id="lessQ">−</button><input inputmode="decimal" id="pickQty" value="${nf(f.qty)}"><button id="moreQ">＋</button></div>
- <div class="nutPresets">${(grams?[50,100,150,200]:[.5,1,2,3]).map(v=>`<button class="btn" data-preset="${v}">${nf(v)} ${esc(f.unit)}</button>`).join('')}</div>
+ <div class="nutPresets">${(grams?portionSteps:[.5,1,2,3]).map(v=>`<button class="btn" data-preset="${v}">${nf(v)} ${esc(f.unit)}</button>`).join('')}</div>
  <div id="pickSum" class="planstats" aria-live="polite"></div><button class="btn wide acc" id="pickOK">Добавить · ${esc(m)}</button>`);
  starFood($('#star5'),f);const input=$('#pickQty'),ok=$('#pickOK'),value=()=>+input.value.replace(',','.').trim();
  function calc(){
@@ -3075,7 +3105,7 @@ function mealPick(scan=false){
   const d=curDay(),day=S.days[d],g=$('#dlg');
   const main=['Завтрак','Обед','Ужин','Перекус','Напитки'],ordered=[...main,...MEALS.filter(m=>!main.includes(m))];
   g.innerHTML=`<div class="dl"><h3>${scan?'Штрихкод · приём пищи':'Куда добавить еду?'}</h3><p class="mute">${d===today()?'Сегодня, ':''}${esc(dm(d))}${scan?' · Затем откроется сканер':''}</p><div class="meals9">${ordered.map(m=>{const l=(day?.food||[]).filter(f=>f.meal===m);return `<button class="mpick" ${scan?'data-scan-next':''} data-mealadd="${esc(m)}"><b>${esc(m)}</b>${l.length?`<small>${cal7()?n0(sum(l).kcal)+' ккал':l.length+' '+mWord(l.length)}</small>`:''}</button>`}).join('')}</div><button class="btn wide" id="mpx">Отмена</button></div>`;
-  g.showModal();$('#mpx').onclick=()=>g.close();
+  openEntryDialog(g);$('#mpx').onclick=()=>g.close();
 }
 function vMeal(m){
   const d=curDay(),day=S.days[d]||{},l=(day.food||[]).filter(f=>f.meal===m),q=sum(l),qt=S.mealQuery||'';
@@ -3123,7 +3153,7 @@ function barcodeDlg(){
    <label style="display:block;margin-top:10px"><span class="lbl">Или введите цифры с упаковки</span><input class="fld" id="bcCode" inputmode="numeric" autocomplete="off" placeholder="Например, 460…"></label>
    <div class="row" style="margin-top:10px"><button class="btn" type="button" id="bcx">Закрыть</button><button class="btn acc" id="bcgo" style="flex:1">Найти по ШК</button></div>
   </div>`;
-  if(!g.open)g.showModal();
+  if(!g.open)openEntryDialog(g);
   $('#scanMeal5').onchange=e=>{S.meal=e.target.value;mealHistory();render()};
   $('#bcx').onclick=()=>g.close();
   $('#bcgo').onclick=()=>{const c=bcDigits($('#bcCode').value);if(!c){$('#bcerr').textContent='Введите цифры штрихкода — 8–14 цифр.';return}barcodeStop();lookupBarcode(c,session)};
@@ -3197,13 +3227,13 @@ function barcodeShowPreview(code,p,session){
    <button class="btn ghost wide" type="button" id="bcmanual" style="margin-top:8px">Исправить вручную</button><button class="btn ghost wide" type="button" id="bcx3" style="margin-top:8px">Закрыть</button></div>`;
   const nq=()=>{const v=Number(String($('#bqty').value||'').replace(/\s/g,'').replace(',','.'));return v};
   const upd=()=>{const q=nq();if(!(q>0)||p.kcal==null){$('#bctotal').textContent='';return}const k=q/100;$('#bctotal').textContent='Итого: '+n0(p.kcal*k)+' ккал · Б '+n1((p.p||0)*k)+' · Ж '+n1((p.f||0)*k)+' · У '+n1((p.c||0)*k)};
-  $('#bqty').addEventListener('input',upd);upd();
+  $('#bqty').addEventListener('input',upd);quickGrams($('#bqty'),()=>u);upd();
   $('#bcadd').onclick=()=>{const q=nq();if(!can||!(q>0&&Number.isFinite(q)&&q<=100000)){if(!(q>0))$('#bctotal').textContent='Введите количество больше нуля.';return}
     const checked=!!$('#bcverified')?.checked,ff=bcFoodFrom(code,p,q),m=S.meal;if(checked){ff.src='Этикетка';ff.verified=true}
     if(!canAddFood(curDay(),ff))return;trackFood(curDay(),ff);
     g.close();if(S.meal)blurMealInput();S.mealQuery='';S.lastMeal={m,t:Date.now()};
     mutDay(curDay(),d=>{d.food=[...(d.food||[]),ff]});rememberFood(ff);
-    setTimeout(()=>{const e=$('#msearch');if(e)e.focus()},0)};
+    };
   if(!can)$('#bcadd').disabled=true;
   $('#bcx3').onclick=()=>g.close();
   $('#bcagain').onclick=()=>barcodeDlg();
@@ -3229,8 +3259,89 @@ async function lookupBarcode(code,session){
     else barcodeNotFound(code,session,'В Open Food Facts такого штрихкода нет.');
   }catch(e){if(e.name==='AbortError'||session!==bcSession)return;barcodeNotFound(code,session,'Не получилось связаться с базой. Проверьте интернет и попробуйте ещё раз.')}
 }
+function openEntryDialog(g){
+ if(g.id==='dlg'){
+  if(document.activeElement?.matches('input,textarea'))document.activeElement.blur();
+  const title=g.querySelector('h3,h2')||g.firstElementChild;
+  if(title&&!title.matches('input,textarea,button,select')){
+   title.tabIndex=-1;title.autofocus=true;
+  }
+ }
+ g.showModal()
+}
+// Keep the keyboard closed when a dialog opens. Only explicit field interaction starts entry.
+function bindEntry(){
+ const root=document.documentElement, v=window.visualViewport;
+ const entry=e=>e?.matches?.('textarea,input:is([type=text],[type=number],[type=search],[type=password],[type=email],[type=tel],[type=url],:not([type]))');
+ let frame,selectNext;
+ function fit(){
+  const field=document.activeElement,g=$('#dlg');
+  const height=v?.height??innerHeight,top=v?.offsetTop||0;
+  const lift=Math.max(0,Math.round(innerHeight-top-height));
+  root.style.setProperty('--entryRoom',Math.max(1,height-6)+'px');
+  root.style.setProperty('--entryLift',lift+'px');
+  document.body.classList.toggle('editingWeight',lift>70&&!!field?.closest('.r3Dock')&&entry(field));
+  if(!entry(field)||!field.isConnected)return;
+  if(g.open&&g.contains(field)){
+   const rect=g.getBoundingClientRect(),foot=g.querySelector('#f5ok,#revSave,#pUpdate,#rvSave,#wok,.dishfoot,.dl>.row:last-child:has(.acc),#pickOK,.row:has(#bcadd),.tdPair:has(#yes)');
+   const high=Math.max(top,rect.top)+(g.querySelector('.touchHandle')?.offsetHeight||0)+5;
+   const low=Math.min(top+height,rect.bottom,foot&&foot.offsetHeight&&getComputedStyle(foot).position==='sticky'?foot.getBoundingClientRect().top:Infinity)-7;
+   let r=(field.closest('label')||field).getBoundingClientRect();
+   if(r.height>low-high)r=field.getBoundingClientRect();
+   if(r.bottom>low||r.top<high)g.scrollTop+=Math.round((r.bottom+r.top-high-low)/2)
+  }else if(lift>70&&!field.closest('.r3Dock')){
+   const r=field.getBoundingClientRect();
+   if(r.bottom>top+height-12||r.top<top)field.scrollIntoView({block:'center'})
+  }
+ }
+ function requestFit(){cancelAnimationFrame(frame);frame=requestAnimationFrame(fit)}
+ v?.addEventListener('resize',requestFit);
+ v?.addEventListener('scroll',requestFit);
+ window.addEventListener('resize',requestFit);
+ document.addEventListener('focusin',e=>{
+  const el=e.target;
+  selectNext=el.matches('input:is([inputmode=decimal],[inputmode=numeric],[type=number])')?el:null;
+  requestFit()
+ });
+ document.addEventListener('focusout',requestFit);
+ document.addEventListener('click',e=>{
+  const field=document.activeElement,el=e.target;
+  if(el===selectNext&&field===el){
+   selectNext=null;
+   if(el.value&&el.selectionStart===el.selectionEnd)el.select()
+  }
+  if(entry(field)&&field!==el&&el.closest('label')?.control!==field&&!entry(el))field.blur();
+  const pad=$('#pad6');
+  if(pad&&pad.isConnected&&!pad.hidden&&!el.closest('#pad6,.rvInput')){
+   pad.hidden=true;$('#sv').setAttribute('aria-expanded','false')
+  }
+ },true);
+ requestFit()
+}
+bindEntry();
+
+const portionSteps=[50,100,150,200,250];
+function quickGrams(input,unit){
+ const box=document.createElement('div');
+ box.className='nutPresets';
+ box.setAttribute('role','group');box.setAttribute('aria-label','Быстрый выбор веса');
+ (input.closest('.two,.pickStep')||input.closest('label')).after(box);
+ const buttons=portionSteps.map(n=>{
+  const b=document.createElement('button');
+  b.type='button';b.className='btn';b.textContent=n+' г';
+  b.onclick=()=>{input.value=String(n);input.dispatchEvent(new Event('input',{bubbles:true}))};
+  box.append(b);return b
+ });
+ const sync=()=>{
+  box.hidden=unit()!=='г';
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(val(input.id)===portionSteps[i])))
+ };
+ input.addEventListener('input',sync);sync();return sync
+}
+
+
 function foodDlg(id,meal0,name0,pre0){
-  const date=curDay(),old=id?(S.days[date]?.food||[]).find(f=>f.id===id):null,g=$('#dlg'),lib=library(),seed=old||pre0||{};let base=old&&old.qty?old:null,meta=old;
+  const date=curDay(),old=id?(S.days[date]?.food||[]).find(f=>f.id===id):null,g=$('#dlg'),lib=library(),seed=old||pre0||{};let base=seed.qty>0?seed:null,meta=old;
   g.innerHTML=`<form class="dl" method="dialog"><h3>${old?'Изменить':'Добавить еду'}</h3>
    <label style="display:block;margin-top:10px"><span class="lbl">Приём пищи</span><select class="fld" id="fm">${opt(MEALS,seed.meal||meal0||mealNow())}</select></label>
    <div style="margin-top:10px">${inp('fn','Продукт',seed.name??name0??'','autocomplete="off" placeholder="начните вводить название"')}</div><div id="fs" class="sug"></div>
@@ -3239,19 +3350,21 @@ function foodDlg(id,meal0,name0,pre0){
    <div class="two">${inp('fi','Клетчатка, г',nf(seed.fiber),'inputmode="decimal"')}${inp('fa','Алкоголь, г',nf(seed.alc),'inputmode="decimal"')}</div>
    <p class="mute" id="fh">Для знакомых продуктов КБЖУ пересчитаются по количеству.${seed.note?'<br>'+esc(seed.note):''}</p>
    <div class="row">${old?'<button class="btn ghost" type="button" id="fd">Удалить</button>':''}<button class="btn" type="button" id="fx">Отмена</button><button class="btn acc" id="fo" style="flex:1">Сохранить</button></div></form>`;
-  g.showModal();
+  openEntryDialog(g);
+  const syncQuick=quickGrams($('#fq'),()=>$('#fu').value);
+  $('#fu').addEventListener('change',syncQuick);
   const M=[['fk','kcal'],['fp','p'],['ff','f'],['fc','c'],['fi','fiber'],['fa','alc']];
   const fill=k=>{for(const [i,p] of M)$('#'+i).value=base[p]==null?'':nf(Math.round(base[p]*k*10)/10)};
   const sugg=()=>{const t=$('#fn').value.trim().toLowerCase(),b=$('#fs');b.innerHTML='';if(old&&t===old.name.toLowerCase())return;
     const w=t.split(/\s+/).filter(Boolean);lib.filter(x=>w.every(y=>x.f.name.toLowerCase().includes(y))&&!(meta&&x.f.name===meta.name)).slice(0,6).forEach(x=>{const e=document.createElement('button');e.type='button';e.textContent=x.f.name+' ';const s=document.createElement('span');s.className='mute';s.textContent=qtyTxt(x.f)+' · '+n0(x.f.kcal)+' ккал';e.append(s);
-      e.onclick=()=>{base=x.f.qty?x.f:null;meta=x.f;$('#fn').value=x.f.name;$('#fq').value=x.f.qty!=null?nf(x.f.qty):'';if(x.f.unit)$('#fu').innerHTML=opt(['г','мл','шт','порц'],x.f.unit);if(base)fill(1);else{base=x.f;fill(1);base=null}b.innerHTML='';$('#fq').focus();$('#fq').select()};b.append(e)})};
-  $('#fn').oninput=()=>{if(meta&&$('#fn').value.trim()!==meta.name){base=null;meta=null}sugg()};if(!old)sugg();
+      e.onclick=()=>{base=x.f.qty?x.f:null;meta=x.f;$('#fn').value=x.f.name;$('#fq').value=x.f.qty!=null?nf(x.f.qty):'';if(x.f.unit)$('#fu').innerHTML=opt(['г','мл','шт','порц'],x.f.unit);if(base)fill(1);else{base=x.f;fill(1);base=null}b.innerHTML='';$('#fn').blur();syncQuick()};b.append(e)})};
+  $('#fn').oninput=()=>{if((meta||base)&&$('#fn').value.trim()!==(meta||base).name){base=null;meta=null}sugg()};if(!old)sugg();
   $('#fq').oninput=()=>{const q=val('fq');if(base&&q>0)fill(q/base.qty)};
   for(const [i] of M)$('#'+i).oninput=()=>{base=null};
   $('#fx').onclick=()=>g.close();
   if(old)$('#fd').onclick=()=>{if(!confirm('Удалить «'+old.name+'»?'))return;g.close();if(S.meal)blurMealInput();mutDay(date,d=>{d.food=d.food.filter(f=>f.id!==id)})};
   $('#fo').onclick=ev=>{ev.preventDefault();const name=$('#fn').value.trim(),v={};for(const [i,p] of M)v[p]=val(i);const q=val('fq');
-    if(!name){$('#fn').focus();return}
+    if(!name){$('#fh').textContent='Введите название продукта';return}
     if(v.kcal==null||[...Object.values(v),q].some(x=>x!=null&&!(x>=0))){$('#fh').innerHTML='<b class="low">Проверьте числа: ккал обязательны.</b>';return}
     const f={...seed,id:old?.id||uid('f'),meal:$('#fm').value,name,qty:q,unit:q==null?null:$('#fu').value,kcal:v.kcal,p:v.p||0,f:v.f||0,c:v.c||0,fiber:v.fiber,alc:v.alc,by:'app'};
     if(!old&&meta){f.src=meta.src;f.note=meta.note;if(meta.productId)f.productId=meta.productId}for(const k in f)if(f[k]==null)delete f[k];
@@ -3278,7 +3391,7 @@ function sugDlg(id,date){
  const names=['Натощак','До еды','После еды','Перед сном','Перед тренировкой','После тренировки','Ночью','Другое'];
  g.innerHTML=`<form class="dl rvForm">${dishHead(old?'Изменить замер':'Новый замер')}
  <label class="rvInput"><input class="fld" id="sv" inputmode="none" aria-label="Сахар, ммоль/л" placeholder="0,0" value="${esc(nf(old?.v))}"> ммоль/л</label>
- <div id="pad6"></div><div class="rvWhen">${names.map(k=>`<button type="button" data-when-r="${k}">${k}</button>`).join('')}</div>
+ <div id="pad6" hidden></div><div class="rvWhen">${names.map(k=>`<button type="button" data-when-r="${k}">${k}</button>`).join('')}</div>
  <div class="two">${inp('sd','Дата',date,'type="date" required max="'+today()+'"'+(old?' disabled':''))}${inp('st','Время',old?old.time||'':date===today()?whm(now.getTime()):'','type="time"')}</div>
  <div id="rvPairWith"></div>
  <label class="chk"><input type="checkbox" id="sh" ${old?.hypo?'checked':''}> Были дрожь, пот, слабость</label>
@@ -3294,7 +3407,7 @@ function sugDlg(id,date){
  g.querySelectorAll('[data-when-r]').forEach(b=>b.onclick=()=>{manual=true;context=b.dataset.whenR;sheetDirty=true;update()});
  const suggest=()=>{if(!manual)context=suggestWhen($('#sd').value,$('#st').value);update()};
  $('#sd').onchange=()=>{$('#st').value='';suggest()};$('#st').onchange=suggest;update();
- keypad6();g.showModal();$('#sv').focus();
+ keypad6();openEntryDialog(g);
  if(old)$('#sx').onclick=()=>{if(!confirm('Удалить этот замер?'))return;g.close();mutDay(date,d=>{d.sugar=d.sugar.filter(x=>x.id!==id);for(const x of d.sugar)if(x.beforeId===id)delete x.beforeId})};
  g.querySelector('form').onsubmit=ev=>{
   ev.preventDefault();const v=val('sv'),dt=$('#sd').value,tm=$('#st').value;
@@ -3312,7 +3425,7 @@ function sugDlg(id,date){
 
 function bodyDlg(date){
   
-  const g=$('#dlg');g.innerHTML=`<form class="dl measure9" method="dialog"><h3>Замеры тела</h3><p class="mute">Заполните только то, что измерили.</p><div class="two"><div ${view6().weight?"":"hidden"}>${inp('bw','Вес, кг','','inputmode="decimal"')}</div>${inp('bt','Талия, см','','inputmode="decimal"')}</div><details id="other9"><summary>Другие обхваты</summary><div class="two">${Object.entries(tape6).map(([k,l])=>inp(k,l+", см","","inputmode=decimal")).join("")}</div></details><div style="margin-top:10px">${inp('bd','Дата',date||today(),'type="date" max="'+today()+'"')}</div><p id="be" class="low"></p><div class="row"><button class="btn" type="button" id="bx">Отмена</button><button class="btn acc" id="bo" style="flex:1">Сохранить</button></div></form>`;g.showModal();
+  const g=$('#dlg');g.innerHTML=`<form class="dl measure9" method="dialog"><h3>Замеры тела</h3><p class="mute">Заполните только то, что измерили.</p><div class="two"><div ${view6().weight?"":"hidden"}>${inp('bw','Вес, кг','','inputmode="decimal"')}</div>${inp('bt','Талия, см','','inputmode="decimal"')}</div><details id="other9"><summary>Другие обхваты</summary><div class="two">${Object.entries(tape6).map(([k,l])=>inp(k,l+", см","","inputmode=decimal")).join("")}</div></details><div style="margin-top:10px">${inp('bd','Дата',date||today(),'type="date" max="'+today()+'"')}</div><p id="be" class="low"></p><div class="row"><button class="btn" type="button" id="bx">Отмена</button><button class="btn acc" id="bo" style="flex:1">Сохранить</button></div></form>`;openEntryDialog(g);
   const fill=()=>{const r=S.body.find(x=>x.date===$('#bd').value);$('#bw').value=nf(r?.weight);$('#bt').value=nf(r?.waist);for(const k of Object.keys(tape6))$('#'+k).value=nf(r?.[k]);$('#other9').open=Object.keys(tape6).some(k=>r?.[k]!=null)};
   fill();$('#bd').disabled=!!date;$('#bd').onchange=fill;
   $('#bx').onclick=()=>g.close();
@@ -3577,7 +3690,7 @@ function bodyShare(){
  <p class="mute">Только выбранные показатели. Для каждого берём первый и последний замеры за период.</p>
  <div id="bmChecks"></div><p id="bmMsg" role="status"></p>
  <div class="bmGrid"><button class="btn" id="bmCancel">Отмена</button><button class="btn acc" id="bmPreview">Просмотр</button></div></div>`;
- g.showModal();
+ openEntryDialog(g);
  const choices=new Set(tiles6());
  let list=[];
  function update(){
@@ -3685,7 +3798,7 @@ function setDlg(){
    </div>
    <p class="mute" style="margin:4px 0 0;font-size:12px">Вес берётся из последнего замера во вкладке «Тело». Основной обмен — по формуле Миффлина — Сан Жеора.</p>
    <p id="serr" class="low"></p>
-   <div class="row"><button class="btn" type="button" id="sx">Отмена</button><button class="btn acc" id="so" style="flex:1">Сохранить</button></div></form>`;g.showModal();
+   <div class="row"><button class="btn" type="button" id="sx">Отмена</button><button class="btn acc" id="so" style="flex:1">Сохранить</button></div></form>`;openEntryDialog(g);
   wireRest();
   $('#openSetup10').onclick=()=>{if(sheetDirty&&!confirm('Перейти к профилю без сохранения изменений?'))return;g.close();setup10()}
   $('#sx').onclick=()=>g.close();
@@ -4056,7 +4169,7 @@ function progressPlan(w){
 function progressDlg(id){
   const w=S.wos.find(x=>x.id===id);if(!w)return;const p=progressPlan(w);if(!p.length)return;const up=p.filter(x=>x.ok),g=$('#dlg');
   g.innerHTML=`<div class="dl"><h3>Цели на следующий раз</h3>${p.map(x=>`<div class="ses"><b>${esc(x.name)}</b><div>${x.ok?`<span style="color:var(--ok);font-weight:700">${esc(nf(x.from))} → ${esc(nf(x.to))} ${esc(x.unit)}</span>`:`оставить ${esc(nf(x.from))} ${esc(x.unit)}`}</div><div class="mute">Было нужно ${esc(x.need)}, сделано: ${esc(x.got)}</div></div>`).join('')}
-   <div class="row" style="margin-top:10px"><button class="btn" id="px">Не менять</button>${up.length?`<button class="btn acc" id="po" style="flex:1">Прибавить (${up.length})</button>`:'<button class="btn acc" id="px2" style="flex:1">Понятно</button>'}</div></div>`;g.showModal();
+   <div class="row" style="margin-top:10px"><button class="btn" id="px">Не менять</button>${up.length?`<button class="btn acc" id="po" style="flex:1">Прибавить (${up.length})</button>`:'<button class="btn acc" id="px2" style="flex:1">Понятно</button>'}</div></div>`;openEntryDialog(g);
   $('#px').onclick=()=>g.close();if($('#px2'))$('#px2').onclick=()=>g.close();
   if($('#po'))$('#po').onclick=()=>{g.close();for(const x of up){const e=S.ex[x.id];const nx={...(e.next||{}),weight:x.to};e.next=nx;S.db.doc('exercises/'+x.id).update({next:nx}).catch(err=>alertBox('Цель не сохранилась: '+(err?.code||'нет связи')+'.'))}render()};
 }
@@ -4380,13 +4493,14 @@ function servingPanel(id,move=false){
  $('#f5move').onclick=choose;$('#f5again').onclick=()=>foodActions(id,true);$('#f5edit').onclick=()=>{g.close();foodDlg(id)};
  if(!(row.qty>0))return;
  const input=$('#f5qty'),ok=$('#f5ok'),qty=()=>val('f5qty');
+ const refreshPresets=quickGrams(input,()=>row.unit);
  const calc=()=>{
   const n=qty(),valid=n>=.1&&n<=100000&&Math.abs(n*10-Math.round(n*10))<1e-6;
   ok.disabled=!valid||n===+row.qty;
   $('#f5total').textContent=valid?nf(n)+' '+row.unit+' · '+n0(resized(row,n).kcal)+' ккал':'Введите количество с точностью до десятых'
  };
  input.oninput=calc;calc();
- for(const i of [-1,1])$(i<0?'#f5less':'#f5more').onclick=()=>{input.value=nf(Math.max(.1,(qty()||0)+i*step));calc()};
+ for(const i of [-1,1])$(i<0?'#f5less':'#f5more').onclick=()=>{input.value=nf(Math.max(.1,(qty()||0)+i*step));refreshPresets();calc()};
  ok.onclick=()=>{
   const n=qty();g.close();
   if(curDay()===d&&same(row,S.days[d]?.food.find(x=>x.id===id)))mealQtySet(id,n);
@@ -4588,7 +4702,7 @@ function copyDay(){
 
 function showDish(html){
   const g=$('#dlg');g.innerHTML='<div class="dl">'+html+'</div>';
-  if(!g.open)g.showModal();g.scrollTop=0;
+  if(!g.open)openEntryDialog(g);g.scrollTop=0;
   g.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>g.close());return g;
 }
 const dishHead=t=>`<div class="dishhead"><h3>${esc(t)}</h3><button data-dismiss aria-label="Закрыть">×</button></div>`;
@@ -4860,13 +4974,13 @@ function suggestDlg(meal0,extra=false){
       g.querySelectorAll('[data-alt]').forEach(btn=>btn.onclick=()=>{custom.set(o.id,o.items.map((x,k)=>k===i?{...rows[btn.dataset.alt],swapFor:f.name}:x));keep=o.id;draw()})
     })
   };
-  draw();if(!g.open)g.showModal();
+  draw();if(!g.open)openEntryDialog(g);
 }
 
 /* ---------- тренировка: удалить и поделиться картинкой ---------- */
 function delWo(id){
   const w=S.wos.find(x=>x.id===id);if(!w)return;const g=$('#dlg'),n=(w.items||[]).length;
-  g.innerHTML=`<form class="dl" method="dialog"><h3>Удалить тренировку?</h3><p>«${esc(w.title||'Тренировка')}», ${esc(dm(w.date))}${n?', упражнений: '+n:', без упражнений'}. Вернуть её из приложения будет нельзя.</p><div class="row"><button class="btn" type="button" id="dx" style="flex:1">Отмена</button><button class="btn" id="dy" style="flex:1;background:var(--bad);color:#fff">Удалить</button></div></form>`;g.showModal();
+  g.innerHTML=`<form class="dl" method="dialog"><h3>Удалить тренировку?</h3><p>«${esc(w.title||'Тренировка')}», ${esc(dm(w.date))}${n?', упражнений: '+n:', без упражнений'}. Вернуть её из приложения будет нельзя.</p><div class="row"><button class="btn" type="button" id="dx" style="flex:1">Отмена</button><button class="btn" id="dy" style="flex:1;background:var(--bad);color:#fff">Удалить</button></div></form>`;openEntryDialog(g);
   $('#dx').onclick=()=>g.close();
   $('#dy').onclick=ev=>{ev.preventDefault();g.close();if(cur()?.id===id){restStop();forgetEntry()}S.wos=S.wos.filter(x=>x.id!==id);const p=S.plans.find(x=>x.workoutId===id);render();
     q[id]=(q[id]||Promise.resolve()).then(()=>S.db.doc('workouts/'+id).delete()).catch(e=>alertBox('Не удалось удалить: '+(e?.code||'приложение на Маке выключено')+'.'));
@@ -4896,7 +5010,7 @@ async function shareWo(id){
   const w=S.wos.find(x=>x.id===id);if(!w)return;
   const blob=await woImage(w),name='trenirovka-'+w.date+'.png',file=new File([blob],name,{type:'image/png'}),url=URL.createObjectURL(blob),can=!!navigator.canShare?.({files:[file]}),g=$('#dlg');
   g.innerHTML=`<div class="dl"><h3>Картинка тренировки</h3><p class="mute" style="margin:4px 0 10px">Без сахара и заметок: только упражнения и подходы.</p><img src="${url}" alt="Тренировка ${esc(dm(w.date))}" style="border-radius:12px;border:1px solid var(--line)"><div class="row" style="margin-top:12px">${can?'<button class="btn acc" id="shs" style="flex:1">Отправить</button>':''}<a class="btn${can?'':' acc'}" href="${url}" download="${name}" style="flex:1">Сохранить</a><button class="btn" id="shx">Закрыть</button></div></div>`;
-  g.showModal();const end=()=>{g.close();URL.revokeObjectURL(url)};
+  openEntryDialog(g);const end=()=>{g.close();URL.revokeObjectURL(url)};
   $('#shx').onclick=end;g.onclose=()=>URL.revokeObjectURL(url);
   if(can)$('#shs').onclick=()=>navigator.share({files:[file],title:w.title||'Тренировка'}).catch(()=>{});
 }
@@ -4907,7 +5021,7 @@ function goalDlg(key){
    <div class="gr"><span class="lbl">Показатель</span><span class="lbl" style="text-align:center">от</span><span class="lbl" style="text-align:center">до</span>
    ${GF.filter(([k])=>showMetric6(k)).filter(([k])=>!key||key===k).map(([k,l])=>`<span>${esc(l)}</span><input class="fld" id="go-${k}" inputmode="decimal" value="${esc(nf(lo(k)))}" aria-label="${esc(l)}, от"><input class="fld" id="gd-${k}" inputmode="decimal" value="${esc(nf(hi(k)))}" aria-label="${esc(l)}, до">`).join('')}</div>
    <p class="mute" style="margin:10px 0 0">Только «до» — не больше. Только «от» — не меньше. Одно число в обоих — «примерно». Пусто — без цели.</p>
-   <p id="ge" class="low"></p><div class="row"><button class="btn" type="button" id="gx">Отмена</button><button class="btn acc" id="go" style="flex:1">Сохранить</button></div></form>`;g.showModal();
+   <p id="ge" class="low"></p><div class="row"><button class="btn" type="button" id="gx">Отмена</button><button class="btn acc" id="go" style="flex:1">Сохранить</button></div></form>`;openEntryDialog(g);
   $('#gx').onclick=()=>g.close();
   $('#go').onclick=ev=>{ev.preventDefault();const out={...G};
     for(const [k,l] of GF){if(!showMetric6(k)||key&&k!==key)continue;delete out[k];const a=val('go-'+k),b=val('gd-'+k);
@@ -4931,7 +5045,7 @@ function photoInBody(){
   const status=$('#ibStatus');
   $('#ibManual').onclick=()=>inbodyDlg();
   $('#ibCancel').onclick=()=>g.close();
-  g.showModal();
+  openEntryDialog(g);
   for(const input of g.querySelectorAll('input'))input.onchange=async()=>{
     const file=input.files[0];if(!file)return;
     $('#ibManual').disabled=true;for(const el of g.querySelectorAll('input'))el.disabled=true;
@@ -4963,7 +5077,7 @@ function reportProgress(b){
   });
   const g=$('#dlg');if(g.open)return;
   g.innerHTML=`<div class="dl"><h3>InBody · ${esc(dm(b.date))}</h3><p>${prev?'Изменения с '+esc(dm(prev.date)):'Первый замер'}</p><table class="ib-result"><tr><th>Показатель</th><th>Итог</th><th>±</th><th>Цель</th></tr>${lines.join('')}</table><div class="ib-key"><span class="ib-near">● Ближе к цели</span><span class="ib-far">● Дальше от цели</span><span>● Без оценки</span></div><button class="btn acc">Готово</button></div>`;
-  g.querySelector('button').onclick=()=>g.close();g.showModal()
+  g.querySelector('button').onclick=()=>g.close();openEntryDialog(g)
 }
 function inbodyDlg(date,photo){
   const o=photo?.data||(date?S.body.find(b=>b.date===date):null),g=$('#dlg');
@@ -4973,7 +5087,7 @@ function inbodyDlg(date,photo){
    <div class="two">${IBF.map(([k,l])=>inp('ib-'+k,l,nf(o?.[k]),'inputmode="decimal"'+(k==='weight'&&!view6().weight?' type="password"':''))).join('')}</div>
    ${photo?`<details open><summary>Дополнительно · в заметку</summary><div class="two">${IBextra.map(([k,l])=>inp('ib-'+k,l,nf(o[k]),'inputmode="decimal"')).join('')}</div></details>`:''}
    <label style="display:block;margin-top:10px"><span class="lbl">Заметка</span><textarea class="fld" id="ibn">${esc(o?.note||'')}</textarea></label>
-   <p id="ibe" class="low"></p><div class="row"><button class="btn" type="button" id="ibx">Отмена</button><button class="btn acc" id="ibo" style="flex:1">Сохранить</button></div></form>`;if(!g.open)g.showModal();g.scrollTop=0;
+   <p id="ibe" class="low"></p><div class="row"><button class="btn" type="button" id="ibx">Отмена</button><button class="btn acc" id="ibo" style="flex:1">Сохранить</button></div></form>`;if(!g.open)openEntryDialog(g);g.scrollTop=0;
   $('#ibd').disabled=!!date&&!photo;$('#ibx').onclick=()=>g.close();
   $('#ibo').onclick=ev=>{ev.preventDefault();const d=$('#ibd').value,v={};
     for(const [k,l,lo,hi] of IBF){v[k]=val('ib-'+k);if(v[k]!=null&&!(v[k]>=lo&&v[k]<=hi)){$('#ibe').textContent='Проверьте: '+l+'.';return}}
@@ -5120,7 +5234,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty)render()},0)
 /* ---------- writes ---------- */
 const q={};
 async function saveW(w){const id=w.id;const body={...w};delete body.id;q[id]=(q[id]||Promise.resolve()).then(()=>S.db.doc('workouts/'+id).set(body)).catch(err=>{alertBox(err?.code==='conflict'?'Эту тренировку только что изменил помощник. Показываю его версию, последнее нажатие повторите.':'Не удалось сохранить: '+(err?.code||'приложение на Маке выключено')+'.')});return q[id]}
-function alertBox(t){const d=$('#dlg');d.innerHTML=`<div class="dl"><p>${esc(t)}</p><button class="btn acc" value="ok" onclick="this.closest('dialog').close()">Понятно</button></div>`;d.showModal()}
+function alertBox(t){const d=$('#dlg');d.innerHTML=`<div class="dl"><p>${esc(t)}</p><button class="btn acc" value="ok" onclick="this.closest('dialog').close()">Понятно</button></div>`;openEntryDialog(d)}
 const cur=()=>S.demo||S.wos.find(w=>w.status==='open');
 function mut(fn){
   const w=cur();if(!w)return;
@@ -5184,7 +5298,7 @@ function newEx(startKind){
       if(ph)savePhoto(id,ph);
     };
   };
-  draw();g.showModal();
+  draw();openEntryDialog(g);
 }
 /* ---------- events ---------- */
 document.addEventListener('click',ev=>{
@@ -5197,7 +5311,7 @@ document.addEventListener('click',ev=>{
     $('#tdDelete').onclick=()=>{menu.close();delWo(row.id)};return
   }
   if(d.gymOpen){openGym();return}
-  if(d.photo){const e=S.ex[d.photo];const g=$('#dlg');g.innerHTML=`${e.catalogId?gymMedia(e):`<img src="${esc(e.photo)}" alt="">`}<div class="dl"><b>${esc(e.name)}</b>${e.tech?`<p class="mute">${esc(e.tech)}</p>`:''}<button class="btn" onclick="this.closest('dialog').close()">Закрыть</button></div>`;g.showModal();return}
+  if(d.photo){const e=S.ex[d.photo];const g=$('#dlg');g.innerHTML=`${e.catalogId?gymMedia(e):`<img src="${esc(e.photo)}" alt="">`}<div class="dl"><b>${esc(e.name)}</b>${e.tech?`<p class="mute">${esc(e.tech)}</p>`:''}<button class="btn" onclick="this.closest('dialog').close()">Закрыть</button></div>`;openEntryDialog(g);return}
   if(d.start){const p=S.plans.find(x=>x.id===d.start&&!x.done);if(p)startW(p,p.trainer);return}
   if('new9' in d&&cur()){newEx('normal');return}
   if(d.free){startW(null,d.free==='trainer');return}
@@ -5235,7 +5349,7 @@ document.addEventListener('click',ev=>{
   if(d.finish&&S.demo)return;
   if(d.finish&&w){const g=$('#dlg');g.innerHTML=`<div class="dl"><h3>Завершить тренировку?</h3><p class="mute">${w.items.some(i=>i.cardio?.start&&!i.cardio.end)?'Таймер кардио остановится. ':''}Результаты появятся в «Сегодня» и «Истории».</p>
   <label style="display:${view6().sugar?'block':'none'}"><span class="lbl">Сахар после тренировки, ммоль/л</span><input class="fld" id="tdAfter" inputmode="decimal" placeholder="Необязательно" value="${esc(nf(w.sugarAfter))}"></label>
-  <div id="tdCheck" aria-live="polite" style="margin-bottom:16px"></div><div class="tdPair"><button class="btn" id="no">Ещё нет</button><button class="btn acc" id="yes">Завершить</button></div></div>`;g.showModal();
+  <div id="tdCheck" aria-live="polite" style="margin-bottom:16px"></div><div class="tdPair"><button class="btn" id="no">Ещё нет</button><button class="btn acc" id="yes">Завершить</button></div></div>`;openEntryDialog(g);
     const after=$('#tdAfter'),readAfter=()=>after.value.trim().replace(',','.');
     after.oninput=()=>{const v=readAfter(),bad=v!==''&&(!/^\d+(?:\.\d+)?$/.test(v)||!Number.isFinite(+v)||+v<=0);
       $('#yes').disabled=bad;$('#tdCheck').innerHTML=bad?'Введите число больше нуля':sugarWarn({sugarAfter:+v})};
@@ -6037,7 +6151,7 @@ function welcome10(){
  g.oncancel=e=>e.preventDefault()
  $('#device10').onclick=()=>chooseStore10(true)
  $('#connect10').onclick=()=>{g.close();login()}
- g.showModal()
+ openEntryDialog(g)
 }
 const activity10=()=>LS0('activity10')||'manual'
 function setup10(first=false){
@@ -6109,7 +6223,7 @@ function setup10(first=false){
    finally{saving=false}
   }
  }
- draw();g.showModal()
+ draw();openEntryDialog(g)
 }
 
 
