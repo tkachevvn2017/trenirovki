@@ -1011,6 +1011,28 @@ body.noCal7 .mvsum{min-height:50px}
 
 
 .mark8{border:1px solid #8885;border-radius:18px;padding:14px;margin:12px 0}.mark8 label{display:flex;gap:10px;align-items:center;font-size:19px;font-weight:700;margin-bottom:10px}.mark8 input[type=checkbox]{width:22px;height:22px;accent-color:#f5c400}.mark8 div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.mark8 .fld{min-width:0;width:100%}.help8{line-height:1.4;margin:12px 0 20px}.help8 p{margin:5px 0 17px}
+.formats9 .btn{padding-inline:4px}
+.jump9{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.jump9 small{display:block;color:var(--mute);margin-top:4px}
+.jump9 span{flex:1}
+.jump9 svg{width:22px}
+.empty9 .btn+.btn{margin-top:9px}
+.measure9 summary{padding:14px 0;font-weight:600}
+.measure9 .two,.measure9 label{min-width:0}
+.measure9 .row{margin-top:12px}
+.meals9{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.meals9 .mpick{margin:0;border:1px solid var(--line);border-radius:14px;min-height:62px;padding:10px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:var(--card);font-size:15px;line-height:1.2}
+.off9{background:#28271f;color:#ffe595;border-radius:14px;padding:10px 13px;margin:7px auto;font-size:14px;max-width:600px}
+.dayFood .bmLink{min-height:44px}
+.homeBtns .btn{padding-inline:5px}
+button.edit9{background:transparent;border:0;padding:4px 0;width:100%;min-height:44px;gap:6px;flex-wrap:wrap;text-align:left}
+button.edit9 span:last-child{color:var(--acc);font-weight:650}
+.edit9 b{overflow-wrap:anywhere}
+.chip[data-stats6],.chip[data-rgoals],.homeMeasure,.bmLink,.qTune{min-height:44px}
+.nutSearch .mvsearch button{min-width:44px;min-height:44px}
+.meals9 .mpick{min-width:0;overflow-wrap:anywhere}
+.measure9 input{font-size:16px}
+
 </style>
 <div id="touchNote" role="status" hidden></div><div id="pullHint" role="status" hidden></div><dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
 <script src="inbody.js"></script>
@@ -1306,6 +1328,8 @@ function vHome(){
     sugar:`<button class="card" data-home-tile="sugar" data-sugadd="1"><span>${hi('sugar')} Сахар ${hi('plus')}</span><b>${esc(range)}</b><small>${sugarsToday.length?'За день · ммоль/л':'Добавить замер'}</small></button>`,
     body:`<section class="card"><div class="homeTitle"><a href="#body" class="homeJump"><h3>Тело ${hi('chev')}</h3></a><button class="homeMeasure" data-bodyadd="1">＋ Замер</button></div>
     <a class="homeJump homeReadings" href="#body">${metrics.join('')}</a></section>`};
+  if(!t.kcal&&!s.kcal)blocks.food=`<section class="card dayFood"><div class="homeTitle"><a href="#food" class="homeJump"><h3>Питание ${hi('chev')}</h3></a><button class="bmLink" data-goals5>Задать цели</button></div><div class="homeBtns"><button class="btn" data-home-food>＋ Добавить еду</button><button class="btn ghost" data-suggest="">Что съесть?</button></div></section>`;
+  if(!records.length)blocks.body=`<section class="card homeTitle"><a href="#body" class="homeJump"><h3>Тело ${hi('chev')}</h3></a><button class="btn" data-bodyadd="1">＋ Первый замер</button></section>`;
   return arrangeHome(blocks,remindHtml()+bodyReminders())
 }
 
@@ -1349,13 +1373,12 @@ function vToday(){
   const items=p?.items||[];
   return `<section class="homeHero tdHero">${dumbbellArt()}<div class="heroText"><span class="heroLabel">${hi('plan')} Сегодня, ${dmS(t)}</span>
   <h2>${p&&(!p.date||p.date===t)?esc(p.title):'Занятие на сегодня'}</h2><div class="heroSub">${p&&(!p.date||p.date===t)?logCount(items.length,logNames)+' · '+(p.date?'По плану':'На любой день'):'Выберите формат занятия'}</div></div>
-  <div class="heroActions"><button class="btn acc" ${p&&(!p.date||p.date===t)?`data-start="${esc(p.id)}"`:'data-choose-workout'}>Начать тренировку ${hi('arrow')}</button></div>
-  <div class="heroActions"><button class="btn" data-free="self">Самостоятельно</button><button class="btn" data-free="trainer">${hi('coach')} С тренером</button></div></section>
-  <button class="btn wide quick7" data-home7>${hi("home7")} Домашняя тренировка</button>
+  <div class="heroActions"><button class="btn acc" ${p&&(!p.date||p.date===t)?`data-start="${esc(p.id)}"`:'data-free="self"'}>${p&&(!p.date||p.date===t)?'Начать по плану':'Начать без плана'} ${hi('arrow')}</button></div>
+  ${p&&(!p.date||p.date===t)?'<button class="btn wide quick7" data-choose-workout>Другой формат</button>':`<div class="heroActions formats9"><button class="btn" data-home7>${hi('home7')} Дома</button><button class="btn" data-free="trainer">${hi('coach')} С тренером</button></div>`}</section>
   ${p?`<section class="card tdPlan"><div class="homeTitle"><b>${p.date&&p.date!==t?'План на '+dm(p.date):'Состав тренировки'}</b><a href="#plan">Все планы ›</a></div>
     ${p.date&&p.date!==t?`<h3>${esc(p.title)}</h3>`:''}
     <button class="tdPreview" data-preview-plan="${esc(p.id)}"><span class="tdPics">${items.slice(0,3).map(i=>logThumb(i.ex)).join('')}</span><span>${esc(items.slice(0,2).map(i=>exName(i.ex)).join(' · ')||'Показать план')}${items.length>2?' и ещё '+(items.length-2):''}</span>${hi('chev')}</button>
-    <button class="btn wide" data-today-plans>Выбрать план</button></section>`:'<p class="mute">На сегодня плана нет. Можно начать без плана.</p>'}
+    <button class="btn wide" data-today-plans>Выбрать план</button></section>`:`<a class="card jump9" href="#plan">${hi('plan')}<span><b>Составить план</b><small>Выберите упражнения заранее</small></span>${hi('chev')}</a>`}
   ${todayMore()}`
 }
 function setHistory(w,it,ix){
@@ -1786,7 +1809,7 @@ function vWorkout(w){
   return `${w===S.demo?'<div class="warn"><b>Пример для показа.</b> Можно добавлять подходы и упражнения — в базу ничего не записывается.</div>':''}${workoutTop(w)}
   ${focusWorkout(w)}
 
-  <div class="card"><button class="btn ${w.items.length?"ghost":"acc"} wide" ${w.atHome?'data-home7':'data-gym-open="1"'}>＋ ${w.atHome?'Добавить упражнение дома':'Мой зал · выбрать упражнение'}</button><details style="margin-top:10px"><summary class="mute">Дополнительно</summary><button class="btn ghost wide" data-tg-open style="margin-top:8px">Каталог Technogym · модели и фото</button><label><span class="lbl">Добавить упражнение</span><select class="fld" id="addEx">${addExOptions()}</select></label></details></div>
+  ${!w.atHome&&w!==S.demo&&!w.items.length&&!Object.keys(S.ex).length?`<section class="card empty9"><h3>Первое упражнение</h3><p class="mute">Укажите название и единицы веса. Фото тренажёра можно добавить позже.</p><button class="btn acc wide" data-new9>Создать упражнение</button><button class="btn wide" data-tg-open>Каталог Technogym</button></section>`:`<div class="card"><button class="btn ${w.items.length?"ghost":"acc"} wide" ${w.atHome?'data-home7':'data-gym-open="1"'}>＋ ${w.atHome?'Добавить упражнение дома':'Мой зал · выбрать упражнение'}</button><details style="margin-top:10px"><summary class="mute">Дополнительно</summary><button class="btn ghost wide" data-tg-open style="margin-top:8px">Каталог Technogym · модели и фото</button><label><span class="lbl">Добавить упражнение</span><select class="fld" id="addEx">${addExOptions()}</select></label></details></div>`}
   ${w===S.demo?'':`<div class="card"><label><span class="lbl">Заметка к тренировке</span><textarea class="fld" data-note="w">${esc(w.note||'')}</textarea></label></div>`}
   ${w===S.demo?'<button class="btn acc wide" data-demoend="1">Закончить показ</button>':`<button class="btn acc wide" data-finish="1">Завершить тренировку</button>
   <p class="mute" style="text-align:center">Всё сохраняется сразу. Если закроете приложение, тренировка останется открытой.</p>
@@ -1808,7 +1831,7 @@ function vItem(w,it,ix){
    </div>${cardioClock(c,ix)}</div>`}
   return `<div class="card">${head}
    ${setHistory(w,it,ix)}
-   ${it.sets?.length?`<div class="r3Last"><span>Последний подход</span><b>${esc(nf(it.sets.at(-1).w))} ${esc(unitOf(e))} × ${esc(it.sets.at(-1).r)}</b></div>`:''}
+   ${it.sets?.length?`<button class="r3Last edit9" data-revise="${ix}:${it.sets.length-1}"><span>Последний подход</span><b>${esc(nf(it.sets.at(-1).w))} ${esc(unitOf(e))} × ${esc(it.sets.at(-1).r)}</b><span>Изменить</span></button>`:''}
    <div class="r3Dock"><div class="ent">
     <div><span class="lbl">Вес, ${esc(unitOf(e))}</span><div class="step"><button data-st="${ix}:w:-">−</button><input inputmode="decimal" data-dw="${ix}" value="${esc(nf(d.w))}" aria-label="Вес"><button data-st="${ix}:w:+">+</button></div></div>
     <div><span class="lbl">Повторы</span><div class="step"><button data-st="${ix}:r:-">−</button><input inputmode="numeric" data-dr="${ix}" value="${esc(d.r)}" aria-label="Повторы"><button data-st="${ix}:r:+">+</button></div></div>
@@ -2954,7 +2977,8 @@ function closeMeal(fromHistory=false){
 function mealPick(scan=false){
   blurMealInput();
   const d=curDay(),day=S.days[d],g=$('#dlg');
-  g.innerHTML=`<div class="dl"><h3>${scan?'Штрихкод · выбери приём':'Куда добавить еду?'}</h3><p class="mute" style="margin:4px 0 0">${scan?'После выбора откроется сканер.':'Откроется список приёма — можно добавить несколько продуктов подряд.'}</p>${MEALS.map(m=>{const l=(day?.food||[]).filter(f=>f.meal===m),q=sum(l);return `<button class="mpick" ${scan?'data-scan-next':''} data-mealadd="${esc(m)}"><span><b>${esc(m)}</b><small>${l.length?l.length+' '+mWord(l.length)+' · '+n0(q.kcal)+' ккал':'пока пусто'}</small></span><span class="mchev">›</span></button>`}).join('')}<div class="row" style="margin-top:10px"><button class="btn" id="mpx" style="flex:1">Отмена</button></div></div>`;
+  const main=['Завтрак','Обед','Ужин','Перекус','Напитки'],ordered=[...main,...MEALS.filter(m=>!main.includes(m))];
+  g.innerHTML=`<div class="dl"><h3>${scan?'Штрихкод · приём пищи':'Куда добавить еду?'}</h3><p class="mute">${d===today()?'Сегодня, ':''}${esc(dm(d))}${scan?' · Затем откроется сканер':''}</p><div class="meals9">${ordered.map(m=>{const l=(day?.food||[]).filter(f=>f.meal===m);return `<button class="mpick" ${scan?'data-scan-next':''} data-mealadd="${esc(m)}"><b>${esc(m)}</b>${l.length?`<small>${cal7()?n0(sum(l).kcal)+' ккал':l.length+' '+mWord(l.length)}</small>`:''}</button>`}).join('')}</div><button class="btn wide" id="mpx">Отмена</button></div>`;
   g.showModal();$('#mpx').onclick=()=>g.close();
 }
 function vMeal(m){
@@ -3192,13 +3216,13 @@ function sugDlg(id,date){
 
 function bodyDlg(date){
   
-  const g=$('#dlg');g.innerHTML=`<form class="dl" method="dialog"><h3>Замеры тела</h3><div class="two"><div ${view6().weight?"":"hidden"}>${inp('bw','Вес, кг','','inputmode="decimal"')}</div>${inp('bt','Талия, см','','inputmode="decimal"')}${Object.entries(tape6).map(([k,l])=>inp(k,l+", см","","inputmode=decimal")).join("")}</div><div style="margin-top:10px">${inp('bd','Дата',date||today(),'type="date" max="'+today()+'"')}</div><p id="be" class="low"></p><div class="row"><button class="btn" type="button" id="bx">Отмена</button><button class="btn acc" id="bo" style="flex:1">Сохранить</button></div></form>`;g.showModal();
-  const fill=()=>{const r=S.body.find(x=>x.date===$('#bd').value);$('#bw').value=nf(r?.weight);$('#bt').value=nf(r?.waist);for(const k of Object.keys(tape6))$('#'+k).value=nf(r?.[k])};
+  const g=$('#dlg');g.innerHTML=`<form class="dl measure9" method="dialog"><h3>Замеры тела</h3><p class="mute">Заполните только то, что измерили.</p><div class="two"><div ${view6().weight?"":"hidden"}>${inp('bw','Вес, кг','','inputmode="decimal"')}</div>${inp('bt','Талия, см','','inputmode="decimal"')}</div><details id="other9"><summary>Другие обхваты</summary><div class="two">${Object.entries(tape6).map(([k,l])=>inp(k,l+", см","","inputmode=decimal")).join("")}</div></details><div style="margin-top:10px">${inp('bd','Дата',date||today(),'type="date" max="'+today()+'"')}</div><p id="be" class="low"></p><div class="row"><button class="btn" type="button" id="bx">Отмена</button><button class="btn acc" id="bo" style="flex:1">Сохранить</button></div></form>`;g.showModal();
+  const fill=()=>{const r=S.body.find(x=>x.date===$('#bd').value);$('#bw').value=nf(r?.weight);$('#bt').value=nf(r?.waist);for(const k of Object.keys(tape6))$('#'+k).value=nf(r?.[k]);$('#other9').open=Object.keys(tape6).some(k=>r?.[k]!=null)};
   fill();$('#bd').disabled=!!date;$('#bd').onchange=fill;
   $('#bx').onclick=()=>g.close();
   $('#bo').onclick=ev=>{ev.preventDefault();const w=view6().weight?val('bw'):null,t=val('bt'),d=$('#bd').value;
     const tape=Object.fromEntries(Object.keys(tape6).map(k=>[k,val(k)]).filter(([,v])=>v!=null));
-    if(!d||d>today()||Object.values(tape).some(v=>!(v>0&&v<400))||(w==null&&t==null&&!Object.keys(tape).length)||(w!=null&&!(w>30&&w<250))||(t!=null&&!(t>40&&t<200))){$('#be').textContent='Проверьте числа.';return}
+    if(!d||d>today()||Object.values(tape).some(v=>!(v>0&&v<400))||(w==null&&t==null&&!Object.keys(tape).length)||(w!=null&&!(w>30&&w<250))||(t!=null&&!(t>40&&t<200))){$('#be').textContent=!d||d>today()?'Выберите сегодняшнюю или прошедшую дату.':w==null&&t==null&&!Object.keys(tape).length?'Введите хотя бы один замер.':'Проверьте вес в кг и обхваты в см.';return}
     const o=S.body.find(b=>b.date===d),b={source:w==null?'Замеры':'Весы',...(o||{}),...tape,id:d,date:d,...(w!=null?{weight:w}:{}),...(t!=null?{waist:t}:{})};if(o){const diff=['weight','waist',...Object.keys(tape6)].filter(k=>o[k]!=null&&o[k]!==b[k]).map(k=>bodyNames[k]+' '+nf(o[k])+' → '+nf(b[k]));
     if(diff.length&&!confirm('Изменить замер '+bodyDate(d)+' · '+(o.source||'Весы')+'?\n'+diff.join('\n')))return}
     S.body=[...S.body.filter(x=>x.date!==d),b];g.close();render();save('body/'+d,b)};
@@ -3438,13 +3462,13 @@ function vBody(){
  return `<div class="bm"><div class="seg">${['Обзор','Динамика','InBody'].map((l,i)=>`<button data-btab="${i}" aria-pressed="${i===u.tab}">${l}</button>`).join('')}</div>
  <div class="bmGrid"><button class="btn acc" data-bodyadd="1">${hi('plus')} Замер</button><button class="btn" data-ibphoto="1">${hi('bmCamera')} InBody</button></div>
  <div class="s6tools"><button class="btn ghost" data-settings6>${hi('tune')} Мои показатели</button>${view6().album?'<button class="btn ghost" data-album6>Мои фото</button>':''}</div>
- ${u.tab===0?personalBlock7():""}${u.tab===0?`<div class="bmLine"><h3>${esc(S.goal?.title||'Мои цели')}</h3><button class="bmLink" data-goaledit="1">Изменить</button></div>
+ ${u.tab===0&&!rows.length?`<section class="card empty9"><h3>Первый замер</h3><p class="mute">${view6().weight?'Запишите вес или обхват талии.':'Запишите обхват талии.'} После второго замера увидите изменения.</p><button class="btn wide" data-goaledit="1">${S.goal?.goal?'Изменить цели':'Задать цели'}</button></section>${personalBlock7()}`:`${u.tab===0?personalBlock7():""}${u.tab===0?`<div class="bmLine"><h3>${esc(S.goal?.title||'Мои цели')}</h3><button class="bmLink" data-goaledit="1">Изменить</button></div>
  <div class="bmGrid">${[...tiles6(),...(u.extra?GF.map(x=>x[0]).filter(k=>showMetric6(k)&&!tiles6().includes(k)):[])].map(k=>bodyTile(rows,k)).join('')}</div>
  <button class="btn ghost wide" data-bmore="1">${u.extra?'Свернуть':'Все показатели'}</button>
  <small>Изменения с прошлого замера. Шкала — прогресс от первого замера вне цели.</small>
  ${bodyReminders()}`:u.tab===1?bodyGraph(rows):bodyCompare(ib)}
  <button class="btn wide" data-bshare="1">${hi('bmShare')} Поделиться прогрессом</button>
- ${u.tab===0?bodyHistory(rows):''}</div>`
+ ${u.tab===0?bodyHistory(rows):''}`}</div>`
 }
 function bodyShare(){
  const rows=bodyRows(),g=$('#dlg');
@@ -4988,6 +5012,7 @@ document.addEventListener('click',ev=>{
   if(d.gymOpen){openGym();return}
   if(d.photo){const e=S.ex[d.photo];const g=$('#dlg');g.innerHTML=`${e.catalogId?gymMedia(e):`<img src="${esc(e.photo)}" alt="">`}<div class="dl"><b>${esc(e.name)}</b>${e.tech?`<p class="mute">${esc(e.tech)}</p>`:''}<button class="btn" onclick="this.closest('dialog').close()">Закрыть</button></div>`;g.showModal();return}
   if(d.start){const p=S.plans.find(x=>x.id===d.start&&!x.done);if(p)startW(p,p.trainer);return}
+  if('new9' in d&&cur()){newEx('normal');return}
   if(d.free){startW(null,d.free==='trainer');return}
   if(d.result){showSession(d.result);S.logJump=d.result;return}
   if('logfilter' in d){S.logFilter=!S.logFilter;render();return}
@@ -5574,15 +5599,18 @@ $('#syncState').onclick=()=>{
     finally{btn.disabled=false;btn.textContent='Обновить сейчас';paintSync()}
   };
 };
-setInterval(paintSync,15000);addEventListener('offline',paintSync);addEventListener('online',paintSync);
+setInterval(paintSync,15000);addEventListener('offline',()=>LOCAL?paintSync():bar());addEventListener('online',()=>LOCAL?paintSync():bar());
 function bar(){
   paintSync();
   const n=Object.keys(queue).length,m=[];
-  if(netErr)m.push(esc(netErr)+(n?' Записи сохранены в телефоне и отправятся позже.':''));
+  const offline=key&&!navigator.onLine;
+  const stored=!n||(!offline&&!netErr)||same(LS.get('queue'),queue);
+  if(offline)m.push(!stored?'Не все изменения сохранены. Не закрывайте дневник до отправки.':n?'Сохранено на телефоне. В очереди на отправку: '+n+'.':'Без сети можно вести дневник. Изменения сохранятся на телефоне.');
+  if(netErr&&(!offline||netErr!=='Нет связи.'))m.push(esc(netErr)+(n&&stored&&!offline?' Записи сохранены в телефоне и отправятся позже.':''));
   if(notice)m.push(esc(notice));
   if(catalogPending)m.push('Каталог загружается: осталось '+catalogPending+' товаров. Дневник уже доступен.');
   for(const f of badFiles)m.push('<b>Запись не показана:</b> '+esc(f)+' не читается.');
-  $('#errs').innerHTML=m.map(x=>`<div class="warn">${x}</div>`).join('');
+  $('#errs').innerHTML=m.map((x,i)=>`<div class="${offline&&!i?'off9':'warn'}">${x}</div>`).join('');
 }
 /* На экране: данные из хранилища плюс то, что ещё не отправлено. */
 function apply(){
@@ -5663,7 +5691,7 @@ async function send(path){
   throw {status:409};
 }
 async function flush(){
-  if(flushing||!key)return;flushing=true;
+  if(flushing||!key||!navigator.onLine)return;flushing=true;
   try{let p;while((p=Object.keys(queue).sort()[0]))await send(p)}
   catch(e){netErr=why(e)}
   finally{flushing=false;bar()}
@@ -5768,10 +5796,10 @@ async function loadPics(){
 }
 function login(msg){
   S.db=null;$('#sections').hidden=$('#subtabs').hidden=true;$('#sub').textContent='Подключение';
-  $('#app').innerHTML=`<form class="card" id="keyf"><h2>Подключить телефон</h2><p class="mute">Вставьте ключ GitHub для хранилища trenirovki-data. Он сохранится только на этом устройстве.</p>
-   ${msg?`<div class="warn">${esc(msg)}</div>`:''}<label><span class="lbl">Ключ</span><input class="fld" id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  $('#app').innerHTML=`<form class="card" id="keyf"><h2>Подключить телефон</h2><p class="mute">Вставьте ключ GitHub для закрытого хранилища trenirovki-data. Он сохранится только на этом устройстве.</p>
+   ${msg?`<div class="warn">${esc(msg)}</div>`:''}<label><span class="lbl">Ключ</span><input class="fld" id="key" required type="password" aria-label="Ключ GitHub" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
    <button class="btn acc wide" style="margin-top:12px">Подключить</button></form>`;
-  $('#keyf').onsubmit=async ev=>{ev.preventDefault();const v=$('#key').value.trim();if(!v)return;key=v;$('#sub').textContent='Проверяю ключ…';
+  $('#keyf').onsubmit=async ev=>{ev.preventDefault();const v=$('#key').value.trim();if(!v){$('#key').focus();return}key=v;$('#sub').textContent='Проверяю ключ…';
     try{await ghPull();LS.set('key',key);S.db=ghDb;apply();$('#app').innerHTML='';route();flush()}catch(e){const t=why(e);key=null;netErr='';bar();login(e?.status===401?'Ключ не подходит. Скопируйте его целиком.':t)}};
 }
 document.addEventListener('click',ev=>{
