@@ -292,7 +292,11 @@ body.mealview nav{display:none}
 .mqty button{width:28px;height:38px;border:0;background:var(--bg);color:var(--ink);font-size:19px;line-height:1;padding:0;min-height:0}
 .mqty input{width:48px;height:38px;border:0;background:var(--card);color:var(--ink);text-align:center;font-weight:700;font-size:14px;padding:0}
 .mfk{grid-column:3;grid-row:1 / span 2;text-align:right;font-weight:800;font-size:15px;white-space:nowrap}
-.mqnone{grid-column:2 / span 2;grid-row:1 / span 2;color:var(--mute);font-size:13px;text-align:right}
+.mfrow :is(.mqty,.mfk){grid-row:1}
+.mfdetail{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.mfrow .mfname{overflow-wrap:anywhere}
+.mfremove{flex:none;min-height:44px;padding:0 8px;background:transparent;border:0;color:var(--bad);font:inherit;font-size:14px;font-weight:600}
+.mqnone{grid-column:2;grid-row:1;color:var(--mute);font-size:13px;text-align:right}
 .mvhint{margin:12px 0 0;font-size:12.5px}
 .mvempty{padding:12px 0;margin:0}
 .mprec .chips{margin-top:4px}
@@ -3084,7 +3088,7 @@ function vMeal(m){
    ${undoLine(d,m,l)}
    ${!l.length||S.shelf==='fav'?shelf5(qt):''}
    <div class="mvlabel"><b>В приёме</b><span>граммы можно менять сразу</span></div>
-   <div class="mflist">${l.length?l.map(f=>{const meta=[qtyTxt(f),'Б '+n1(f.p),'Ж '+n1(f.f),'У '+n1(f.c)].filter(Boolean).join(' · ');return `<div class="mfrow"><button class="mfname" data-food="${esc(f.id)}">${esc(f.name)}</button><div class="mfmeta">${esc(meta)}</div>${f.qty!=null?`<div class="mqty"><button type="button" data-mdec="${esc(f.id)}" aria-label="Уменьшить количество">−</button><input data-mq="${esc(f.id)}" inputmode="decimal" value="${esc(nf(f.qty))}" aria-label="Количество: ${esc(f.name)}"><button type="button" data-minc="${esc(f.id)}" aria-label="Увеличить количество">＋</button></div>`:'<div class="mqnone">без количества</div>'}<div class="mfk">${n0(f.kcal)}</div></div>`}).join(''):'<p class="mute mvempty">Пока пусто. Найдите продукт выше или нажмите «＋», чтобы добавить новый.</p>'}</div>
+   <div class="mflist">${l.length?l.map(f=>{const meta=[qtyTxt(f),'Б '+n1(f.p),'Ж '+n1(f.f),'У '+n1(f.c)].filter(Boolean).join(' · ');return `<div class="mfrow"><button class="mfname" data-food="${esc(f.id)}">${esc(f.name)}</button>${f.qty!=null?`<div class="mqty"><button type="button" data-mdec="${esc(f.id)}" aria-label="Уменьшить количество">−</button><input data-mq="${esc(f.id)}" inputmode="decimal" value="${esc(nf(f.qty))}" aria-label="Количество: ${esc(f.name)}"><button type="button" data-minc="${esc(f.id)}" aria-label="Увеличить количество">＋</button></div>`:'<div class="mqnone">без количества</div>'}<div class="mfk">${n0(f.kcal)}</div><div class="mfdetail"><div class="mfmeta">${esc(meta)}</div><button type="button" class="mfremove" data-remove-serving="${esc(f.id)}" aria-label="Удалить ${esc(f.name)} из приёма пищи">Удалить</button></div></div>`}).join(''):'<p class="mute mvempty">Пока пусто. Найдите продукт выше или нажмите «＋», чтобы добавить новый.</p>'}</div>
 
    ${l.length&&S.shelf!=='fav'?shelf5(qt):''}
    <div class="mealbar"><button class="btn acc wide" data-mealdone="1">Готово</button></div>
@@ -4347,6 +4351,18 @@ function moveServing(d,row,m){
  S.mealsOpen[d+'|'+m]=true;
  mutDay(d,day=>{day.food.find(x=>x.id===row.id).meal=m})
 }
+function confirmServingRemoval(id){
+ const d=curDay(),row=S.days[d]?.food.find(f=>f.id===id);
+ if(!row||S.meal&&S.meal!==row.meal)return;
+ const snapshot=JSON.stringify(canon(row));
+ const g=showDish(dishHead('Удалить из дневника?')+`<p><b>${esc(row.name)}</b> ${esc(qtyTxt(row))}</p><p class="mute">${esc(row.meal)} · ${esc(dm(d))}</p><div class="touchActions"><button type="button" class="btn" data-dismiss>Отмена</button><button type="button" class="btn del" id="removeServingOk">Удалить</button></div>`);
+ $('#removeServingOk').onclick=()=>{
+  g.close();
+  const current=S.days[d]?.food.find(f=>f.id===id);
+  if(curDay()!==d||!current||JSON.stringify(canon(current))!==snapshot)return feedback('Запись изменилась. Откройте её снова.');
+  mutDay(d,x=>{x.food=x.food.filter(f=>f.id!==id)})
+ }
+}
 function servingPanel(id,move=false){
  const d=curDay(),row=S.days[d]?.food.find(x=>x.id===id);if(!row)return;
  const g=showDish(dishHead(row.name)+`<div class="f5meta"><span>${esc(row.meal)} · ${esc(qtyTxt(row))}</span><button class="chip" id="star5"></button></div><div id="f5panel"></div>`);
@@ -4359,7 +4375,8 @@ function servingPanel(id,move=false){
  if(move)return choose();
  const step=gramUnit(row)?10:1;
  panel.innerHTML=(row.qty>0?`<div class="step pickStep"><button id="f5less">−</button><input inputmode="decimal" id="f5qty" aria-label="Количество, ${esc(row.unit)}" value="${nf(row.qty)}"><button id="f5more">＋</button></div><p id="f5total" class="mute"></p><button id="f5ok" class="btn acc wide">Сохранить количество</button>`:'')+
- `<div class="f5grid"><button class="btn" id="f5move">Перенести</button><button class="btn" id="f5again">Повторить</button><button class="btn ghost wide" id="f5edit">Изменить продукт</button></div>`;
+ `<div class="f5grid"><button class="btn" id="f5move">Перенести</button><button class="btn" id="f5again">Повторить</button><button class="btn ghost wide" id="f5edit">Изменить продукт</button><button class="btn ghost del wide" id="f5remove">Удалить из дневника</button></div>`;
+ $('#f5remove').onclick=()=>confirmServingRemoval(id);
  $('#f5move').onclick=choose;$('#f5again').onclick=()=>foodActions(id,true);$('#f5edit').onclick=()=>{g.close();foodDlg(id)};
  if(!(row.qty>0))return;
  const input=$('#f5qty'),ok=$('#f5ok'),qty=()=>val('f5qty');
@@ -4997,6 +5014,7 @@ document.addEventListener('click',ev=>{
   if(d.dishId){const x=S.favorites.find(x=>x.id===d.dishId);if(x)repeatDish(curDay(),x.title,x.items,S.meal);return}
   if(d.prod){const p=S.products.find(x=>x.id===d.prod);if(p)portionPick(p,productFood(p));return}
   if(d.prior){portionPick(null,S.days[d.fromDay]?.food?.find(f=>f.id===d.prior));return}
+  if(d.removeServing){confirmServingRemoval(d.removeServing);return}
   if('undoFood' in d){
     const u=S.undoFood;if(!u||u.d!==curDay()||u.m!==S.meal)return;
     S.undoFood=null;
@@ -5272,7 +5290,7 @@ function tapFeedback(){
  if(SET.get().haptic&&document.visibilityState==='visible')try{navigator.vibrate?.(18)}catch{}
 }
 function gestureGuide(){return `<div class="touchGuide">
- ${[['Главная','Удерживай карточку, чтобы настроить порядок, видимость и размер.'],['Дата или период','Листай влево и вправо для смены даты.'],['Карточка упражнения','Смахни влево к следующему, вправо к предыдущему. Подход не запишется.'],['Вес, повторы и порция','Удерживай «+» или «−», чтобы менять число быстрее.'],['Продукт','Удерживай или смахни влево для действий. Вправо — повторить с проверкой.'],['Порядок упражнений','Открой «Список» → «Изменить порядок». Перетащи за ручку.'],['Обновление','Потяни верхнюю шапку вниз в начале страницы.'],['Окна','Потяни вниз за ручку, чтобы закрыть.'],['Начало раздела','Ещё раз нажми на активную вкладку.']].map(([t,s])=>`<p><b>${t}</b><br>${s}</p>`).join('')}</div>`;
+ ${[['Главная','Удерживай карточку, чтобы настроить порядок, видимость и размер.'],['Дата или период','Листай влево и вправо для смены даты.'],['Карточка упражнения','Смахни влево к следующему, вправо к предыдущему. Подход не запишется.'],['Вес, повторы и порция','Удерживай «+» или «−», чтобы менять число быстрее.'],['Продукт','Смахни влево, чтобы удалить, вправо — повторить. Оба действия требуют подтверждения. Удерживай для других действий.'],['Порядок упражнений','Открой «Список» → «Изменить порядок». Перетащи за ручку.'],['Обновление','Потяни верхнюю шапку вниз в начале страницы.'],['Окна','Потяни вниз за ручку, чтобы закрыть.'],['Начало раздела','Ещё раз нажми на активную вкладку.']].map(([t,s])=>`<p><b>${t}</b><br>${s}</p>`).join('')}</div>`;
 }
 function touchControls(s){
  return `<h3>Управление</h3>
@@ -5484,7 +5502,7 @@ document.addEventListener('pointermove',e=>{
    if(t.el.matches('.fxActive')){
     const w=cur(),it=w?.items[cursorFor(w).index+dir];
     label=it?exName(it.ex):dir<0?'Первое упражнение':'Последнее упражнение'
-   }else if(t.product)label=dir<0?'Повторить порцию…':'Действия с продуктом';
+   }else if(t.product)label=dir<0?'Повторить порцию…':'Удалить из дневника?';
    else label=(dir<0?'Предыдущий':'Следующий')+(t.el.matches('.rvNav')?' период':' день')
   }
   hint.hidden=!label;hint.textContent=(dir<0?'← ':'')+label+(dir>0?' →':'');
@@ -5503,7 +5521,7 @@ document.addEventListener('pointerup',e=>{
   t.used=true;touchRefresh()
  }else if(!t.used&&!t.step&&!t.pull&&Math.abs(dx)>58&&Math.abs(dx)>1.7*Math.abs(dy)){
   t.used=true;
-  if(t.product&&t.food)foodActions(t.food,dx>0);
+  if(t.product&&t.food){if(dx<0)confirmServingRemoval(t.food);else foodActions(t.food,true)}
   else if(el.matches('.fxActive')){
    const w=cur();if(w){const ix=cursorFor(w).index+dir;
     if(w.items[ix])workoutAction(w,{switch:String(ix)});else feedback(dir<0?'Первое упражнение':'Последнее упражнение')}
