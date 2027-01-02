@@ -1566,8 +1566,23 @@ const wmark=s=>s.loggedAt||Object.values(s).find(v=>v?.loggedAt)?.loggedAt;
 const wstamp=s=>wmark(s)?`<small style="display:block;font-weight:500;color:var(--mute)">${whm(wmark(s))}</small>`:'';
 function cardioClock(c,ix){
   const running=c.start&&!c.end;
-  return `<div style="margin-top:12px">${c.end?`<b>${wspan(c.start,c.end)}</b> · ${nf(Math.round((c.end-c.start)/6000)/10)} мин`:
-    `<button class="btn wide ${running?'acc':''}" data-clock="${ix}">${running?'Остановить · старт в '+whm(c.start):'Начать кардио'}</button>`}</div>`
+  return `<div style="margin-top:12px">${c.end?`<b>Кардио завершено</b> · ${wspan(c.start,c.end)}`:
+    `<button class="btn wide ${running?'acc':''}" data-clock="${ix}" data-clock-start="${c.start||''}">${running?'Остановить · старт в '+whm(c.start):'Начать кардио'}</button>`}
+    <small class="mute">Показатели сохраняются при вводе</small></div>`
+}
+function stopCardio(c,now){
+  if(!c?.start||c.end)return;
+  c.end=now;
+  if(!c.min)c.min=Math.max(.1,Math.round((now-c.start)/6000)/10)
+}
+function cardioInput(t){
+  const w=cur(),{cardio,k,wid}=t.dataset,ix=+cardio;
+  if(!w||wid!==w.id||!w.items[ix]||!['min','level','hr','watts'].includes(k))return;
+  const raw=t.value.trim().replace(',','.'),v=raw===''?null:Number(raw);
+  if(v!==null&&(!Number.isFinite(v)||v<0))return;
+  if((w.items[ix].cardio?.[k]??null)===v)return;
+  // Не заменять DOM между нажатием на соседнее поле и получением фокуса.
+  mut(x=>{(x.items[ix].cardio??={})[k]=v},true)
 }
 const watchType=t=>({ELLIPTICAL:'Эллипс',TREADMILL:'Дорожка',WALKING:'Ходьба',RUNNING:'Бег',WEIGHT_MACHINE:'Силовая',CIRCUIT_TRAINING:'Круговая',OTHER_WORKOUT:'Другая тренировка',STATIONARY_BIKING:'Велотренажёр'})[t]||t.replaceAll('_',' ');
 const wclip=(a,b,x,y)=>Math.max(0,Math.min(b,y)-Math.max(a,x));
@@ -1742,11 +1757,19 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
   const d=btn.dataset;
-  if(d.clock!=null&&cur())mut(w=>{
-    const i=w.items[+d.clock],c=i.cardio||={};
-    if(!c.start)c.start=Date.now();
-    else if(!c.end){c.end=Date.now();if(!c.min)c.min=Math.max(.1,Math.round((c.end-c.start)/6000)/10)}
-  });
+  if(d.clock!=null&&cur()){
+    const ix=+d.clock,it=cur().items[ix];
+    if(!it||it.cardio?.end||String(it.cardio?.start||'')!==d.clockStart||cursorFor(cur()).index!==ix)return;
+    btn.disabled=true;
+    mut(w=>{
+      const c=w.items[ix].cardio??={},now=Date.now();
+      if(c.start)stopCardio(c,now);
+      else{
+        for(const item of w.items)stopCardio(item.cardio,now);
+        c.start=now
+      }
+    });
+  }
   if(d.wmanual){
     const w=S.wos.find(x=>x.id===d.wmanual);if(!w)return;
     showDish(dishHead('Средний пульс')+`<label>За тренировку, уд/мин<input class="fld" type="number" min="20" max="260" id="whr" value="${esc(w.hr||'')}"></label><p class="mute">Замеры Samsung останутся отдельно.</p><button class="btn wide acc" id="wok">Сохранить</button>`);
@@ -1845,6 +1868,9 @@ function workoutAction(w,d){
   if('switch' in d){
     const ix=+d.switch;if(!w.items[ix])return true;
     const forward=ix>f.index;
+    const previous=w.items[f.index]?.cardio;
+    if(ix!==f.index&&previous?.start&&!previous.end)
+      mut(x=>stopCardio(x.items[f.index].cardio,Date.now()),true);
     if(ix!==f.index)tapFeedback();
     g.close();chooseItem(w,ix);render();
     if(forward)transitionRest(w,ix);
@@ -1945,7 +1971,7 @@ function vItem(w,it,ix){
    ${last?`<div class="mute">Прошлый раз ${esc(dmS(last.w.date))}${last.split?' · сплит':''}: ${esc(last.cardio?fmtSets({cardio:last.cardio}):fmtSetList(last.sets,last.text||''))}</div>`:''}
    ${e.tech?`<details class="mute"><summary>Техника</summary>${esc(e.tech)}</details>`:''}</div></div>`;
   if(e.kind==='cardio'){const c=it.cardio||{};return `<div class="card">${head}<div class="ent">
-   ${['min:Минуты','level:Уровень','hr:Пульс ср.','watts:Мощность, Вт'].map(p=>{const [k,l]=p.split(':');return `<label><span class="lbl">${l}</span><input class="fld" inputmode="decimal" data-cardio="${ix}" data-k="${k}" value="${esc(c[k]??'')}"></label>`}).join('')}
+   ${['min:Минуты','level:Уровень','hr:Пульс ср.','watts:Мощность, Вт'].map(p=>{const [k,l]=p.split(':');return `<label><span class="lbl">${l}</span><input class="fld" inputmode="decimal" data-wid="${esc(w.id)}" data-cardio="${ix}" data-k="${k}" value="${esc(c[k]??'')}"></label>`}).join('')}
    </div>${cardioClock(c,ix)}</div>`}
   return `<div class="card">${head}
    ${setHistory(w,it,ix)}
@@ -5212,9 +5238,53 @@ function mergeDay(base,mine,other){
   return {day:out,clash};
 }
 
+// Кардио привязано к позиции: в одном плане могут быть два эллипса.
+// Совмещаем только независимые правки одной и той же тренировки.
+function mergeWorkout(base,mine,other){
+  if(!base||!mine||!other||!mine.startedAt||![base,other].every(w=>
+    w.startedAt===mine.startedAt&&w.items?.length===mine.items.length&&
+    w.items.every((it,i)=>it.ex===mine.items[i].ex)))return null;
+  function combine(a,b,c,skip=[]){
+    const out={...c};
+    for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
+      if(skip.includes(k)||same(b[k],a[k])||same(b[k],c[k]))continue;
+      if(!same(c[k],a[k]))return null;
+      if(k in b)out[k]=b[k];else delete out[k]
+    }
+    return out
+  }
+  const result=combine(base,mine,other,['items','updatedBy','updatedAt']);
+  if(!result)return null;
+  result.items=[];
+  for(const [i,b] of mine.items.entries()){
+    const a=base.items[i],c=other.items[i],it=combine(a,b,c,['cardio']);
+    if(!it)return null;
+    if(a.cardio||b.cardio||c.cardio){
+      it.cardio=combine(a.cardio||{},b.cardio||{},c.cardio||{});
+      if(!it.cardio)return null
+    }
+    result.items.push(it)
+  }
+  return result
+}
+
 /* ---------- render ---------- */
+// Не заменять кнопку под пальцем, даже если пришло фоновое обновление.
+let cardioTap=false,cardioTapTimer;
+function finishCardioTap(){
+  if(!cardioTap)return;
+  cardioTap=false;clearTimeout(cardioTapTimer);
+  setTimeout(()=>{if(S.dirty)render()},0)
+}
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('#exerciseArea')||!$('#exerciseArea [data-cardio]'))return;
+  cardioTap=true;clearTimeout(cardioTapTimer);cardioTapTimer=setTimeout(finishCardioTap,2000)
+},true);
+document.addEventListener('click',finishCardioTap,true);
+document.addEventListener('pointercancel',finishCardioTap,true);
 function render(){
   if(!S.db)return;
+  if(cardioTap){S.dirty=true;return}
   if(S.view==='sugar'&&!view6().sugar){S.view='food';history.replaceState(null,'','#food')}
   const a=document.activeElement;if(a&&a.matches('#app input, #app textarea, #app select')){S.dirty=true;return}
   S.dirty=false;
@@ -5253,21 +5323,44 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty)render()},0)
 
 /* ---------- writes ---------- */
 const q={};
-async function saveW(w){const id=w.id;const body={...w};delete body.id;q[id]=(q[id]||Promise.resolve()).then(()=>S.db.doc('workouts/'+id).set(body)).catch(err=>{alertBox(err?.code==='conflict'?'Эту тренировку только что изменил помощник. Показываю его версию, последнее нажатие повторите.':'Не удалось сохранить: '+(err?.code||'приложение на Маке выключено')+'.')});return q[id]}
+function saveW(w,quiet=false){
+  const {id,...body}=w;
+  q[id]=(q[id]||Promise.resolve()).then(()=>S.db.doc('workouts/'+id).set(body,quiet))
+    .then(()=>true).catch(err=>{
+      alertBox(err?.code==='conflict'?'Тренировка изменилась на другом устройстве. Проверьте результат после обновления.':'Не удалось сохранить: '+(err?.code||'приложение на Маке выключено')+'.');
+      return false
+    });
+  return q[id]
+}
 function alertBox(t){const d=$('#dlg');d.innerHTML=`<div class="dl"><p>${esc(t)}</p><button class="btn acc" value="ok" onclick="this.closest('dialog').close()">Понятно</button></div>`;openEntryDialog(d)}
 const cur=()=>S.demo||S.wos.find(w=>w.status==='open');
-function mut(fn){
+function mut(fn,quiet=false){
   const w=cur();if(!w)return;
   const n=w.items.length,c=w===S.demo?w:JSON.parse(JSON.stringify(w));fn(c);
   const added=c.items.length>n;
   if(added){chooseItem(c,c.items.length-1);document.activeElement?.blur()}
   if(w!==S.demo)S.wos[S.wos.findIndex(x=>x.id===w.id)]=c;
-  render();if(w!==S.demo)saveW(c);if(added){if(n)transitionRest(c,c.items.length-1);focusCard()}
+  if(!quiet)render();if(w!==S.demo)saveW(c,quiet);if(added){if(n)transitionRest(c,c.items.length-1);focusCard()}
 }
 function startW(plan,trainer){
-  if(cur())return;const t=today();const id=t+'-'+Math.random().toString(36).slice(2,7);
+  if(cur()){location.hash='today';return}
+  const t=today(),pid=plan?.id&&!plan.template?plan.id:null;
+  // Один ключ на план и день, в том числе при повторном открытии без сети.
+  const id=pid?t+'-plan-'+pid:t+'-'+Math.random().toString(36).slice(2,7);
+  if(pid&&(plan.done||S.wos.some(w=>w.id===id||w.planId===pid&&(w.date===t||w.id===plan.workoutId)))){
+    alertBox('Этот план уже выполнен. Результат есть в истории.');return
+  }
+  if(pid&&!LOCAL){
+    const path='workouts/'+id;
+    const cached=DEVICE10?LS.get('docs10')?.[path]:LS.get('queue')?.[path];
+    if(cached?.data||files[path]&&!queue[path]){
+      alertBox('Этот план уже запускали. Обновите страницу, чтобы открыть запись.');return
+    }
+  }
   const w={id,date:t,...(plan?.atHome?{atHome:true}:{}),title:plan?plan.title:(trainer?'Тренировка с тренером':'Свободная тренировка'),trainer:!!trainer,status:'open',planId:plan?.template?null:plan?.id||null,startedAt:Date.now(),
    items:plan?(plan.items||[]).map(i=>({ex:i.ex,sets:[],...(S.ex[i.ex]?.kind==='split'?{parts:[...(S.ex[i.ex].parts||[])]}:{}),goal:{weight:i.weight??null,sets:i.sets||null,reps:i.reps||null,note:i.note||''}})):[]};
+  // После явного удаления план можно запустить заново с первого упражнения.
+  gymCursor={id,index:0,prev:-1};chooseItem(w,0);
   S.wos.unshift(w);S.view='today';location.hash='today';render();saveW(w);
 }
 
@@ -5375,7 +5468,10 @@ document.addEventListener('click',ev=>{
       $('#yes').disabled=bad;$('#tdCheck').innerHTML=bad?'Введите число больше нуля':sugarWarn({sugarAfter:+v})};
     after.oninput();
     $('#no').onclick=()=>g.close();$('#yes').onclick=async()=>{if(cur()?.id!==w.id){g.close();return}
-      const v=readAfter();g.close();restStop();forgetEntry();const pid=w.planId;mut(c=>{if(v)c.sugarAfter=+v;else if(c.sugarAfter!=null)c.sugarAfter=null;c.status='done';c.finishedAt=Date.now();for(const {cardio:x} of c.items)if(x?.start&&!x.end){x.end=c.finishedAt;x.autoEnd=true}});if(pid){const p=S.plans.find(x=>x.id===pid);if(p){try{await S.db.doc('plans/'+pid).update({done:true,workoutId:w.id})}catch(e){}}}if(S.view==='today'){if(w.date!==today()){showSession(w.id);location.hash='history'}else{render();window.scrollTo(0,0)}if(!g.open)progressDlg(w.id)}};return}
+      const v=readAfter();g.close();restStop();forgetEntry();const pid=w.planId;mut(c=>{if(v)c.sugarAfter=+v;else if(c.sugarAfter!=null)c.sugarAfter=null;c.status='done';c.finishedAt=Date.now();for(const {cardio:x} of c.items)if(x?.start&&!x.end){stopCardio(x,c.finishedAt);x.autoEnd=true}});
+      // Сначала сохранить сам результат, потом привязать его к плану.
+      if(!await q[w.id])return;
+      if(pid){const p=S.plans.find(x=>x.id===pid);if(p){try{await S.db.doc('plans/'+pid).update({done:true,workoutId:w.id})}catch(e){}}}if(S.view==='today'){if(w.date!==today()){showSession(w.id);location.hash='history'}else{render();window.scrollTo(0,0)}if(!g.open)progressDlg(w.id)}};return}
 });
 document.addEventListener('change',ev=>{
   const t=ev.target;if(t.id==='dietType'){t.blur();mutDay(curDay(),x=>{if(t.value==='auto')delete x.type;else x.type=t.value;delete x.kcalTarget});return}if(t.id==='hfx'){S.hfx=t.value;render();return}const w=cur();if(!w)return;const d=t.dataset;
@@ -5384,10 +5480,11 @@ document.addEventListener('change',ev=>{
   if(t.id==='addEx'&&t.value){const id=t.value;mut(c=>{c.items.push({ex:id,sets:[],...(S.ex[id]?.kind==='split'?{parts:[...(S.ex[id].parts||[])]}:S.ex[id]?.kind==='cardio'?{cardio:{}}:{})})});return}
   if(d.sugar){const v=t.value.replace(',','.').trim();mut(c=>{c[d.sugar]=v===''?null:+v;delete c.sugarBeforeId});return}
   if(d.note==='w'){mut(c=>{c.note=t.value});return}
-  if(d.cardio){const ix=+d.cardio;const v=t.value.replace(',','.').trim();mut(c=>{c.items[ix].cardio={...(c.items[ix].cardio||{}),[d.k]:v===''?null:+v}});return}
+  if(d.cardio!=null)return cardioInput(t);
   if(d.dwarm){const dr=S.drafts[w.id+'/'+d.dwarm];dr.warm=t.checked;return}
 });
 document.addEventListener('input',ev=>{const t=ev.target;const w=cur();if(!w)return;const d=t.dataset;
+  if(d.cardio!=null)return cardioInput(t);
   if(d.dw){S.drafts[w.id+'/'+d.dw].w=t.value===''?'':+t.value.replace(',','.')}
   if(d.dr){S.drafts[w.id+'/'+d.dr].r=+t.value||0}
   if(d.sdw||d.sdr){const f=d.sdw||d.sdr;const [ix,pid]=f.split(':');const dr=splitDraft(w,w.items[+ix],+ix);if(d.sdw)dr.parts[pid].w=t.value===''?'':+t.value.replace(',','.');else dr.parts[pid].r=+t.value||0}});
@@ -5778,8 +5875,13 @@ const snap={};
 const put=async(path,data,again)=>{
   pending++;
   try{
-    const r=await fetch('/api/'+path,{method:'PUT',headers:{'Content-Type':'application/json','X-Tren':'1'},body:JSON.stringify({data,rev:revs[path]??null})});
+    const r=await fetch('/api/'+path,{method:'PUT',keepalive:path.startsWith('workouts/')&&JSON.stringify(data).length<16000,headers:{'Content-Type':'application/json','X-Tren':'1'},body:JSON.stringify({data,rev:revs[path]??null})});
     const j=await r.json();
+    if(r.status===409&&path.startsWith('workouts/')&&!again){
+      const f=(await (await fetch('/api/all')).json()).workouts.find(d=>'workouts/'+d.id===path);
+      const merged=f&&mergeWorkout(snap[path],data,f.data);
+      if(merged){revs[path]=f.rev;await put(path,merged,true);last='';return}
+    }
     if(r.status===409&&path.startsWith('days/')&&!again){
       const f=(await (await fetch('/api/all')).json()).days.find(d=>'days/'+d.id===path);
       if(f){const m=mergeDay(snap[path],data,f.data).day;revs[path]=f.rev;await put(path,m,true);last='';return}
@@ -5980,7 +6082,7 @@ async function send(path){
       if(!sha){try{sha=(await api('contents/data/'+path+'.json?ref=main')).sha}catch(y){if(y?.status!==404)throw y;sha=null}}
       if(sha){try{await api('contents/data/'+path+'.json',{method:'DELETE',body:JSON.stringify({message:'Удаление с телефона',sha,branch:'main'})})}
         catch(x){if(x?.status===409||x?.status===422){e.base=null;await new Promise(r=>setTimeout(r,400*(i+1)));continue}if(x?.status!==404)throw x}}
-      if(sha)gone[path]=sha;delete files[path];await saveFiles();
+      if(sha)gone[path]=sha;delete own[path];delete files[path];await saveFiles();
       if(queue[path].n===e.n)delete queue[path];else queue[path].base=null;
       LS.set('queue',queue);return;
     }
@@ -5994,6 +6096,33 @@ async function send(path){
       let rem=null;try{rem=await api('contents/data/'+path+'.json?ref=main')}catch(y){if(y?.status!==404)throw y}
       if(!rem){e.base=null;continue}
       let rd=null;try{rd=JSON.parse(unb64(rem.content))}catch(y){}
+      if(path.startsWith('workouts/')&&rd&&rem.sha!==e.base){
+        const current=queue[path];
+        if(!current.data){current.base=rem.sha;return}
+        // После перезапуска или при одновременном старте на двух устройствах
+        // пустая копия не должна затереть уже записанные показатели.
+        const m=current.data;
+        if(m.planId&&m.planId===rd.planId&&m.startedAt!==rd.startedAt){
+          const hasResults=w=>w.status==='done'||w.note||w.sugarBefore!=null||w.sugarAfter!=null||
+            w.items.some(i=>i.sets?.length||i.text||i.cardio?.end||['min','level','hr','watts'].some(k=>i.cardio?.[k]!=null));
+          if(!hasResults(m)||hasResults(rd)){
+            if(hasResults(m)){
+              await ghPut('conflicts/'+path.replace('/','-')+'-'+Date.now()+'.json',m,null,'Вторая версия тренировки');
+              if(queue[path]!==current)continue
+            }
+            files[path]={sha:rem.sha,data:rd};await saveFiles();
+            if(queue[path]!==current)continue;
+            delete queue[path];LS.set('queue',queue);
+            notice=hasResults(m)?'План запустили дважды. Вторая версия с результатами сохранена в conflicts.':'Этот план уже запущен. Открыта существующая запись.';
+            apply();return
+          }
+        }
+        const merged=mergeWorkout(current.from,m,rd);
+        if(merged){
+          queue[path]={base:rem.sha,from:rd,n:++seq,data:{...merged,updatedBy:'app',updatedAt:stamp()}};
+          LS.set('queue',queue);apply();continue
+        }
+      }
       if(rd&&same(rd,e.data))sha=rem.sha;
       else{
         if(rem.sha!==e.base){
@@ -6007,7 +6136,7 @@ async function send(path){
         await new Promise(r=>setTimeout(r,400*(i+1)));continue;
       }
     }
-    own[path]=e.base;files[path]={sha,data:e.data};await saveFiles();
+    own[path]=e.base;delete gone[path];files[path]={sha,data:e.data};await saveFiles();
     if(queue[path].n===e.n)delete queue[path];else{queue[path].base=sha;queue[path].from=e.data}
     LS.set('queue',queue);if(path.startsWith('days/'))apply();return;
   }
@@ -6019,7 +6148,8 @@ async function flush(){
   catch(e){netErr=why(e)}
   finally{flushing=false;bar()}
 }
-const ghSave=(path,data)=>{
+let cardioFlush;
+const ghSave=(path,data,quiet=false)=>{
   const d={...data,updatedBy:'app',updatedAt:stamp()};
   queue[path]={data:d,base:queue[path]?queue[path].base:files[path]?.sha||null,from:queue[path]?queue[path].from:files[path]?.data||null,n:++seq};
   try{LS.set('queue',queue)}catch(e){return Promise.reject({code:'в телефоне нет места'})}
@@ -6028,9 +6158,12 @@ const ghSave=(path,data)=>{
 const ghDel=path=>{
   queue[path]={data:null,base:queue[path]?queue[path].base:files[path]?.sha||null,from:null,n:++seq};
   try{LS.set('queue',queue)}catch(e){return Promise.reject({code:'в телефоне нет места'})}
-  apply();flush();return Promise.resolve();
+  // Очередь уже сохранена на телефоне. Объединяем только сетевые отправки.
+  if(quiet){clearTimeout(cardioFlush);cardioFlush=setTimeout(flush,650)}
+  else{apply();flush()}
+  return Promise.resolve();
 };
-const ghDb={doc:path=>({delete:()=>ghDel(path),set:d=>ghSave(path,d),update:d=>ghSave(path,{...(queue[path]?.data||files[path]?.data),...d})})};
+const ghDb={doc:path=>({delete:()=>ghDel(path),set:(d,quiet)=>ghSave(path,d,quiet),update:d=>ghSave(path,{...(queue[path]?.data||files[path]?.data),...d})})};
 function validRecord(p,d){
   if(!d||typeof d!=='object')return false;
   const col=p.split('/')[0];
@@ -6050,9 +6183,14 @@ async function ghPull(){
     }
     treePics=ph;await cacheState('photos',ph);loadPics();
     // Удаления определяются полным деревом, не успехом загрузки отдельных файлов.
-    for(const p in files)if(!records[p]&&!queue[p]&&!Object.hasOwn(own,p)){delete files[p];touched=true}
+    for(const p in files)if(files[p]===baseline[p]&&!records[p]&&!queue[p]&&!Object.hasOwn(own,p)){delete files[p];touched=true}
     for(const p in gone)if(records[p]?.sha!==gone[p])delete gone[p];
-    for(const p in own)if(records[p]?.sha!==own[p])delete own[p];
+    for(const p in own){
+      // Список мог быть получен до окончания отправки. Не откатывать
+      // свежую запись по старому списку, в котором её ещё нет.
+      if(files[p]!==baseline[p])continue;
+      if((records[p]?.sha??null)!==own[p])delete own[p]
+    }
     const accept=(p,entry)=>{
       if(gone[p]===entry.sha||Object.hasOwn(own,p)||files[p]!==baseline[p])return;
       files[p]=entry;touched=true;
@@ -6126,7 +6264,7 @@ function chooseStore10(local){
  }catch{alertBox('Браузер не разрешает сохранять данные. Проверьте настройки сайта.')}
 }
 const deviceDb10={doc(path){
- async function write(data){
+ async function write(data,quiet=false){
   try{
    const current=LS.get('docs10')||{}
    if(!same(current[path],files[path]))throw {code:'Запись изменена в другой вкладке. Обновите страницу.'}
@@ -6138,7 +6276,7 @@ const deviceDb10={doc(path){
    apply()
    throw {code:e.code&&typeof e.code==='string'?e.code:'Не удалось сохранить. Проверьте свободное место на устройстве.'}
   }
-  apply()
+  if(!quiet)apply()
  }
  return {set:write,update:d=>write({...files[path]?.data,...d}),delete:()=>write(null)}
 }}
