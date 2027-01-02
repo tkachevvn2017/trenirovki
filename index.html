@@ -1085,6 +1085,37 @@ body:has(#first10[open]){overflow:hidden}
 #first10{scroll-padding-bottom:100px}
 #gear[hidden],#syncState[hidden]{display:none}
 
+#gate11{width:min(100%,500px);max-width:100%;height:100dvh;max-height:100dvh;background:#141518;color:#f5f5f6;margin:auto;border-radius:0;padding:0;border:0}
+#gate11::backdrop{background:#141518}
+html.locked11 body>:not(#gate11),html.cover11 body>*{visibility:hidden!important}
+html.locked11,html.cover11{overflow:hidden;background:#141518}
+html.locked11 body,html.cover11 body{background:#141518}
+#system11[hidden]{display:none}
+.safe11 .homeChoice,.safe11 .btn,.setup10#openSafety11{margin:8px 0;min-height:48px}
+.safe11 .homeChoice{border-radius:16px;padding:14px;border:1px solid #ffffff15;background:#ffffff08}
+.safe11 .homeChoice>svg:first-child,.center11 svg,.label11{color:var(--acc)}
+.safe11 p,.safe11 small,.safe11 .pass11{font-size:14px;line-height:1.45}
+.safe11 small{display:block;color:var(--mute);margin-top:5px}
+.label11{font-weight:700;margin:18px 0 8px;font-size:14px}
+.safe11 .pass11{display:block;margin:14px 0;color:#cbced4}
+.pass11 input{margin-top:6px;font-size:17px;min-height:48px}
+.safe11 .hint11,.ok11{padding:14px;border-radius:16px;font-size:14px;background:#ffffff09;color:#cbcdd2;line-height:1.45}
+.safe11 .ok11{color:#85e5b8;background:#65e6ae12}
+.safe11 .dishfoot{padding:5px 0}
+#gateMsg11,#error11{font-size:14px;line-height:1.4;color:#ffb6a4;overflow-wrap:anywhere}
+#gateMsg11:not(:empty),#error11:not(:empty){margin:12px 0}
+#gate11 .center11{margin:auto 0;text-align:center;padding:24px 0}
+#gate11 .center11 svg{width:86px;height:86px;stroke-width:1.3}
+#gate11 .bottom11,#unlock11{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#gate11 .btn{width:100%;min-height:54px}
+.counts11>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.stats11{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:18px 0}
+.stats11>div{text-align:center;padding:12px 0;background:#ffffff09;border-radius:15px;font-size:clamp(11px,3.1vw,14px);color:#c7c9cf}
+.stats11 b{font-size:23px;color:var(--ink);display:block;margin-bottom:3px}.stats11>div:first-child b{color:var(--acc)}
+#pick11{white-space:normal;overflow-wrap:anywhere}
+#openSafety11{margin:4px 0 0;border:1px solid #ffffff20;color:var(--ink)}
+#openSafety11 svg:first-child{color:var(--acc)}
+.skip11 summary{min-height:44px;padding:13px 0;color:var(--acc);font-weight:600}.skip11 p{overflow-wrap:anywhere}.safe11 .counts11>div{padding:8px 0}.safe11 .hint11{margin:8px 0}.safe11 .dishfoot{padding:2px 0}.safe11 .pass11 input{min-width:0;width:100%}
 .navEx{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:1fr .8fr 1.44fr;gap:7px;background:var(--bg);padding:8px 0 10px}
 .navEx button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:15px;background:light-dark(#fff,#27282c);color:inherit;border:1px solid var(--line);border-radius:14px;min-width:0;min-height:61px;padding:7px 4px;line-height:1.12}
 .navEx small{font-size:12px;color:var(--mute);line-height:1.2;overflow-wrap:anywhere}
@@ -1139,7 +1170,7 @@ body .tdBar .btn[data-switch]:not(.r3Previous){flex:.82;background:#332e1e;borde
 }
 
 </style>
-<dialog id="first10" aria-label="Знакомство и профиль"></dialog><div id="touchNote" role="status" hidden></div><div id="pullHint" role="status" hidden></div><dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
+<dialog id="gate11" aria-label="Вход в дневник"></dialog><dialog id="first10" aria-label="Знакомство и профиль"></dialog><div id="touchNote" role="status" hidden></div><div id="pullHint" role="status" hidden></div><dialog id="dlg"></dialog><div id="rest" hidden></div><input type="file" accept="image/*" capture="environment" id="phIn" hidden>
 <script src="inbody.js"></script>
 <script src="energy.js"></script>
 <script src="technogym.js"></script>
@@ -1196,7 +1227,7 @@ const who=d=>WHO[d?.updatedBy]?`<span class="tag">внёс: ${WHO[d.updatedBy]}<
 
 /* ---------- views ---------- */
 
-const homeIcons={home7:'M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10',
+const homeIcons={history11:'M3 12a9 9 0 1 1 3 7M3 6v6h6m3-5v5l3 2',home7:'M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10',
   pause3:'M8 5v14M16 5v14',resume3:'M6 4l13 8-13 8z',
   expand3:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
   shrink3:'M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5',
@@ -2554,8 +2585,8 @@ function photoStore6(action,key,blob){
   req.onupgradeneeded=()=>req.result.createObjectStore('progress');
   req.onerror=()=>reject(req.error);
   req.onsuccess=()=>{
-   const db=req.result,tx=db.transaction('progress',action==='save'||action==='remove'?'readwrite':'readonly'),store=tx.objectStore('progress');
-   const op=action==='list'?store.getAllKeys():action==='save'?store.put(blob,key):action==='remove'?store.delete(key):store.get(key);
+   const db=req.result,tx=db.transaction('progress',action==='add'||action==='save'||action==='remove'?'readwrite':'readonly'),store=tx.objectStore('progress');
+   const op=action==='list'?store.getAllKeys():action==='add'?store.add(blob,key):action==='save'?store.put(blob,key):action==='remove'?store.delete(key):store.get(key);
    tx.oncomplete=()=>{db.close();resolve(op.result)};tx.onabort=()=>{db.close();reject(tx.error)}
   }
  })
@@ -3286,7 +3317,7 @@ async function lookupBarcode(code,session){
   }catch(e){if(e.name==='AbortError'||session!==bcSession)return;barcodeNotFound(code,session,'Не получилось связаться с базой. Проверьте интернет и попробуйте ещё раз.')}
 }
 function openEntryDialog(g){
- if(g.id==='dlg'){
+ if(g.id==='dlg'||g.id==='gate11'){
   if(document.activeElement?.matches('input,textarea'))document.activeElement.blur();
   const title=g.querySelector('h3,h2')||g.firstElementChild;
   if(title&&!title.matches('input,textarea,button,select')){
@@ -3824,6 +3855,7 @@ function setDlg(){
   const s=SET.get(),g=$('#dlg'),sel=(id,v,l)=>`<select class="fld" id="${id}">${l.map(([x,t])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`,p=S.profile||{},w=latestWeightEntry();
   g.innerHTML=`<form class="dl" method="dialog"><h3>Настройки</h3><p class="mute" style="margin:4px 0 8px">Таймер и напоминания действуют только на этом устройстве.</p>
    <button type="button" class="btn wide setup10" id="openSetup10">${hi('tune')} Профиль и главная ${hi('chev')}</button>
+   <button type="button" class="btn wide setup10" id="openSafety11">${shield11()} Защита и копии ${hi('chev')}</button>
    <button type="button" class="btn wide quick7" data-pref7>Мои цели и дневники</button><button type="button" class="btn wide" data-native8>Виджеты и часы · Android</button><button type="button" data-settings6 class="btn wide">Мои показатели · Сахар и тело</button>
    ${touchControls(s)}
    ${restFields(s)}
@@ -3846,6 +3878,7 @@ function setDlg(){
    <p id="serr" class="low"></p>
    <div class="row"><button class="btn" type="button" id="sx">Отмена</button><button class="btn acc" id="so" style="flex:1">Сохранить</button></div></form>`;openEntryDialog(g);
   wireRest();
+  $('#openSafety11').onclick=()=>{if(sheetDirty&&!confirm('Перейти без сохранения изменений?'))return;safety11()}
   $('#openSetup10').onclick=()=>{if(sheetDirty&&!confirm('Перейти к профилю без сохранения изменений?'))return;g.close();setup10()}
   $('#sx').onclick=()=>g.close();
   $('#so').onclick=async ev=>{ev.preventDefault();
@@ -6153,15 +6186,15 @@ const ghSave=(path,data,quiet=false)=>{
   const d={...data,updatedBy:'app',updatedAt:stamp()};
   queue[path]={data:d,base:queue[path]?queue[path].base:files[path]?.sha||null,from:queue[path]?queue[path].from:files[path]?.data||null,n:++seq};
   try{LS.set('queue',queue)}catch(e){return Promise.reject({code:'в телефоне нет места'})}
-  apply();flush();return Promise.resolve();
-};
-const ghDel=path=>{
-  queue[path]={data:null,base:queue[path]?queue[path].base:files[path]?.sha||null,from:null,n:++seq};
-  try{LS.set('queue',queue)}catch(e){return Promise.reject({code:'в телефоне нет места'})}
   // Очередь уже сохранена на телефоне. Объединяем только сетевые отправки.
   if(quiet){clearTimeout(cardioFlush);cardioFlush=setTimeout(flush,650)}
   else{apply();flush()}
   return Promise.resolve();
+};
+const ghDel=path=>{
+  queue[path]={data:null,base:queue[path]?queue[path].base:files[path]?.sha||null,from:null,n:++seq};
+  try{LS.set('queue',queue)}catch(e){return Promise.reject({code:'в телефоне нет места'})}
+  apply();flush();return Promise.resolve();
 };
 const ghDb={doc:path=>({delete:()=>ghDel(path),set:(d,quiet)=>ghSave(path,d,quiet),update:d=>ghSave(path,{...(queue[path]?.data||files[path]?.data),...d})})};
 function validRecord(p,d){
@@ -6182,6 +6215,19 @@ async function ghPull(){
       const pic=f.path.match(/^photos\/([\w-]+\.jpg)$/);if(pic)ph[pic[1]]=f.sha;
     }
     treePics=ph;await cacheState('photos',ph);loadPics();
+    // Компактные упаковки товаров (data/productpacks/*.json): один файл вместо тысяч.
+    for(const pf of t.tree.filter(f=>/^data\/productpacks\/[\w-]+\.json$/.test(f.path))){
+      try{
+        const cached=await cacheState('pack:'+pf.path);let pack=cached?.sha===pf.sha?cached.data:null;
+        if(!pack){const b=await api('git/blobs/'+pf.sha);pack=JSON.parse(unb64(b.content));if(pack.version!==1||!Array.isArray(pack.items))throw Error('Неверная упаковка товаров');await cacheState('pack:'+pf.path,{sha:pf.sha,data:pack})}
+        for(const it of pack.items){
+          const p='products/'+it.id;
+          if(records[p])continue; // отдельный файл товара важнее упаковки
+          records[p]={sha:it.sha,path:pf.path};
+          if(!Object.hasOwn(own,p)&&gone[p]!==it.sha&&files[p]?.sha!==it.sha){files[p]={sha:it.sha,data:it.data};touched=true}
+        }
+      }catch(e){bad.push(pf.path)}
+    }
     // Удаления определяются полным деревом, не успехом загрузки отдельных файлов.
     for(const p in files)if(files[p]===baseline[p]&&!records[p]&&!queue[p]&&!Object.hasOwn(own,p)){delete files[p];touched=true}
     for(const p in gone)if(records[p]?.sha!==gone[p])delete gone[p];
@@ -6399,6 +6445,369 @@ document.addEventListener('click',ev=>{
   if(!confirm(n?'Есть неотправленные записи: '+n+'. Они останутся в телефоне. Ввести другой ключ?':'Отключить это устройство? Записи останутся в хранилище.'))return;
   localStorage.removeItem('tren.syncAt');syncAt=0;localVersion='';peerAck=null;receiptError=false;localStorage.removeItem('tren.personal7');localStorage.removeItem('tren.starFoods');localStorage.removeItem('tren.key');key=null;paintSync();if(!n){localStorage.removeItem('tren.files');files={};treePics={};saveFiles().catch(()=>{});cacheState('photos',{}).catch(()=>{});caches.delete('tren-photos')}login();
 });
+/* Защита экрана и шифрование файлов — независимые настройки. */
+const enc11=new TextEncoder(),dec11=new TextDecoder('utf-8',{fatal:true})
+const rand11=n=>crypto.getRandomValues(new Uint8Array(n))
+const pack11=a=>btoa(String.fromCharCode(...new Uint8Array(a)))
+const bytes11=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const guardKey11='tren.screen11'
+function policy11(){
+ const s=window.localStorage.getItem(guardKey11)
+ if(!s)return null
+ const p=JSON.parse(s)
+ if(!p?.proof)throw Error()
+ return p
+}
+async function cipher11(pass,salt){
+ const base=await crypto.subtle.importKey('raw',enc11.encode(pass),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function seal11(data,pass,tag){
+ const salt=rand11(16),iv=rand11(12),head=enc11.encode(tag)
+ const box=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:head},await cipher11(pass,salt),enc11.encode(JSON.stringify(data)))
+ return new Blob([head,salt,iv,box],{type:'application/octet-stream'})
+}
+async function unseal11(bytes,pass,tag){
+ const head=enc11.encode(tag),n=head.length
+ if(bytes.length<n+44||!head.every((b,i)=>bytes[i]===b))throw Error()
+ const text=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(n+16,n+28),additionalData:head},await cipher11(pass,bytes.subarray(n,n+16)),bytes.subarray(n+28))
+ return JSON.parse(dec11.decode(text), (k,v)=>{if(['__proto__','constructor','prototype'].includes(k))throw Error();return v})
+}
+async function check11(p,password){
+ try{return await unseal11(bytes11(p.proof),password,'SCREEN11')===true}catch{return false}
+}
+// WebAuthn ES256 signatures are DER; Web Crypto takes fixed-width r || s.
+function rawSig11(sig){
+ const a=new Uint8Array(sig),out=new Uint8Array(64)
+ if(a[0]!==48||a[1]!==a.length-2)throw Error()
+ let j=2
+ for(let k=0;k<2;k++){
+  if(a[j++]!==2)throw Error()
+  let n=a[j++]
+  if(n===33&&a[j]===0){j++;n--}
+  if(!n||n>32||j+n>a.length)throw Error()
+  out.set(a.subarray(j,j+n),32*(k+1)-n);j+=n
+ }
+ if(j!==a.length)throw Error()
+ return out
+}
+async function verify11(cred){
+ const challenge=rand11(32),c=await navigator.credentials.get({publicKey:{challenge,allowCredentials:[{type:'public-key',id:bytes11(cred.id.replaceAll("-","+").replaceAll("_","/"))}],userVerification:'required',timeout:60000}})
+ const r=c.response,client=JSON.parse(dec11.decode(r.clientDataJSON)),a=new Uint8Array(r.authenticatorData)
+ if(c.id!==cred.id||client.type!=='webauthn.get'||client.crossOrigin||client.origin!==location.origin||client.challenge!==pack11(challenge).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')||(a[32]&5)!==5)throw Error()
+ const hash=async v=>new Uint8Array(await crypto.subtle.digest('SHA-256',v))
+ if(!(await hash(enc11.encode(location.hostname))).every((v,i)=>v===a[i]))throw Error()
+ const pub=await crypto.subtle.importKey('spki',bytes11(cred.pub),{name:'ECDSA',namedCurve:'P-256'},false,['verify'])
+ const msg=new Uint8Array([...a,...await hash(r.clientDataJSON)])
+ if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,rawSig11(r.signature),msg))throw Error()
+}
+async function register11(){
+ const c=await navigator.credentials.create({publicKey:{rp:{name:'Тренировки'},user:{id:rand11(32),name:'Дневник',displayName:'Дневник тренировок'},challenge:rand11(32),pubKeyCredParams:[{type:'public-key',alg:-7}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},attestation:'none',timeout:60000}})
+ const cred={id:c.id,pub:pack11(c.response.getPublicKey())}
+ await verify11(cred)
+ return cred
+}
+const field11=(id,title,repeat=false)=>`<label class="pass11">${title}<input class="fld" type="password" autocomplete="${repeat?'new-password':'current-password'}" id="${id}" maxlength="256" spellcheck="false" autocapitalize="off"></label>`
+const pair11=()=>field11('new11','Пароль · минимум 10 символов',true)+field11('again11','Повторите пароль',true)
+const warn11='<div role="alert" id="error11"></div>'
+function pass11(){
+ const p=$('#new11').value
+ if(p.trim().length<10||p!==$('#again11').value){$('#error11').textContent='Введите не менее 10 символов и повторите пароль без ошибок.';return}
+ return p
+}
+let hidden11=0,launch11=null,busy11=false
+function lock11(){
+ const g=$('#gate11')
+ if(g.open)return
+ const p=policy11()
+ if(!p)return
+ document.documentElement.classList.add('locked11')
+ document.querySelectorAll('#dlg input[type=password]').forEach(i=>i.value='')
+ g.innerHTML=`<div class="page10 safe11"><div class="brand10"><i>${hi('gym')}</i> Тренировки</div><div class="center11">${shield11()}<h2>Дневник закрыт</h2><p>Подтвердите вход на этом устройстве.</p></div>
+ ${p.cred?'<button class="btn acc wide" id="bio11">Разблокировать устройством</button>':''}
+ <form id="unlock11">${field11('entry11','Пароль дневника')}<div id="gateMsg11" role="alert"></div><button class="btn wide ${p.cred?'':'acc'}">Открыть дневник</button></form></div>`
+ g.oncancel=e=>e.preventDefault();openEntryDialog(g)
+ async function attempt(bio){
+  if(busy11)return
+  busy11=true
+  const msg=$('#gateMsg11')
+  try{
+   if(bio)await verify11(p.cred)
+   else if(!await check11(p,$('#entry11').value))throw Error()
+   if(!same(p,policy11())||document.hidden)throw Error()
+   g.close();g.replaceChildren();hidden11=0;document.documentElement.classList.remove('locked11','cover11')
+  }catch{msg.textContent=bio?'Не удалось подтвердить вход. Используйте пароль.':'Пароль не подошёл.';$('#entry11').value=''}
+  finally{busy11=false}
+  if(!g.open&&launch11){const go=launch11;launch11=null;go()}
+ }
+ $('#unlock11').onsubmit=e=>{e.preventDefault();attempt(false)}
+ if(p.cred)$('#bio11').onclick=()=>attempt(true)
+}
+function start11(go){
+ try{if(policy11()){launch11=go;lock11()}else go()}catch{$('#app').textContent='Не удалось прочитать настройки. Проверьте доступ к хранилищу браузера.'}
+}
+function hide11(){
+ if(!policy11())return
+ hidden11=hidden11||Date.now()
+ document.documentElement.classList.add('cover11')
+}
+function reveal11(){
+ if(hidden11&&Date.now()-hidden11>=60000&&policy11())lock11()
+ hidden11=0;document.documentElement.classList.remove('cover11')
+}
+document.addEventListener('visibilitychange',()=>document.hidden?hide11():reveal11())
+addEventListener('pagehide',hide11);addEventListener('pageshow',()=>{if(!document.hidden)reveal11()})
+addEventListener('storage',e=>{if(e.key===guardKey11){if($('#gate11').open)location.reload();else if(e.newValue)lock11()}})
+function shield11(){return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5z"/><path d="m8 12 3 3 5-6"/></svg>`}
+$('#dlg').addEventListener('close',()=>{
+ if(!$('#dlg').open&&$('#dlg .safe11'))$('#dlg').replaceChildren()
+})
+function safety11(message=''){
+ const p=policy11(),last=LS.get('export11')
+ const row=(id,icon,title,sub)=>`<button id="${id}" class="homeChoice">${icon}<span><b>${title}</b><small>${sub}</small></span>${hi('chev')}</button>`
+ const g=showDish(dishHead('Защита и копии')+`<div class="safe11">
+ ${message?`<p role="status" class="ok11">${esc(message)}</p>`:''}
+ <div class="label11">Вход на этом устройстве</div>
+ ${row('guard11',shield11(),p?'Блокировка включена':'Защитить вход',p?(p.cred?'Системная проверка или пароль':'По паролю'):'Пароль и системная разблокировка')}
+ ${p?'<button class="btn wide" id="lockNow11">Закрыть дневник сейчас</button>':''}
+ <div class="label11">Резервная копия</div>
+ ${row('export11',hi('plan'),'Создать копию','Скачать зашифрованный файл')}
+ ${row('import11',hi('history11'),'Восстановить из файла','Сначала покажем содержимое')}
+ <p class="mute">${last?'Последняя выгрузка · '+esc(new Date(last).toLocaleString('ru-RU')):'На этом устройстве копию ещё не создавали.'}</p>
+ <p class="hint11">Храните файл отдельно от пароля. Если пароль от копии потеряется, открыть её не получится.</p></div>`)
+ $('#guard11').onclick=guard11
+ if(p)$('#lockNow11').onclick=()=>{g.close();lock11()}
+ $('#export11').onclick=export11;$('#import11').onclick=import11
+}
+function guard11(){
+ const p=policy11()
+ const g=showDish(dishHead('Защита входа')+`<div class="safe11">
+ <p>Пароль потребуется при открытии и после минуты в фоне. Блокировка скрывает экран, сами записи в браузере не шифруются.</p>
+ ${p?field11('old11','Пароль дневника'):pair11()}
+ <label class="setl" id="system11" hidden><span><b>Разблокировка устройством</b><small>Отпечаток, лицо или код экрана. Пароль дневника останется запасным вариантом.</small></span><input type="checkbox" id="useBio11" ${p?.cred?'checked':''}></label>
+ <p class="mute" id="support11">Проверяем доступность системной разблокировки…</p>
+ ${p?'':'<p class="hint11">Запомните пароль. Восстановить его по почте нельзя. Сначала сохраните резервную копию.</p>'}
+ ${warn11}<div class="dishfoot"><button class="btn" id="cancel11">Назад</button><button class="btn acc" id="save11">${p?'Сохранить':'Включить'}</button></div>
+ ${p?'<button class="btn del wide" id="disable11">Отключить блокировку</button>':''}</div>`)
+ $('#cancel11').onclick=()=>safety11()
+ const target=$('#support11'),line=$('#system11')
+ Promise.resolve(window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.()).catch(()=>false).then(ok=>{
+  line.hidden=!ok&&!p?.cred;target.textContent=ok?'При подключении потребуется создать и проверить ключ доступа.':'Системная проверка недоступна. Используйте пароль.'
+ })
+ async function change(disable){
+  const err=$('#error11'),pass=p?$('#old11').value:pass11();if(!pass){if(p)err.textContent='Введите пароль дневника.';return}
+  const bio=$('#useBio11').checked
+  g.querySelectorAll('button').forEach(b=>b.disabled=true)
+  try{
+   if(p&&!await check11(p,pass)){err.textContent='Неверный пароль дневника.';return}
+   const next=disable?null:{proof:p?.proof||pack11(await (await seal11(true,pass,'SCREEN11')).arrayBuffer()),cred:bio?p?.cred||await register11():null}
+   if(!g.open||!err.isConnected||!same(p,policy11())||$('#gate11').open)return
+   if(disable)window.localStorage.removeItem(guardKey11)
+   else window.localStorage.setItem(guardKey11,JSON.stringify(next))
+   safety11(disable?'Блокировка отключена':'Вход защищён')
+  }catch{err.textContent='Не удалось настроить защиту. Проверьте разрешения или выберите только пароль.'}
+  finally{if(err.isConnected)g.querySelectorAll('button').forEach(b=>b.disabled=false)}
+ }
+ $('#save11').onclick=()=>change(false)
+ if(p)$('#disable11').onclick=()=>change(true)
+}
+
+const types11={exercises:'Упражнения',products:'Личные продукты',plans:'Планы',workouts:'Тренировки',days:'Дни питания и сахар',body:'Замеры тела',settings:'Профиль и настройки',journal:'Личный дневник',photos:'Фото прогресса'}
+const limit11=32*1024*1024
+const date11=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&shift(s,0)===s
+const atom11=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(s)&&!Object.hasOwn(Object.prototype,s)&&s!=='prototype'
+const object11=x=>x&&typeof x==='object'&&!Array.isArray(x)
+function read11(){
+ const docs={}
+ if(LOCAL){for(const k of Object.keys(revs))docs[k]=snap[k]}
+ else{
+  const cached=DEVICE10?LS.get('docs10')||{}:files
+  for(const k in cached)docs[k]=cached[k].data
+  for(const k in queue){if(queue[k].data===null)delete docs[k];else docs[k]=queue[k].data}
+ }
+ return docs
+}
+function content11(){
+ const docs=read11()
+ for(const [k,v] of Object.entries(docs))if(/^products\/(au|p5|vv|mg)-/.test(k)&&!v.verified&&!v.uses)delete docs[k]
+ return structuredClone(docs)
+}
+function counts11(rows){
+ return '<div class="counts11">'+Object.entries(types11).map(([k,title])=>{
+  const n=Object.keys(rows).filter(path=>path.startsWith(k+'/')).length
+  return n?`<div><span>${title}</span><b>${n}</b></div>`:''
+ }).join('')+'</div>'
+}
+function valid11(path,d){
+ const [c,id,...extra]=path.split('/')
+ if(!Object.hasOwn(types11,c)||!atom11(id)||extra.length)return false
+ if(c==='photos')return date11(id)&&typeof d==='string'&&d.length<6000000&&d.startsWith('/9j/')&&/^[A-Za-z0-9+/]+={0,2}$/.test(d)
+ if(!object11(d))return false
+ if(c==='journal')return date11(id)&&Object.entries(d).every(([k,v])=>k==='period'?v===true:['energy','mood','tired'].includes(k)&&[0,1,2].includes(v))
+ if(!validRecord(path,d))return false
+ if(['body','days'].includes(c)&&(!date11(id)||d.date!==id))return false
+ if(c==='settings'&&!['favorites','profile','nutrition','body'].includes(id)&&!kitchenId(id))return false
+ if(c==='settings'&&id==='profile'&&(!['m','f'].includes(d.sex)||!Number.isFinite(d.age)||!Number.isFinite(d.heightCm)))return false
+ if(c==='days'&&![...d.food,...d.sugar].every(x=>object11(x)&&(!x.id||/^[\w.:-]{1,150}$/.test(x.id))))return false
+ if(c==='workouts'&&(!date11(d.date)||!['done','open'].includes(d.status)))return false
+ if(c==='plans'&&d.date!=null&&!date11(d.date))return false
+ if((c==='workouts'||c==='plans')&&!d.items.every(x=>object11(x)&&atom11(x.ex)&&(!x.parts||Array.isArray(x.parts)&&x.parts.every(atom11))&&(c==='plans'||x.sets==null||Array.isArray(x.sets)&&x.sets.every(object11))))return false
+ if(c==='exercises'&&((d.photo&&!/^\/photos\/[\w-]+\.jpg$/.test(d.photo))||(d.parts&&(!Array.isArray(d.parts)||!d.parts.every(atom11)))))return false
+ return true
+}
+function validArchive11(x){
+ return x?.version===1&&Number.isSafeInteger(x.when)&&x.when>0&&x.when<8640000000000000&&object11(x.rows)&&Object.keys(x.rows).length>0&&Object.entries(x.rows).every(([path,d])=>valid11(path,d))
+}
+function export11(){
+ const g=showDish(dishHead('Создать копию')+`<div class="safe11">
+ <p>Записи дневника, планы, упражнения, личные продукты, профиль и цели. Без ключей доступа, фото тренажёров и полного каталога магазинов.</p>
+ <label class="setl"><span>Самочувствие и цикл</span><input type="checkbox" id="private11"></label>
+ <label class="setl"><span>Фото прогресса</span><input type="checkbox" id="photos11"></label>
+ <p class="hint11">Придумайте отдельный пароль для файла. Он не сохраняется в приложении.</p>
+ ${pair11()}${warn11}<div class="dishfoot"><button class="btn" id="cancel11">Назад</button><button class="btn acc" id="make11">Создать файл</button></div></div>`)
+ $('#cancel11').onclick=()=>safety11()
+ $('#make11').onclick=async e=>{
+  const pass=pass11();if(!pass)return
+  const err=$('#error11'),button=e.currentTarget,privateLog=$('#private11').checked,photos=$('#photos11').checked
+  button.disabled=true;err.textContent='Готовим файл…'
+  try{
+   const policy=policy11()
+   if(policy&&await check11(policy,pass)){err.textContent='Используйте другой пароль для файла.';return}
+   if(!button.isConnected||!g.open||$('#gate11').open)return
+   await Promise.all([...Object.values(q),...Object.values(qd)])
+   if(LOCAL)await pull()
+   if(pending||localBad||LOCAL&&macState==='lost'||badFiles.length||pulling||flushing||!LOCAL&&!DEVICE10&&(!syncAt||netErr||catalogPending)){err.textContent='Дождитесь успешного обмена и повторите.';return}
+   const rows=content11()
+   if(privateLog)for(const [date,val] of Object.entries(log7()))rows['journal/'+date]=val
+   if(photos){
+    let bytes=0
+    for(const date of await photoStore6('list')){
+     const blob=await photoStore6('get',date)
+     if((bytes+=blob.size)>limit11*.7)throw RangeError()
+     rows['photos/'+date]=await blob64(blob)
+    }
+   }
+   if(!Object.keys(rows).length){err.textContent='В дневнике пока нет записей для копии.';return}
+   const data={version:1,when:Date.now(),rows}
+   if(!validArchive11(data)){err.textContent='Не все записи удалось проверить. Копия не создана.';return}
+   const box=await seal11(data,pass,'TREN-BACKUP-11')
+   if(box.size>limit11)throw RangeError()
+   if(!err.isConnected||!g.open||$('#gate11').open)return
+   const url=URL.createObjectURL(box)
+   const dlg=showDish(dishHead('Копия готова')+`<div class="safe11"><p class="ok11">Файл зашифрован · ${Math.ceil(box.size/1024)} КБ</p>${counts11(rows)}
+   <p class="mute">Сохраните файл и проверьте его через «Восстановить из файла». До подтверждения дневник не изменится.</p>
+   <div class="dishfoot"><button class="btn" id="cancel11">Назад</button><a class="btn acc" id="download11" download="trenirovki-${today()}.tren" href="${url}">Скачать</a></div></div>`)
+   const clear=()=>URL.revokeObjectURL(url)
+   dlg.addEventListener('close',clear,{once:true})
+   $('#cancel11').onclick=()=>{clear();safety11()}
+   $('#download11').onclick=()=>{store7('export11',Date.now());setTimeout(()=>{if($('#download11'))safety11('Проверьте файл в загрузках')},450)}
+  }catch(x){err.textContent=x instanceof RangeError?'Файл больше 32 МБ. Попробуйте без фотографий.':'Не удалось создать копию. Проверьте доступ к данным.'}
+  finally{button.disabled=false}
+ }
+}
+function import11(){
+ const g=showDish(dishHead('Восстановить из файла')+`<div class="safe11"><p>Выберите свою копию с расширением .tren. Файл откроется на этом устройстве.</p>
+ <input id="file11" type="file" accept=".tren,application/octet-stream" hidden><button class="btn wide" id="pick11">Выбрать файл</button>
+ ${field11('secret11','Пароль от копии')}<p class="hint11">Сначала проверим файл и сравним его с дневником. Записи не изменятся.</p>${warn11}
+ <div class="dishfoot"><button class="btn" id="cancel11">Назад</button><button class="btn acc" id="inspect11">Проверить</button></div></div>`)
+ $('#cancel11').onclick=()=>safety11()
+ const input=$('#file11'),pick=$('#pick11')
+ pick.onclick=()=>input.click()
+ input.onchange=()=>{pick.textContent=input.files[0]?.name||'Выбрать файл'}
+ $('#inspect11').onclick=async e=>{
+  const file=input.files[0],pass=$('#secret11').value,err=$('#error11'),b=e.currentTarget
+  if(!file||!pass||file.size>limit11){err.textContent='Нужны файл до 32 МБ и пароль от него.';return}
+  b.disabled=true;err.textContent='Проверяем копию…'
+  try{
+   const data=await unseal11(new Uint8Array(await file.arrayBuffer()),pass,'TREN-BACKUP-11')
+   if(!validArchive11(data))throw Error()
+   if(err.isConnected&&g.open&&!$('#gate11').open)await preview11(data)
+  }catch{err.textContent='Не удалось открыть копию. Проверьте пароль и целостность файла.'}
+  finally{b.disabled=false}
+ }
+}
+async function compare11(rows){
+ const current=read11(),add={},journal=log7()
+ const photos=new Set(Object.keys(rows).some(k=>k.startsWith('photos/'))?await photoStore6('list'):[])
+ let duplicates=0,conflicts=0
+ const skip=[]
+ let open=Object.values(current).some(x=>x.status==='open')
+ for(const [k,v] of Object.entries(rows)){
+  const [c,id]=k.split('/')
+  const old=c==='journal'?journal[id]:c==='photos'?(photos.has(id)?await blob64(await photoStore6('get',id)):undefined):current[k]
+  if(old!==undefined){
+   // The Mac server stamps each restored document with a new author and time.
+   const payload=x=>{if(!object11(x))return x;const {updatedAt,updatedBy,...rest}=x;return rest}
+   if(same(payload(old),payload(v)))duplicates++;else{conflicts++;skip.push(k)}
+   continue
+  }
+  if(queue[k]||c==='workouts'&&v.status==='open'&&open){conflicts++;skip.push(k);continue}
+  if(c==='workouts'&&v.status==='open')open=true
+  add[k]=v
+ }
+ return {add,duplicates,conflicts,skip}
+}
+async function preview11(data){
+ const old=$('#error11'),plan=await compare11(data.rows)
+ if(!old?.isConnected||!$('#dlg').open||$('#gate11').open)return
+ const n=Object.keys(plan.add).length
+ const g=showDish(dishHead('Проверка копии')+`<div class="safe11">
+ <div class="ok11">Файл открыт · ${esc(new Date(data.when).toLocaleDateString('ru-RU'))}</div>
+ <div class="stats11"><div><b>${n}</b>Добавим</div><div><b>${plan.duplicates}</b>Совпало</div><div><b>${plan.conflicts}</b>Пропустим</div></div>
+ ${n?'<b>Новые записи</b>'+counts11(plan.add):'<p>Новых записей нет.</p>'}
+ ${plan.skip.length?`<details class="skip11"><summary>Что пропустим · ${plan.skip.length}</summary>${plan.skip.map(k=>{const [c,id]=k.split('/');return '<p>'+esc(types11[c])+' · '+esc(date11(id)?dm(id):id)+'</p>'}).join('')}</details>`:''}
+ <p class="hint11">${!n?'':DEVICE10||LOCAL&&macState==='off'?'Только на этом устройстве. ':'Новые записи синхронизируются с Маком и телефоном. '}Существующие записи не изменятся.${plan.skip.some(k=>k.startsWith('days/'))?' Если день уже есть, отдельные блюда и замеры из него не добавятся.':''}</p>
+ ${!DEVICE10&&Object.keys(plan.add).some(k=>/^(journal|photos)\//.test(k))?'<p class="mute">Личный дневник и фото останутся на устройстве.</p>':''}
+ ${warn11}<div class="dishfoot"><button class="btn${n?'':' acc wide'}" id="cancel11">${n?'Отмена':'Готово'}</button>${n?`<button class="btn acc" id="restore11">Добавить · ${n}</button>`:''}</div></div>`)
+ $('#cancel11').onclick=()=>safety11()
+ if(!n)return
+ $('#restore11').onclick=async e=>{
+  const err=$('#error11'),b=e.currentTarget
+  b.disabled=true;$('#cancel11').disabled=true
+  let count=0
+  try{
+   if(LOCAL)await pull()
+   if(pending||pulling||flushing||localBad||LOCAL&&macState==='lost'||!LOCAL&&!DEVICE10&&(!navigator.onLine||netErr||!syncAt||badFiles.length||catalogPending||Object.keys(queue).length)){
+    err.textContent='Дождитесь завершения синхронизации и повторите.';b.disabled=false;return
+   }
+   if(!same(await compare11(data.rows),plan)){await preview11(data);return}
+   if(!g.open||!err.isConnected||$('#gate11').open)return
+   const records=Object.entries(plan.add).sort(([a,x],[b,y])=>Object.keys(types11).indexOf(a.split('/')[0])-Object.keys(types11).indexOf(b.split('/')[0])||Number(x.kind==='split')-Number(y.kind==='split'))
+   const docs=records.filter(([k])=>!k.startsWith('journal/')&&!k.startsWith('photos/'))
+   if(DEVICE10){
+    const current=LS.get('docs10')||{}
+    for(const [k,d] of docs){if(current[k])throw Error();current[k]={data:d}}
+    LS.set('docs10',current);files=current;apply();count+=docs.length
+   }else for(const [k,d] of docs){
+    if(!err.isConnected||!g.open||$('#gate11').open||(LOCAL?Object.hasOwn(revs,k):!!files[k]||!!queue[k]))throw Error()
+    err.textContent='Добавляем записи · '+count+' из '+n
+    if(LOCAL){
+     const r=await fetch('/api/'+k,{method:'PUT',headers:{'Content-Type':'application/json','X-Tren':'1'},body:JSON.stringify({rev:null,data:d})})
+     if(!r.ok)throw Error()
+    }else{
+     const result=await ghPut('data/'+k+'.json',d,null,'Восстановление записи')
+     files[k]={data:d,sha:result.content.sha}
+     delete gone[k];own[k]=null
+    }
+    count++
+   }
+   const log=log7();let changed=0
+   for(const [k,d] of records)if(k.startsWith('journal/')&&!log[k.slice(8)]){log[k.slice(8)]=d;changed++}
+   if(changed){LS.set('private7',log);count+=changed}
+   for(const [k,d] of records)if(k.startsWith('photos/')){
+    await photoStore6('add',k.slice(7),new Blob([bytes11(d)],{type:'image/jpeg'}));count++
+   }
+   if(LOCAL){last='';await pull()}else{if(!DEVICE10)await saveFiles();apply()}
+   if(err.isConnected&&g.open)safety11('Добавлено записей · '+count)
+  }catch{
+   if(!DEVICE10&&!LOCAL){apply();saveFiles().catch(()=>{})}
+   err.textContent='Добавлено: '+count+'. Проверьте связь и свободное место, затем снова откройте копию. Сохранённые записи не заменены.'
+  }finally{if(err.isConnected)$('#cancel11').disabled=false}
+ }
+}
+
+
+start11(()=>{
 if(LOCAL){pull();setInterval(pull,2000)}
 else{
   clearTimeout(boot);
@@ -6420,6 +6829,7 @@ else{
   })();
   setInterval(tick,20000);addEventListener('online',tick);document.addEventListener('visibilitychange',tick);
 }
+})
 }
 </script>
 </body>
